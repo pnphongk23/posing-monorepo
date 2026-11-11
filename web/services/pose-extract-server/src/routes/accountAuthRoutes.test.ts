@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import type { AccountStore } from "../db/accountStore";
 import { PendingAuthStore } from "../services/pendingAuthStore";
+import { logger } from "../utils/logger";
 import { createAccountAuthRoutes } from "./accountAuthRoutes";
 
 const SUPABASE_URL = "https://project-ref.supabase.co";
@@ -478,18 +479,96 @@ describe("POST /api/auth/apple/signin (id_token grant; mocked provider/JWKS)", (
     expect(Object.keys(response.body).sort()).toEqual(["accessToken", "account", "refreshToken"]);
   });
 
-  it("returns one indistinguishable 401 for upstream failure, network failure, and incomplete tokens", async () => {
-    const cases = [
-      vi.fn(async () => new Response("provider error", { status: 500 })),
-      vi.fn(async () => { throw new Error("network failure"); }),
-      vi.fn(async () => new Response(JSON.stringify({ access_token: "only-access" }), { status: 200 }))
-    ];
-    for (const fetchImpl of cases) {
-      const response = await request(appleApp({ fetchImpl })).post("/api/auth/apple/signin").send({ identityToken: "apple-token", nonce: "raw-nonce-value" });
-      expect(response.status).toBe(401);
-      expect(response.body).toEqual({ error: { code: "UNAUTHORIZED", message: "Unauthorized" } });
-      expect(response.text).not.toContain("provider error");
+  describe("failure diagnostics", () => {
+    const IDENTITY_TOKEN = "identity-token-secret-value";
+    const NONCE = "raw-nonce-secret-value";
+    const REFRESH = "refresh-token-secret-value";
+    const MESSAGE = "Apple sign-in could not be completed";
+
+    async function signIn(overrides: Parameters<typeof appleApp>[0]) {
+      const warn = vi.spyOn(logger, "warn").mockImplementation((() => undefined) as never);
+      try {
+        const response = await request(appleApp(overrides)).post("/api/auth/apple/signin").send({ identityToken: IDENTITY_TOKEN, nonce: NONCE, fullName: "Private Name" });
+        const calls = warn.mock.calls.filter((call) => call[1] === "apple_signin_failed") as unknown as [Record<string, unknown>, string][];
+        return { response, calls, logged: JSON.stringify(warn.mock.calls) };
+      } finally {
+        warn.mockRestore();
+      }
     }
+
+    function expectOpaque(response: request.Response, stage: string): void {
+      expect(response.status).toBe(401);
+      expect(response.body).toEqual({ error: { code: "UNAUTHORIZED", message: MESSAGE, reason: stage } });
+    }
+
+    function expectNoSecrets(logged: string): void {
+      for (const secret of [IDENTITY_TOKEN, NONCE, REFRESH, "Private Name", "mock-anon-key"]) expect(logged).not.toContain(secret);
+    }
+
+    it("logs the Supabase reason for a rejected exchange and keeps it out of the response", async () => {
+      const body = { code: 400, error_code: "validation_failed", msg: "Unacceptable audience in id_token: [posing.camera.app]" };
+      const { response, calls, logged } = await signIn({ fetchImpl: vi.fn(async () => new Response(JSON.stringify(body), { status: 400 })) });
+
+      expectOpaque(response, "supabase_exchange");
+      expect(response.text).not.toContain("Unacceptable audience");
+      expect(calls).toHaveLength(1);
+      expect(calls[0][0]).toEqual({ stage: "supabase_exchange", status: 400, supabaseError: "validation_failed: Unacceptable audience in id_token: [posing.camera.app]" });
+      expectNoSecrets(logged);
+    });
+
+    it("truncates the Supabase text to 200 characters and redacts echoed credentials", async () => {
+      const body = { error: `bad ${IDENTITY_TOKEN} nonce ${NONCE} ${"x".repeat(400)}` };
+      const { response, calls, logged } = await signIn({ fetchImpl: vi.fn(async () => new Response(JSON.stringify(body), { status: 400 })) });
+
+      expectOpaque(response, "supabase_exchange");
+      expect((calls[0][0].supabaseError as string).length).toBeLessThanOrEqual(200);
+      expectNoSecrets(logged);
+    });
+
+    it("marks an unparseable Supabase body", async () => {
+      const { response, calls } = await signIn({ fetchImpl: vi.fn(async () => new Response("<html>bad gateway</html>", { status: 502 })) });
+
+      expectOpaque(response, "supabase_exchange");
+      expect(calls[0][0]).toEqual({ stage: "supabase_exchange", status: 502, supabaseError: "unparseable" });
+    });
+
+    it("logs token_missing when Supabase answers 200 without both tokens", async () => {
+      const { response, calls, logged } = await signIn({ fetchImpl: vi.fn(async () => new Response(JSON.stringify({ access_token: "only-access", refresh_token: "" }), { status: 200 })) });
+
+      expectOpaque(response, "token_missing");
+      expect(calls[0][0]).toEqual({ stage: "token_missing" });
+      expectNoSecrets(logged);
+    });
+
+    it("logs jwt_verify when the access token fails verification", async () => {
+      const { response, calls, logged } = await signIn({
+        fetchImpl: vi.fn(async () => new Response(JSON.stringify({ access_token: jwt("u", { exp: 1 }), refresh_token: REFRESH }), { status: 200 }))
+      });
+
+      expectOpaque(response, "jwt_verify");
+      expect(calls[0][0]).toEqual({ stage: "jwt_verify" });
+      expectNoSecrets(logged);
+    });
+
+    it("logs account_upsert when the account store fails", async () => {
+      const failing = { upsert: async () => { throw new Error(`db down for ${IDENTITY_TOKEN}`); } } as unknown as AccountStore;
+      const { response, calls, logged } = await signIn({
+        accountStore: failing,
+        fetchImpl: vi.fn(async () => new Response(JSON.stringify({ access_token: jwt("u"), refresh_token: REFRESH }), { status: 200 }))
+      });
+
+      expectOpaque(response, "account_upsert");
+      expect(calls[0][0]).toEqual({ stage: "account_upsert" });
+      expectNoSecrets(logged);
+    });
+
+    it("logs unexpected when the request to Supabase throws", async () => {
+      const { response, calls, logged } = await signIn({ fetchImpl: vi.fn(async () => { throw new Error(`network failure ${NONCE}`); }) });
+
+      expectOpaque(response, "unexpected");
+      expect(calls[0][0]).toEqual({ stage: "unexpected" });
+      expectNoSecrets(logged);
+    });
   });
 
   it("keys Apple email buckets by caller IP instead of the empty string", async () => {
