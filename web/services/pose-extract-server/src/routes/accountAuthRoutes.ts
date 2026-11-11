@@ -60,6 +60,9 @@ function appleSignInFailed(res: Response, stage: AppleSignInStage, extra: Record
   res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Apple sign-in could not be completed", reason: stage } });
 }
 
+const JWT_PATTERN = /eyJ[\w-]+\.[\w-]+\.[\w-]*/g;
+const EMAIL_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+
 async function supabaseErrorText(response: globalThis.Response, secrets: string[]): Promise<string> {
   try {
     const payload = await response.json() as SupabaseTokenResponse;
@@ -68,6 +71,7 @@ async function supabaseErrorText(response: globalThis.Response, secrets: string[
     if (parts.length === 0) return "unparseable";
     let text = parts.join(": ");
     for (const secret of secrets) text = text.split(secret).join("[redacted]");
+    text = text.replace(JWT_PATTERN, "[redacted]").replace(EMAIL_PATTERN, "[redacted]");
     return text.slice(0, SUPABASE_ERROR_MAX_LENGTH);
   } catch {
     return "unparseable";

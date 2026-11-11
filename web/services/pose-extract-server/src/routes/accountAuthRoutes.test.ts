@@ -525,6 +525,20 @@ describe("POST /api/auth/apple/signin (id_token grant; mocked provider/JWKS)", (
       expectNoSecrets(logged);
     });
 
+    it("redacts echoed emails and JWTs while keeping the rest of the error text", async () => {
+      const fakeJwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl";
+      const body = { error_code: "validation_failed", msg: `user person@example.com rejected, token ${fakeJwt} invalid` };
+      const { response, calls, logged } = await signIn({ fetchImpl: vi.fn(async () => new Response(JSON.stringify(body), { status: 400 })) });
+
+      expectOpaque(response, "supabase_exchange");
+      expect(calls[0][0].supabaseError).toBe("validation_failed: user [redacted] rejected, token [redacted] invalid");
+      expect(logged).not.toContain("person@example.com");
+      expect(logged).not.toContain(fakeJwt);
+      expect(logged).not.toContain("eyJhbGci");
+      expect(logged).toContain("rejected");
+      expectNoSecrets(logged);
+    });
+
     it("marks an unparseable Supabase body", async () => {
       const { response, calls } = await signIn({ fetchImpl: vi.fn(async () => new Response("<html>bad gateway</html>", { status: 502 })) });
 
