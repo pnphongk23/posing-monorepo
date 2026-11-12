@@ -97,28 +97,11 @@ final class PaywallScreenLayoutTests: XCTestCase {
                     credentials: SessionCredentials(accessToken: "access", refreshToken: "refresh")
                 )
             ),
-            signInAction: SignInAction(start: {}),
             connectivity: PaywallLayoutConnectivity()
         )
         model.start()
         await waitFor(model, "ready with a priced offering") {
             model.phase == .ready && !model.plans.isEmpty
-        }
-        return model
-    }
-
-    /// The same offering, no session: the cards still show the store's prices and the CTA is sign-in.
-    private func signedOutModel() async -> PaywallModel {
-        let model = PaywallModel(
-            gateway: Gateway(nextLoad: offering),
-            offerings: OfferingPrefetcher(),
-            boundary: SessionBoundary(tokenStorage: PaywallLayoutTokenStorage()),
-            signInAction: SignInAction(start: {}),
-            connectivity: PaywallLayoutConnectivity()
-        )
-        model.start()
-        await waitFor(model, "the sign-in step with store prices on both cards") {
-            model.phase == .signInRequired && !model.plans.isEmpty
         }
         return model
     }
@@ -336,47 +319,28 @@ final class PaywallScreenLayoutTests: XCTestCase {
         }
     }
 
-    /// The compliance sentence: one auto-renew disclosure, painted in both account states. It is the
-    /// same sentence in both, so its pixels have to agree — which is what proves it is the static
-    /// disclosure and not a per-state line.
-    func testAutoRenewDisclosureIsPaintedInBothAccountStates() async throws {
-        let signedIn = render(await signedInModel(), size: se)
-        let signedOut = render(await signedOutModel(), size: se)
-
-        var disclosed: [Range<Int>] = []
-        for (name, bitmap) in [("signed in", signedIn), ("signed out", signedOut)] {
-            let cards = try cardBands(in: bitmap, frame: "iPhone SE, \(name)")
-            let cta = try ctaBand(in: bitmap, frame: "iPhone SE, \(name)")
-            let between = (cards.monthly.upperBound + 1)..<max(cards.monthly.upperBound + 2, cta.lowerBound - 2)
-            // Lines closer than 12 pt are the same paragraph; the dock's own line sits further away.
-            let blocks = inkRowBands(
-                in: bitmap, rows: between, fill: APColorTokens.background, mergeGap: Int(12 * scale)
-            )
-            XCTAssertEqual(
-                blocks.count, 2,
-                "\(name): the scroll ends with the disclosure and the dock starts with its own line"
-            )
-            let disclosure = try XCTUnwrap(
-                blocks.first, "no auto-renew disclosure between the cards and the dock when \(name)"
-            )
-            let width = bitmap.inkExtent(
-                inRows: disclosure,
-                background: UIColor.tokenPixel(APColorTokens.background.light.uiColor)
-            )
-            XCTAssertGreaterThan(
-                points(width), 200,
-                "\(name): the disclosure is a full sentence near the legal row, not a word"
-            )
-            XCTAssertGreaterThan(
-                points(disclosure.count), 20,
-                "\(name): both lines of the sentence are painted, so the dock neither clips nor covers them"
-            )
-            disclosed.append(disclosure)
-        }
-
-        XCTAssertFalse(
-            signedIn.differs(from: signedOut, inRows: disclosed[0]),
-            "the disclosure is painted identically in both states: same sentence, same place"
+    /// The compliance sentence: one auto-renew disclosure between the cards and the dock, a full sentence
+    /// that neither the scroll nor the dock clips. The paywall is only reachable signed in (the login gate
+    /// comes first), so there is one account state to paint.
+    func testAutoRenewDisclosureIsPainted() async throws {
+        let bitmap = render(await signedInModel(), size: se)
+        let cards = try cardBands(in: bitmap, frame: "iPhone SE")
+        let cta = try ctaBand(in: bitmap, frame: "iPhone SE")
+        let between = (cards.monthly.upperBound + 1)..<max(cards.monthly.upperBound + 2, cta.lowerBound - 2)
+        // Lines closer than 12 pt are the same paragraph; the dock's own line sits further away.
+        let blocks = inkRowBands(
+            in: bitmap, rows: between, fill: APColorTokens.background, mergeGap: Int(12 * scale)
+        )
+        XCTAssertEqual(blocks.count, 2, "the scroll ends with the disclosure and the dock starts with its own line")
+        let disclosure = try XCTUnwrap(blocks.first, "no auto-renew disclosure between the cards and the dock")
+        let width = bitmap.inkExtent(
+            inRows: disclosure,
+            background: UIColor.tokenPixel(APColorTokens.background.light.uiColor)
+        )
+        XCTAssertGreaterThan(points(width), 200, "the disclosure is a full sentence near the legal row, not a word")
+        XCTAssertGreaterThan(
+            points(disclosure.count), 20,
+            "both lines of the sentence are painted, so the dock neither clips nor covers them"
         )
     }
 

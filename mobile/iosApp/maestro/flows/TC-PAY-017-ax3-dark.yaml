@@ -5,20 +5,42 @@
 #   xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large     # AX5
 #   … run … then: appearance light, content_size large
 #
-# Signed OUT on purpose. The subject of this case is the layout at AX5, and every assertion below is a layout
-# fact: the purchase region (account line + CTA) and the X stay pinned, while the steps, the plan cards, the
-# auto-renew sentence and the legal row all leave the dock and must stay reachable by scrolling.
-#
-# The sign-in was dropped from this case after dev21: typing into the sign-in sheet at AX5 does not land in the
-# right fields (the run's screenshot shows the EMAIL field holding digits with the app's own invalid-email
-# warning, so the sheet never had a valid address to submit). That is a Maestro/typing limitation at AX sizes,
-# not an app defect, and proving AX5 sign-in is not what this case is about. Signed-in AX5 parity is pinned by
-# unit layout tests (`PaywallScreenLayoutTests` measure AX1/AX3/AX5), and the signed-in CTA copy is covered by
-# TC-PAY-004/012/013.
+# Signed in as account B (unentitled), because the login gate precedes the app. Typing into the gate's fields at AX5
+# does not land (the email field takes digits meant for the password: a Maestro/typing limit, not an app defect), so
+# the session is seeded at the default text size and the AX size is applied afterwards:
+#   1. run this flow once at the default size (it signs in and still passes: the layout facts hold there too);
+#   2. set dark + AX5 (commands above), run it again: the launch keeps the stored session, so no typing is needed.
+# Every assertion is a layout fact: the purchase region (account line + CTA) and the X stay pinned, while the steps,
+# the plan cards, the auto-renew sentence and the legal row leave the dock and must stay reachable by scrolling.
 appId: ${APP_ID}
-tags: [TC-PAY-017, p2]
+tags: [TC-PAY-017, p2, e2e]
 ---
-- runFlow: ../subflows/pay-launch.yaml
+- launchApp:
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPosePaywallEnabled: "YES"
+      AIPoseAccountsEnabled: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "gate.root"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "gate.root"
+    commands:
+      - runFlow:
+          file: ../subflows/pay-sign-in.yaml
+          env:
+            E2E_EMAIL: ${E2E_EMAIL_B}
+            E2E_PASSWORD: ${E2E_PASSWORD_B}
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 30000
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"
@@ -31,15 +53,18 @@ tags: [TC-PAY-017, p2]
     id: "paywall.close"
 - assertVisible:
     id: "paywall.cta"
-- assertVisible: "Sign in to subscribe"
+- assertVisible: "Unlock the pose camera"
 - assertVisible:
     id: "paywall.account.status"
 # Everything above the region is reachable by scrolling at AX5 — that is the requirement, not first-frame.
+# At AX5 the steps block is taller than the scroll viewport, so it is never 100% visible at once: any visible part
+# proves it is reachable.
 - scrollUntilVisible:
     element:
       id: "paywall.steps"
     direction: DOWN
     timeout: 25000
+    visibilityPercentage: 10
 - scrollUntilVisible:
     element:
       id: "paywall.plan.monthly"

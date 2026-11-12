@@ -1,5 +1,7 @@
 # Extraction on + accounts on, clean container and keychain. Order-independent start for the
 # Add pose / Jobs flows, which all sign in afterwards with the run-time E2E account.
+# Accounts are on and there is no session, so the app opens on the login gate (`gate.root`); sign in with
+# `pay-sign-in.yaml` to reach Home.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -13,5 +15,5 @@ appId: ${APP_ID}
       AIPoseAccountsEnabled: "YES"
 - extendedWaitUntil:
     visible:
-      id: "poses.open-search"
+      id: "gate.root"
     timeout: 30000

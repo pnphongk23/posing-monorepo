@@ -4,12 +4,17 @@
 # shutter captures and the surface is not reachable from Settings either, so a stale or half-built paywall
 # cannot leak in behind the flag.
 appId: ${APP_ID}
-tags: [TC-PAY-002, p0]
+tags: [TC-PAY-002, p0, e2e]
 ---
 - runFlow:
     file: ../subflows/launch-paywall.yaml
     env:
       PAYWALL: "NO"
+- runFlow:
+    file: ../subflows/pay-sign-in.yaml
+    env:
+      E2E_EMAIL: ${E2E_EMAIL_B}
+      E2E_PASSWORD: ${E2E_PASSWORD_B}
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"

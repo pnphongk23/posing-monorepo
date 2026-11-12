@@ -273,6 +273,7 @@ enum AppConfigService {
         }
         if decision.updateAccountEnabled {
             config.applyAccountFeatureEnabled(payload.isAccountEnabled)
+            config.markAccountFeatureKnown()
         }
         if decision.updateExtractPoseEnabled {
             config.applyExtractPoseEnabled(payload.isExtractPoseEnabled)

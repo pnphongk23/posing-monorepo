@@ -1,0 +1,21 @@
+# Sign out from Settings > Account and land on the login gate. Starts on Home (signed in).
+# Signing out replaces the whole app with the gate, so there is nothing to navigate back through.
+appId: ${APP_ID}
+---
+- runFlow: open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.account.row"
+    timeout: 15000
+- tapOn:
+    id: "settings.account.row"
+- extendedWaitUntil:
+    visible:
+      id: "account.signout"
+    timeout: 20000
+- tapOn:
+    id: "account.signout"
+- extendedWaitUntil:
+    visible:
+      id: "gate.root"
+    timeout: 30000

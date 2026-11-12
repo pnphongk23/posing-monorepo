@@ -1,11 +1,19 @@
-# TC-SAV-001 signed-out Saved asks to sign in
+# TC-SAV-001 Saved opens the account's list for a signed-in user, with no sign-in prompt
+#
+# A signed-out user never reaches Saved any more (the login gate comes first), so the prompt this case used to
+# assert is unreachable. What the screen owes a signed-in user is the list (or its empty state), not a prompt.
 appId: ${APP_ID}
-tags: [TC-SAV-001, p0]
+tags: [TC-SAV-001, p0, e2e]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
 - tapOn:
     id: "poses.more"
 - tapOn:
     id: "poses.header.saved"
-- assertVisible:
+- extendedWaitUntil:
+    visible:
+      id: "saved.back"
+    timeout: 25000
+- assertNotVisible:
     id: "saved.signIn"

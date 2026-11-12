@@ -7,6 +7,9 @@ final class AppConfig: @unchecked Sendable {
     private let lock = NSLock()
     private var _serverBaseURL = "https://pose-extract-server-production.up.railway.app"
     private var _isAccountFeatureEnabled = false
+    /// `false` until a cached or fetched config has answered `account_enabled`. The default above is a
+    /// placeholder, not an answer: the login gate must not read it as "accounts are off".
+    private var _isAccountFeatureKnown = false
     /// D6 = A: extraction fails closed. First paint, a Firestore outage and a fresh install all
     /// read `false`; only a fetched explicit `true` turns it on.
     private var _isExtractPoseEnabled = false
@@ -124,6 +127,21 @@ final class AppConfig: @unchecked Sendable {
         if let override = Self.debugAccountsEnabledOverride { return override }
         #endif
         return _isAccountFeatureEnabled
+    }
+
+    var isAccountFeatureKnown: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        #if DEBUG
+        if Self.debugAccountFeatureEnabledOverride != nil || Self.debugAccountsEnabledOverride != nil { return true }
+        #endif
+        return _isAccountFeatureKnown
+    }
+
+    func markAccountFeatureKnown() {
+        lock.lock()
+        _isAccountFeatureKnown = true
+        lock.unlock()
     }
 
     func applyAccountFeatureEnabled(_ enabled: Bool) {

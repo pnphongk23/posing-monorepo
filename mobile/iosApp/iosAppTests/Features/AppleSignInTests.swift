@@ -89,6 +89,39 @@ final class AppleSignInTests: XCTestCase {
         XCTAssertFalse(succeeded)
         XCTAssertEqual(model.error, "Apple sign-in failed.")
     }
+
+    /// The server's own word for a refused identity token ("Unauthorized") reads like an account
+    /// problem the user cannot fix. A 401/400 from the Apple endpoint says what the user can do.
+    func testServerRejectionOfTheAppleTokenReadsAsAnUnfinishedSignIn() async {
+        let expected = "Apple sign-in didn't finish. Try again, or use another sign-in option."
+        for code in ["UNAUTHORIZED", "401", "BAD_REQUEST", "400"] {
+            let model = AppleSignInModel(action: AppleSignInAction(
+                provider: AuthorizedAppleProvider(),
+                signIn: { _, _, _ in throw PoseAPIError(code: code, message: "Unauthorized") }
+            ))
+            let succeeded = await model.signIn()
+            XCTAssertFalse(succeeded)
+            XCTAssertEqual(model.error, expected, "\(code) must not surface the server's raw message")
+        }
+    }
+
+    /// A network failure is not a rejection: it keeps its own copy.
+    func testANetworkFailureKeepsItsOwnCopy() async {
+        let model = AppleSignInModel(action: AppleSignInAction(
+            provider: AuthorizedAppleProvider(),
+            signIn: { _, _, _ in throw URLError(.notConnectedToInternet) }
+        ))
+        _ = await model.signIn()
+        XCTAssertNotNil(model.error)
+        XCTAssertNotEqual(model.error, AppleSignInFailureCopy.didNotFinish)
+    }
+}
+
+private final class AuthorizedAppleProvider: AppleAuthorizationProviding, @unchecked Sendable {
+    @MainActor
+    func authorize(_ request: AppleAuthorizationRequest) async throws -> AppleAuthorizationResult {
+        AppleAuthorizationResult(identityToken: "identity-token", rawNonce: request.rawNonce, fullName: nil)
+    }
 }
 
 private enum AppleTestError: Error, LocalizedError, Sendable {

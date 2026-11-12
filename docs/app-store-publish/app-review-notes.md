@@ -1,4 +1,4 @@
-# App Review Information — posing 1.0
+# App Review Information — posing (login gate build)
 
 Values and notes for App Store Connect (ASC) → App Review Information.
 
@@ -6,9 +6,8 @@ Values and notes for App Store Connect (ASC) → App Review Information.
 
 | Field | Value |
 | --- | --- |
-| Sign-in required | **No** |
-| Demo account username | Leave blank |
-| Demo account password | Leave blank |
+| Sign-in required | **Yes** |
+| Demo account | Entered by the owner directly in ASC. Never copy the credentials into this repo, chat or reports |
 | Contact information | Provide a monitored contact who can respond to Apple |
 | Notes | Paste the English block below |
 
@@ -17,18 +16,31 @@ Values and notes for App Store Connect (ASC) → App Review Information.
 ```text
 Thank you for reviewing posing.
 
-All features in this release are free. No account or sign-in is required.
-There are no subscriptions or in-app purchases.
+ACCOUNT
+posing asks you to sign in or create an account when it first opens.
+Your Premium subscription and your saved poses belong to that account, so
+they come back when you reinstall the app or sign in on another iPhone.
+Sign in with Apple is offered first, then Google, then email.
+Please use the demo account provided in App Review Information.
+
+PREMIUM (IN-APP PURCHASE)
+Browsing poses is free. Taking photos with the pose camera requires Premium
+(monthly or yearly auto-renewing subscription). Tap the shutter to see the
+paywall, then subscribe or tap "Restore purchases".
 
 WHAT TO TEST
-1. Browse and search the Community pose library.
-2. Open a pose and use its guide with the camera.
-3. Create a pose guide from a photo when prompted.
-4. Capture photos and review them in the on-device gallery.
+1. Sign in (Apple, Google or the demo email account).
+2. Browse and search the Community pose library.
+3. Open a pose and use its guide with the camera.
+4. Tap the shutter to open the paywall; purchase or restore in the sandbox.
+5. Capture photos and review them in the on-device gallery.
+
+ACCOUNT DELETION
+Settings > Account > "Delete account" opens our account deletion request
+form. We delete the account and its data after the request is submitted.
 
 CAMERA / PHOTOS
 Camera and photo-library access are requested only when you use those features.
-The app can be opened and reviewed without granting either permission.
 
 PRIVACY
 Privacy Policy: https://sites.google.com/view/posingapp/privacy-policy
@@ -36,9 +48,9 @@ Privacy Policy: https://sites.google.com/view/posingapp/privacy-policy
 
 ## Submission checklist
 
-- [ ] Set **Sign-in required** to **No**.
-- [ ] Leave demo username and password blank; do not provide account credentials.
-- [ ] Confirm the submitted build has no paid feature gate or purchase flow.
+- [ ] Set **Sign-in required** to **Yes**. The owner enters the demo account in ASC.
+- [ ] The demo account can sign in on the submitted build. Its Premium state is whatever the owner intends the reviewer to see.
+- [ ] The paywall shows subscription price, period, Terms and Privacy links, and Restore purchases.
 - [ ] Confirm the Notes match the submitted build and its available screens.
 - [ ] Confirm the Privacy Policy URL is public and opens without sign-in.
 - [ ] Provide accurate reviewer contact information that is monitored.

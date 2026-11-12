@@ -24,16 +24,7 @@ tags: [TC-PAY-006, p1, e2e]
       - tapOn:
           id: "camera.close"
 # Hand the device to account B.
-- runFlow: ../subflows/open-settings.yaml
-- tapOn:
-    id: "settings.account.row"
-- tapOn: "Sign out"
-- extendedWaitUntil:
-    visible:
-      id: "signin.emailEntry"
-    timeout: 30000
-- tapOn: "Back"
-- tapOn: "Back"
+- runFlow: ../subflows/sign-out.yaml
 - runFlow:
     file: ../subflows/pay-sign-in.yaml
     env:
@@ -42,7 +33,7 @@ tags: [TC-PAY-006, p1, e2e]
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"
-# B is signed in and holds nothing: the gate must ask for Premium *without* the sign-in options, the
+# B is signed in and holds nothing: the paywall must ask for Premium *without* any sign-in options, the
 # offering must load for B, and the paywall must not claim access. A carried-over entitlement would
 # have skipped the paywall altogether, so these fail together on a leak.
 - extendedWaitUntil:

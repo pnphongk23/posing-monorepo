@@ -79,7 +79,7 @@ struct SettingsScreen: View {
         .onDisappear { account.stop() }
     }
 
-    // MARK: - Identity entry (profile card / sign-in card / neutral row)
+    // MARK: - Identity entry (profile card / neutral row)
 
     @ViewBuilder private var identityEntry: some View {
         // Accounts switched off: nothing advertises an identity the build cannot show (TC-ACC-020).
@@ -90,8 +90,6 @@ struct SettingsScreen: View {
                 // Signed in, but the read is still running or failed: the very same row, neutral and
                 // still a way into Account, rather than a stale name or a second error panel.
                 neutralAccountRow
-            } else if session.isResolved {
-                signInCard
             }
         }
     }
@@ -169,34 +167,6 @@ struct SettingsScreen: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.accountCard")
-    }
-
-    /// Signed out: one card that says what signing in is for, and the way in.
-    private var signInCard: some View {
-        SettingsCard {
-            VStack(alignment: .leading, spacing: AP.Space.space12) {
-                Text(SettingsHub.signInTitle(appName: appName))
-                    .font(AP.Font.heading)
-                    .foregroundStyle(AP.Color.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(SettingsHub.signInMessage)
-                    .font(AP.Font.supporting)
-                    .foregroundStyle(AP.Color.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                NavigationLink(destination: AccountScreen(posesModel: posesModel, onTryPose: onTryPose)) {
-                    Text("Sign in")
-                }
-                .buttonStyle(APPrimaryButtonStyle())
-                .accessibilityLabel("Sign in")
-                // The hub's Account entry keeps its long-standing id: every sign-in flow reaches the
-                // Account screen through this control.
-                .accessibilityIdentifier("settings.account.row")
-            }
-            .padding(AP.Space.space16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("settings.signIn.card")
-        }
     }
 
     // MARK: - Library
@@ -320,12 +290,6 @@ struct SettingsScreen: View {
 /// The hub's pure rules: the copy it may say and the rows it may show. Kept out of the view so each
 /// rule is a table-driven test instead of something only reachable by looking at a screenshot.
 enum SettingsHub {
-    /// What signing in actually buys (board 10-02). Premium unlocks the shutter only, so the card
-    /// promises Saved poses and Premium — no claim about anything else.
-    static let signInMessage = "Keep your Saved poses with you and use Premium on every device."
-
-    static func signInTitle(appName: String) -> String { "Sign in to \(appName)" }
-
     /// The System caption explains an option that is only *true* while System is the choice.
     static func appearanceCaption(for appearance: APAppearance) -> String? {
         appearance == .system ? "System follows your iPhone setting." : nil

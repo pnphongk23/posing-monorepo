@@ -296,27 +296,36 @@ struct AccountScreen: View {
     }
 
     /// Opens the deletion **request** form in the browser; an admin deletes the account, the app never
-    /// sends a delete of its own. Offline the row is drawn disabled with its reason, because the form
-    /// cannot be filled in without a connection.
+    /// sends a delete of its own. It is a small secondary control, not a row beside Sign out: it is
+    /// rarely used and must not read as an equal choice. Offline it is drawn disabled with its
+    /// reason, because the form cannot be filled in without a connection.
     private var deleteRow: some View {
         let disabledReason = model.accountDeletionUnavailableReason
-        return Button {
-            model.openAccountDeletionRequest { openURL($0) }
-        } label: {
-            AccountActionRow(
-                systemImage: "trash",
-                title: "Delete account",
-                subtitle: disabledReason,
-                subtitleIdentifier: disabledReason == nil ? nil : "account.delete.reason",
-                tint: disabledReason == nil ? AP.Color.error : AP.Color.disabled,
-                isEnabled: disabledReason == nil,
-                trailing: .none
-            )
+        return VStack(spacing: AP.Space.space4) {
+            Button {
+                model.openAccountDeletionRequest { openURL($0) }
+            } label: {
+                Text("Delete account")
+                    .font(AP.Font.supporting)
+                    .foregroundStyle(disabledReason == nil ? AP.Color.error : AP.Color.disabled)
+                    .padding(.horizontal, AP.Space.space16)
+                    .frame(minHeight: AP.HitTarget.minimum)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(disabledReason != nil)
+            .accessibilityLabel(disabledReason.map { "Delete account. \($0)" } ?? "Delete account")
+            .accessibilityIdentifier("account.delete")
+            if let disabledReason {
+                Text(disabledReason)
+                    .font(AP.Font.caption)
+                    .foregroundStyle(AP.Color.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("account.delete.reason")
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(disabledReason != nil)
-        .accessibilityLabel(disabledReason.map { "Delete account. \($0)" } ?? "Delete account")
-        .accessibilityIdentifier("account.delete")
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Loading (board 10-07)
@@ -533,8 +542,6 @@ private struct AccountActionRow: View {
     let systemImage: String
     let title: String
     var subtitle: String? = nil
-    /// Identifier for the second line, when QA has to read it (`account.delete.reason`).
-    var subtitleIdentifier: String? = nil
     let tint: Color
     var isEnabled: Bool = true
     var trailing: AccountRowTrailing = .chevron
@@ -560,7 +567,6 @@ private struct AccountActionRow: View {
                         .font(AP.Font.caption)
                         .foregroundStyle(AP.Color.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
-                        .apIdentifier(subtitleIdentifier)
                 }
             }
             Spacer(minLength: AP.Space.space8)

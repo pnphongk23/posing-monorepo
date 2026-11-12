@@ -206,12 +206,9 @@ struct AppFeatureRoot: View {
                         tab = .gallery
                     },
                     // The shutter's paid-action gate (`PremiumGate`): the decision itself lives in
-                    // `CameraViewModel.capture()`, ahead of camera readiness. `signIn` is the gate's
-                    // answer to "must this user also sign in to buy?" (M2); the paywall derives the
-                    // visible sign-in state from the session boundary itself, which is why the sheet
-                    // does not need it.
+                    // `CameraViewModel.capture()`, ahead of camera readiness.
                     premiumGate: premiumGate,
-                    onPremiumRequired: { _ in paywall.send(.shutterRequested) }
+                    onPremiumRequired: { paywall.send(.shutterRequested) }
                 )
                 // Reads the remembered pose while the screen comes up, and revalidates it on every
                 // Home entry (deleted / unsaved since it was used): a dock entry opened before the

@@ -3,10 +3,8 @@
 appId: ${APP_ID}
 tags: [TC-ACC-022, p0]
 ---
+# The first screen of a signed-out app is the login gate, so the sign-in UI is reached from a clean launch.
 - runFlow: ../subflows/launch-accounts-on.yaml
-- runFlow: ../subflows/open-settings.yaml
-- tapOn:
-    id: "settings.account.row"
 - tapOn:
     id: "signin.emailEntry"
 # Wait for the sheet to be up before aiming at a field inside it.

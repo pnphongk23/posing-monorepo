@@ -4,15 +4,14 @@ import Foundation
 ///
 /// Exactly three outcomes, because the camera had exactly two behaviours before the gate existed:
 /// take the photo, or do nothing (the shutter is disabled / the coordinator refuses the request).
-/// `.paywall` is the third one, and `signIn` records the gate's own answer to "does this user also
-/// have to sign in before they could buy?" (`FEAT-011` M2 — a purchase is account-bound).
+/// `.paywall` is the third one.
 enum CaptureGateOutcome: Equatable {
     /// Hand the press to the camera's capture path, which still owns readiness and capture errors.
     case capture
     /// Ignore the press: today's behaviour when the camera is not ready.
     case unchanged
     /// The paid action: ask for the paywall instead of capturing.
-    case paywall(signIn: Bool)
+    case paywall
 }
 
 /// Everything the capture decision reads, as one value.
@@ -48,8 +47,8 @@ struct PremiumGateInputs: Equatable {
 ///    missing/placeholder) **or** accounts switched off (`account_enabled == false`, and a
 ///    purchase needs a signed-in Account) → allow. A paywall nobody can complete would lock the
 ///    camera for good (risk R1, NFR-002).
-/// 3. **G4 — signed out.** A known state, not an outage: the paywall opens with its sign-in prompt
-///    (M2), because nobody could buy or restore anonymously.
+/// 3. **G4 — signed out.** Unreachable while the login gate is on (the camera is not drawn without a
+///    session). Kept as a safe default: the paywall is the answer, never a free capture.
 /// 4. **G5 — access.** A live entitlement → allow.
 /// 5. **G6 — is the provider context confirmed?** `purchasesLinked == false` means the RevenueCat
 ///    customer is not bound to this Account: a cold start still resolving, a failed link, or an
@@ -71,8 +70,8 @@ enum PremiumGate {
         guard inputs.paywallEnabled else { return allowed(cameraReady: cameraReady) }
         // G3: unconfigured purchases or no accounts → never lock the camera behind an unbuyable paywall.
         guard inputs.purchasesConfigured, inputs.accountsAvailable else { return allowed(cameraReady: cameraReady) }
-        // G4: signed out is a confirmed state, and the paywall is how the user gets in.
-        guard inputs.signedIn else { return .paywall(signIn: true) }
+        // G4: signed out never reaches here behind the login gate; if it does, do not capture for free.
+        guard inputs.signedIn else { return .paywall }
         // G5: access.
         if inputs.entitlement == .entitled { return allowed(cameraReady: cameraReady) }
         // G6: the provider context is not confirmed, so the answer below it means nothing yet.
@@ -80,7 +79,7 @@ enum PremiumGate {
         // G7: only a confirmed "not entitled" answer may gate; everything else is fail-open.
         guard isConfirmedNotEntitled(inputs.entitlement) else { return allowed(cameraReady: cameraReady) }
         // G8: a confirmed, signed-in, unentitled Account.
-        return .paywall(signIn: false)
+        return .paywall
     }
 
     /// States that a *successful* entitlement fetch produces when the Account has no access.

@@ -92,14 +92,12 @@ final class PaywallAnalyticsTests: XCTestCase {
         recorder: Recorder,
         signedIn: Bool = true,
         trigger: PaywallTrigger = .shutter,
-        connectivity: FakeAnalyticsConnectivity = FakeAnalyticsConnectivity(),
-        signIn: @escaping SignInAction.Starter = {}
+        connectivity: FakeAnalyticsConnectivity = FakeAnalyticsConnectivity()
     ) -> PaywallModel {
         let storage = FakeAnalyticsTokenStorage(credentials: signedIn ? session : nil)
         let model = PaywallModel(
             gateway: gateway,
             boundary: SessionBoundary(tokenStorage: storage),
-            signInAction: SignInAction(start: signIn),
             connectivity: connectivity,
             analytics: recorder.sink
         )
@@ -136,12 +134,11 @@ final class PaywallAnalyticsTests: XCTestCase {
         XCTAssertEqual(recorder.named(PaywallEvent.view).count, 2)
     }
 
-    func testSignedOutViewReportsSigninAndTheSettingsTrigger() async {
+    func testSettingsTriggerIsReportedOnTheView() async {
         let recorder = Recorder()
         let model = makeModel(
             gateway: FakeGateway(nextLoad: readyOffering),
             recorder: recorder,
-            signedIn: false,
             trigger: .settings
         )
 
@@ -149,9 +146,9 @@ final class PaywallAnalyticsTests: XCTestCase {
         await waitUntil("view") { recorder.named(PaywallEvent.view).count == 1 }
 
         let parameters = recorder.only(PaywallEvent.view)
-        XCTAssertEqual(parameters?["signed_in"], "false")
+        XCTAssertEqual(parameters?["signed_in"], "true")
         XCTAssertEqual(parameters?["trigger"], "settings", "Settings → Premium is its own trigger")
-        XCTAssertEqual(parameters?["plans_state"], "signin")
+        XCTAssertEqual(parameters?["plans_state"], "ready")
     }
 
     func testUnavailableOfferingReportsUnavailable() async {
@@ -186,7 +183,7 @@ final class PaywallAnalyticsTests: XCTestCase {
 
     // MARK: - paywall_cta_tap
 
-    func testCTATapDistinguishesSignInFromPurchase() async {
+    func testCTATapReportsThePurchaseAndNeverStartsAGuestPurchase() async {
         let recorder = Recorder()
         let signedInGateway = FakeGateway(nextLoad: readyOffering)
         let signedIn = makeModel(gateway: signedInGateway, recorder: recorder)
@@ -198,16 +195,13 @@ final class PaywallAnalyticsTests: XCTestCase {
         XCTAssertEqual(recorder.only(PaywallEvent.ctaTap)?["signed_in"], "true")
 
         let recorder2 = Recorder()
-        let signedOutGateway = FakeGateway(nextLoad: readyOffering)
-        let signedOut = makeModel(gateway: signedOutGateway, recorder: recorder2, signedIn: false)
-        signedOut.start()
-        await waitUntil("prices") { signedOut.selectedProductID != nil }
-        XCTAssertEqual(signedOut.tapPrimary(), .signIn)
-        XCTAssertEqual(recorder2.only(PaywallEvent.ctaTap)?["action"], "sign_in")
-        XCTAssertTrue(
-            signedOutGateway.purchasedPackageIDs.isEmpty,
-            "the signed-out CTA never starts a guest purchase (the build-18 regression)"
-        )
+        let guestGateway = FakeGateway(nextLoad: readyOffering)
+        let guest = makeModel(gateway: guestGateway, recorder: recorder2, signedIn: false)
+        guest.start()
+        await waitUntil("view") { recorder2.named(PaywallEvent.view).count == 1 }
+        XCTAssertEqual(guest.tapPrimary(), .blocked)
+        XCTAssertTrue(recorder2.named(PaywallEvent.ctaTap).isEmpty, "a blocked tap is not a funnel event")
+        XCTAssertTrue(guestGateway.purchasedPackageIDs.isEmpty, "no guest purchase can start")
     }
 
     func testCTATapEmitsNothingWhenDisabled() async {
@@ -297,8 +291,8 @@ final class PaywallAnalyticsTests: XCTestCase {
 
         let allowedKeys: Set<String> = ["trigger", "signed_in", "plans_state", "plan", "action", "entitled"]
         let allowedValues: Set<String> = [
-            "shutter", "settings", "true", "false", "ready", "signin", "loading", "unavailable", "offline",
-            "annual", "monthly", "none", "purchase", "sign_in",
+            "shutter", "settings", "true", "false", "ready", "loading", "unavailable", "offline",
+            "annual", "monthly", "none", "purchase",
         ]
         XCTAssertFalse(recorder.events.isEmpty, "the run has to emit something for this test to mean anything")
         for event in recorder.events {

@@ -593,16 +593,9 @@ final class AccountSupportSurfaceTests: XCTestCase {
         XCTAssertNil(SettingsHub.appearanceCaption(for: .dark))
     }
 
-    func testSignedOutHubCopyPromisesOnlyWhatExists() {
+    func testSignedOutSavedRowPromisesOnlyWhatExists() {
         XCTAssertEqual(SettingsHub.savedValue(isSignedIn: false), "Sign in to view")
         XCTAssertNil(SettingsHub.savedValue(isSignedIn: true))
-        XCTAssertEqual(SettingsHub.signInTitle(appName: "posing"), "Sign in to posing")
-        XCTAssertEqual(
-            SettingsHub.signInMessage,
-            "Keep your Saved poses with you and use Premium on every device."
-        )
-        // Premium unlocks the shutter only: the hub's copy must not promise anything else.
-        XCTAssertFalse(SettingsHub.signInMessage.lowercased().contains("unlimited"))
     }
 
     func testPremiumRowLabelCarriesTheSameStatusAsTheBadge() {

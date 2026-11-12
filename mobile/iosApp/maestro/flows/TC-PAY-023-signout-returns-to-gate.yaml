@@ -1,0 +1,15 @@
+# TC-PAY-023 sign out returns to the login gate, and signing in again returns to the app
+appId: ${APP_ID}
+tags: [TC-PAY-023, p0, e2e]
+---
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/sign-out.yaml
+- assertVisible:
+    id: "gate.root"
+- assertNotVisible:
+    id: "poses.open-search"
+# The way back in works from the gate the sign-out landed on.
+- runFlow: ../subflows/pay-sign-in.yaml
+- assertNotVisible:
+    id: "gate.root"

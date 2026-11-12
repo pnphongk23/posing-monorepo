@@ -72,25 +72,25 @@ final class PremiumGateTests: XCTestCase {
 
     // MARK: - G4 signed out
 
-    /// A signed-out user gets the paywall with its sign-in prompt (M2: no guest purchase), whatever
-    /// the stale snapshot says.
-    func testG4SignedOutAsksForSignIn() {
-        XCTAssertEqual(decide(entitlement: .notEntitled, signedIn: false), .paywall(signIn: true))
-        XCTAssertEqual(decide(entitlement: .signInRequired, signedIn: false), .paywall(signIn: true))
-        XCTAssertEqual(decide(entitlement: .entitled, signedIn: false), .paywall(signIn: true))
+    /// The login gate keeps a signed-out user off the camera; if one is here anyway the answer is the
+    /// paywall (a safe default, never a free capture), whatever the stale snapshot says.
+    func testG4SignedOutNeverCapturesForFree() {
+        XCTAssertEqual(decide(entitlement: .notEntitled, signedIn: false), .paywall)
+        XCTAssertEqual(decide(entitlement: .signInRequired, signedIn: false), .paywall)
+        XCTAssertEqual(decide(entitlement: .entitled, signedIn: false), .paywall)
         // Signed out is a **local** fact: no provider answer, link or session confirmation is needed,
         // and none of them may change the outcome.
         XCTAssertEqual(
             decide(purchasesLinked: false, entitlement: .loading, signedIn: false),
-            .paywall(signIn: true)
+            .paywall
         )
         XCTAssertEqual(
             decide(purchasesLinked: false, entitlement: .unconfigured, signedIn: false),
-            .paywall(signIn: true)
+            .paywall
         )
         XCTAssertEqual(
             decide(purchasesLinked: true, entitlement: .expired, signedIn: false),
-            .paywall(signIn: true)
+            .paywall
         )
     }
 
@@ -134,7 +134,7 @@ final class PremiumGateTests: XCTestCase {
     func testG7ConfirmedNotEntitledStatesAskForThePaywall() {
         let confirmed: [PurchaseGatewayState] = [.notEntitled, .billingRetry, .expired, .revoked]
         for state in confirmed {
-            XCTAssertEqual(decide(entitlement: state), .paywall(signIn: false), "\(state)")
+            XCTAssertEqual(decide(entitlement: state), .paywall, "\(state)")
         }
     }
 
@@ -159,15 +159,15 @@ final class PremiumGateTests: XCTestCase {
     func testPaywallIsDecidedBeforeCameraReadiness() {
         XCTAssertEqual(
             decide(entitlement: .notEntitled, cameraReady: false),
-            .paywall(signIn: false)
+            .paywall
         )
         XCTAssertEqual(
             decide(entitlement: .expired, cameraReady: false),
-            .paywall(signIn: false)
+            .paywall
         )
         XCTAssertEqual(
             decide(entitlement: .notEntitled, signedIn: false, cameraReady: false),
-            .paywall(signIn: true)
+            .paywall
         )
     }
 
@@ -183,10 +183,10 @@ final class PremiumGateTests: XCTestCase {
     /// otherwise the paywall is unreachable exactly where QA needs to reach it.
     func testShutterAcceptsThePressForAPaywallEvenWhenTheCameraIsNotReady() {
         XCTAssertTrue(
-            PremiumGate.shutterAcceptsPress(outcome: .paywall(signIn: false), isBusy: false),
+            PremiumGate.shutterAcceptsPress(outcome: .paywall, isBusy: false),
             "a gated press belongs to the gate, not to camera readiness"
         )
-        XCTAssertTrue(PremiumGate.shutterAcceptsPress(outcome: .paywall(signIn: true), isBusy: false))
+        XCTAssertTrue(PremiumGate.shutterAcceptsPress(outcome: .paywall, isBusy: false))
     }
 
     func testShutterKeepsTodaysRuleForTheOutcomesThatWouldCapture() {
@@ -196,7 +196,7 @@ final class PremiumGateTests: XCTestCase {
 
     func testShutterIsDisabledWhileACaptureIsInFlight() {
         XCTAssertFalse(PremiumGate.shutterAcceptsPress(outcome: .capture, isBusy: true))
-        XCTAssertFalse(PremiumGate.shutterAcceptsPress(outcome: .paywall(signIn: false), isBusy: true))
+        XCTAssertFalse(PremiumGate.shutterAcceptsPress(outcome: .paywall, isBusy: true))
     }
 
     // MARK: - Paywall presentation (P2)

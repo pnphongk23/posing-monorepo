@@ -1,7 +1,8 @@
-# Email sign-in for the purchase flows. Credentials arrive as ${E2E_EMAIL} / ${E2E_PASSWORD} from the
-# runner (`-e E2E_EMAIL=...` or the shell env); TC-PAY-006 injects the B pair under the same names via
-# `env:` on its runFlow. Nothing credential-shaped lives in this file, and an unset pair fails here
-# with a readable label instead of typing into empty fields.
+# Email sign-in at the login gate, for the purchase and account flows. Starts on `gate.root` (a clean launch with
+# accounts on) and ends on Home. Credentials arrive as ${E2E_EMAIL} / ${E2E_PASSWORD} from the runner
+# (`-e E2E_EMAIL=...` or the shell env); TC-PAY-006 injects the B pair under the same names via `env:` on its
+# runFlow. Nothing credential-shaped lives in this file, and an unset pair fails here with a readable label
+# instead of typing into empty fields.
 appId: ${APP_ID}
 ---
 - assertTrue:
@@ -10,10 +11,11 @@ appId: ${APP_ID}
 - assertTrue:
     condition: ${E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
     label: "E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
-- runFlow: open-settings.yaml
-- tapOn:
-    id: "settings.account.row"
-# At accessibility text sizes the Account card fills the screen and the email entry sits below the fold:
+- extendedWaitUntil:
+    visible:
+      id: "gate.root"
+    timeout: 30000
+# At accessibility text sizes the gate fills the screen and the email entry sits below the fold:
 # scroll to it instead of assuming the layout.
 - scrollUntilVisible:
     element:
@@ -60,21 +62,11 @@ appId: ${APP_ID}
       - inputText: ${E2E_PASSWORD}
       - tapOn:
           id: "signin.submit"
-# "Delete account" only exists in the signed-in Account state, so this proves the session landed before any
-# purchase step runs (the server round-trip can be slow on a cold start). At AX sizes the Account card is
-# taller than the screen and the row starts below the fold, so reach it by scrolling — asserting it in place
-# is what failed at AX5 on build 21 even though the sign-in itself had succeeded.
-- scrollUntilVisible:
-    element:
-      text: "Delete account"
-    direction: DOWN
-    timeout: 60000
-- assertNotVisible:
-    id: "signin.emailEntry"
-# End on Home, so callers can continue with `open-camera` / `open-settings` from a known screen.
-- tapOn: "Back"
-- tapOn: "Back"
+# The gate is replaced by the app once the session lands (the server round-trip can be slow on a cold start),
+# so Home appearing is the proof of the sign-in.
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
-    timeout: 20000
+    timeout: 60000
+- assertNotVisible:
+    id: "gate.root"

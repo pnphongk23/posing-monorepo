@@ -117,34 +117,31 @@ final class PaywallModelTests: XCTestCase {
     private func makeModel(
         gateway: FakePurchaseGateway,
         offerings: OfferingPrefetcher = OfferingPrefetcher(),
-        storage: InMemoryTokenStorage = InMemoryTokenStorage(credentials: session),
-        signIn: @escaping SignInAction.Starter = {}
+        storage: InMemoryTokenStorage = InMemoryTokenStorage(credentials: session)
     ) -> PaywallModel {
         PaywallModel(
             gateway: gateway,
             offerings: offerings,
-            boundary: SessionBoundary(tokenStorage: storage),
-            signInAction: SignInAction(start: signIn)
+            boundary: SessionBoundary(tokenStorage: storage)
         )
     }
 
-    /// Signed out, the store is still asked for the offering so the cards show the real price
-    /// (owner decision for build 20). Nothing about that makes a guest purchase possible: the phase
-    /// stays `.signInRequired` and the gateway is never asked to buy.
-    func testSignedOutReadsTheOfferingForPricesButNeverPurchases() async {
+    /// Reaching the paywall without a session (the login gate is off, or a session just ended) leaves it
+    /// inert: no offering is bought or even adopted, the CTA is disabled and a tap is blocked, so no guest
+    /// purchase can start.
+    func testWithoutASessionThePaywallStaysInertAndNeverPurchases() async {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let model = makeModel(gateway: gateway, storage: InMemoryTokenStorage())
 
         model.start()
-        await waitUntil("prices adopted") { model.selectedProductID == annual.identifier }
+        try? await Task.sleep(nanoseconds: 50_000_000)
 
-        XCTAssertEqual(model.phase, .signInRequired, "a guest state is never purchasable")
-        XCTAssertEqual(gateway.loadCount, 1, "one read, for the price only")
-        XCTAssertEqual(model.plans.map(\.identifier), [annual.identifier, monthly.identifier])
-        XCTAssertEqual(model.planPresentations.map(\.price), ["$39.99", "$5.99"])
-        XCTAssertEqual(model.ctaTitle, "Sign in to subscribe")
-        XCTAssertTrue(gateway.purchasedPackageIDs.isEmpty)
-        XCTAssertEqual(model.tapPrimary(), .signIn, "the CTA opens sign-in, never a guest purchase")
+        XCTAssertFalse(model.isSignedIn)
+        XCTAssertEqual(model.phase, .loadingPlans)
+        XCTAssertTrue(model.plans.isEmpty)
+        XCTAssertFalse(model.isCTAEnabled)
+        XCTAssertEqual(model.tapPrimary(), .blocked)
+        XCTAssertEqual(model.ctaTitle, PaywallPlanCopy.purchaseCTA)
         XCTAssertTrue(gateway.purchasedPackageIDs.isEmpty)
     }
 
@@ -160,37 +157,6 @@ final class PaywallModelTests: XCTestCase {
         // The primary action names the gated control; the selected plan is shown by the card.
         XCTAssertEqual(model.ctaTitle, PaywallPlanCopy.purchaseCTA)
         XCTAssertTrue(model.isCTAEnabled)
-    }
-
-    /// The build-18 HIGH App Review blocker, end to end at the model level: signed out the CTA is
-    /// sign-in, and after that sign-in lands the very same CTA buys the selected package.
-    func testSignedOutCTASignsInThenBuysTheSelectedPlan() async {
-        let storage = InMemoryTokenStorage()
-        let boundary = SessionBoundary(tokenStorage: storage)
-        let gateway = FakePurchaseGateway(
-            nextLoad: readyOffering,
-            nextPurchase: PurchaseSnapshot(state: .entitled, products: [annual, monthly])
-        )
-        let model = PaywallModel(
-            gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: { await boundary.saveCredentials(session) })
-        )
-
-        model.start()
-        await waitUntil("prices") { model.selectedProductID == annual.identifier }
-        XCTAssertEqual(model.phase, .signInRequired)
-        XCTAssertEqual(model.tapPrimary(), .signIn, "the CTA opens the sign-in sheet")
-        XCTAssertTrue(gateway.purchasedPackageIDs.isEmpty, "nothing is bought before the account step")
-
-        await model.signIn()
-        await waitUntil("ready") { model.phase == .ready }
-        XCTAssertTrue(model.isSignedIn)
-        XCTAssertEqual(model.tapPrimary(), .purchase, "the same CTA now buys")
-
-        await model.purchase()
-        XCTAssertEqual(gateway.purchasedPackageIDs, [annual.identifier])
-        XCTAssertEqual(model.phase, .entitled)
     }
 
     /// Prices are the store's, never typed: a fake offering with 7.77 / 59.99 must render exactly
@@ -315,11 +281,11 @@ final class PaywallModelTests: XCTestCase {
     // MARK: - Prices are read once, at launch, and the paywall joins that read
 
     /// With the offering already read, starting the paywall costs **no** request, and the prices are in the
-    /// same state transition as the phase: nothing ever observes "sign-in step, no plans" — which is the
+    /// same state transition as the phase: nothing ever observes "ready, no plans" — which is the
     /// frame that painted "Price unavailable" cards over a read that was on its way.
     ///
-    /// Mutation target: announce `.signInRequired` before `loadSignedOutPrices()` and the transition
-    /// observer records a phase-set/plans-empty frame; drop the shared holder and the gateway is asked twice.
+    /// Mutation target: announce `.ready` before the plans are adopted and the transition observer
+    /// records a phase-set/plans-empty frame; drop the shared holder and the gateway is asked twice.
     @MainActor func testPrefetchedPricesArriveWithThePhaseAndCostNoRequest() async {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let offerings = OfferingPrefetcher()
@@ -328,7 +294,7 @@ final class PaywallModelTests: XCTestCase {
         let primed = await offerings.offering(using: gateway)
         XCTAssertEqual(primed.products.count, 2, "the launch read brought both packages")
 
-        let model = makeModel(gateway: gateway, offerings: offerings, storage: InMemoryTokenStorage())
+        let model = makeModel(gateway: gateway, offerings: offerings)
         var frames: [(phase: String, plans: Int)] = []
         let recorder = model.objectWillChange.sink { _ in
             frames.append(("\(model.phase)", model.plans.count))
@@ -336,10 +302,10 @@ final class PaywallModelTests: XCTestCase {
         defer { recorder.cancel() }
 
         model.start()
-        await waitUntil("the sign-in step") { model.phase == .signInRequired }
+        await waitUntil("the plans") { model.phase == .ready }
 
         XCTAssertEqual(model.plans.count, 2, "the cards have the store's prices on the first frame that shows them")
-        XCTAssertEqual(model.phase, .signInRequired)
+        XCTAssertEqual(model.phase, .ready)
         XCTAssertEqual(gateway.loadCount, 1, "the paywall joined the launch read instead of asking again")
         XCTAssertFalse(
             frames.contains { $0.phase != "loadingPlans" && $0.plans == 0 },
@@ -358,15 +324,15 @@ final class PaywallModelTests: XCTestCase {
         offerings.prefetch(using: gateway)
         await waitUntil("the launch read to start") { gateway.loadCount == 1 }
 
-        let model = makeModel(gateway: gateway, offerings: offerings, storage: InMemoryTokenStorage())
+        let model = makeModel(gateway: gateway, offerings: offerings)
         model.start()
-        await waitUntil("the paywall to wait on that read") { model.phase == .loadingPlans && !model.isSignedIn }
+        await waitUntil("the paywall to wait on that read") { model.phase == .loadingPlans && model.isSignedIn }
         XCTAssertTrue(offerings.isPrefetching, "the launch read is still the one in flight")
         XCTAssertNil(model.notice, "a read in flight is not a failed offering")
         XCTAssertTrue(model.plans.isEmpty)
 
         gateway.loadGate?.release()
-        await waitUntil("the prices") { model.phase == .signInRequired && model.plans.count == 2 }
+        await waitUntil("the prices") { model.phase == .ready && model.plans.count == 2 }
         XCTAssertEqual(gateway.loadCount, 1, "one request for both: the paywall joined the launch read")
     }
 
@@ -383,11 +349,11 @@ final class PaywallModelTests: XCTestCase {
         XCTAssertNil(offerings.snapshot, "an offering with no packages is not kept")
 
         gateway.nextLoad = readyOffering
-        let model = makeModel(gateway: gateway, offerings: offerings, storage: InMemoryTokenStorage())
+        let model = makeModel(gateway: gateway, offerings: offerings)
         model.start()
         await waitUntil("the fresh read") { model.plans.count == 2 }
         XCTAssertEqual(gateway.loadCount, 2, "the paywall read once for itself")
-        XCTAssertEqual(model.phase, .signInRequired)
+        XCTAssertEqual(model.phase, .ready)
     }
 
     /// Both reads failing is the existing unavailable state, action and all.
@@ -593,90 +559,9 @@ final class PaywallModelTests: XCTestCase {
         XCTAssertEqual(model.ctaTitle, PaywallPlanCopy.purchaseCTA)
     }
 
-    func testSignInFailureSurfacesErrorAndKeepsRequiringSignIn() async {
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = makeModel(
-            gateway: gateway,
-            storage: InMemoryTokenStorage(),
-            signIn: { throw OAuthCallbackError.invalidCallback }
-        )
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-
-        await model.signIn()
-        XCTAssertEqual(model.authError, "Unable to start Google sign-in.")
-        XCTAssertEqual(model.phase, .signInRequired)
-        XCTAssertFalse(model.isAuthenticating)
-        XCTAssertEqual(gateway.loadCount, 1, "only the price read the signed-out cards need")
-    }
-
-    func testSignInSuccessResumesIntoPlans() async {
-        let storage = InMemoryTokenStorage()
-        let boundary = SessionBoundary(tokenStorage: storage)
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = PaywallModel(
-            gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: { await boundary.saveCredentials(session) })
-        )
-
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-        await model.signIn()
-
-        await waitUntil("ready") { model.phase == .ready }
-        XCTAssertTrue(model.isSignedIn)
-        XCTAssertNil(model.authError)
-        XCTAssertEqual(
-            gateway.loadCount, 1,
-            "the offering read for the signed-out prices answers the signed-in step too"
-        )
-    }
-
-    /// Email sign-in seam (PLAN §4): the sheet signed in through `SessionBoundary`, so re-checking
-    /// the boundary lands in the same isSignedIn/loadPlans() outcome as the Google path.
-    func testResumeAfterEmailSignInLoadsPlansWhenSessionStored() async {
-        let storage = InMemoryTokenStorage()
-        let boundary = SessionBoundary(tokenStorage: storage)
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = PaywallModel(
-            gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
-        )
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-
-        // Simulate the sheet having signed in through the same boundary.
-        await boundary.saveCredentials(session)
-        await model.resumeAfterEmailSignIn()
-
-        await waitUntil("ready") { model.phase == .ready }
-        XCTAssertTrue(model.isSignedIn)
-        XCTAssertNil(model.authError)
-        XCTAssertEqual(
-            gateway.loadCount, 1,
-            "the offering read before sign-in is store data, so the signed-in step reuses it"
-        )
-    }
-
-    /// Cancelling the sheet without signing in leaves the gate exactly as it was.
-    func testResumeAfterEmailSignInWithoutSessionStaysOnSignInRequired() async {
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = makeModel(gateway: gateway, storage: InMemoryTokenStorage())
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-
-        await model.resumeAfterEmailSignIn()
-
-        XCTAssertEqual(model.phase, .signInRequired)
-        XCTAssertFalse(model.isSignedIn)
-        XCTAssertEqual(gateway.loadCount, 1, "cancelling the sheet changes nothing the prices already loaded")
-    }
-
-    /// M2 defence in depth: the adapter refuses a store call without a linked Account, and the
-    /// paywall must send the user back to sign-in instead of showing plans it cannot sell.
-    func testSignInRequiredSnapshotRoutsBackToSignIn() async {
+    /// Defence in depth: the adapter refuses a store call without a linked Account, and the paywall
+    /// must fail closed (no plans, nothing to buy) instead of showing plans it cannot sell.
+    func testSignInRequiredSnapshotFailsClosed() async {
         let gateway = FakePurchaseGateway(
             nextLoad: readyOffering,
             nextPurchase: PurchaseSnapshot(state: .signInRequired, products: [annual, monthly])
@@ -687,8 +572,9 @@ final class PaywallModelTests: XCTestCase {
 
         await model.purchase()
 
-        XCTAssertEqual(model.phase, .signInRequired)
+        XCTAssertEqual(model.phase, .unavailable("Premium is temporarily unavailable. Please try again later."))
         XCTAssertTrue(model.plans.isEmpty)
+        XCTAssertFalse(model.isCTAEnabled)
         XCTAssertEqual(gateway.purchasedPackageIDs, [annual.identifier])
     }
 
@@ -701,8 +587,7 @@ final class PaywallModelTests: XCTestCase {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let model = PaywallModel(
             gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
+            boundary: boundary
         )
         let started = AsyncSignal()
         let gate = SuspensionGate()
@@ -714,10 +599,10 @@ final class PaywallModelTests: XCTestCase {
         await boundary.signOut()
         gate.release()
 
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-        // The stale *account* answer is dropped (phase, session), while the prices it carried are store
-        // data: a guest sees the store's prices before signing in, so they are allowed to stay.
-        XCTAssertEqual(model.phase, .signInRequired, "a result that crossed sign-out must not paint access")
+        await waitUntil("signed out") { !model.isSignedIn }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(model.phase, .loadingPlans, "a result that crossed sign-out must not paint access")
+        XCTAssertTrue(model.plans.isEmpty)
         XCTAssertFalse(model.isSignedIn)
     }
 
@@ -730,8 +615,7 @@ final class PaywallModelTests: XCTestCase {
         )
         let model = PaywallModel(
             gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
+            boundary: boundary
         )
         model.start()
         await waitUntil("ready") { model.phase == .ready }
@@ -747,7 +631,7 @@ final class PaywallModelTests: XCTestCase {
         gate.release()
         await purchase.value
 
-        await waitUntil("sign in required") { model.phase == .signInRequired }
+        await waitUntil("signed out") { !model.isSignedIn }
         XCTAssertNotEqual(model.phase, .entitled)
     }
 
@@ -776,8 +660,7 @@ final class PaywallModelTests: XCTestCase {
         )
         let model = PaywallModel(
             gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
+            boundary: boundary
         )
         model.start()
         await waitUntil("ready") { model.phase == .ready }
@@ -786,7 +669,7 @@ final class PaywallModelTests: XCTestCase {
 
         await boundary.signOut()
 
-        await waitUntil("sign in required") { model.phase == .signInRequired }
+        await waitUntil("signed out") { !model.isSignedIn }
         XCTAssertTrue(model.plans.isEmpty)
         XCTAssertNil(model.selectedProductID)
         XCTAssertFalse(model.isSignedIn)
@@ -800,8 +683,7 @@ final class PaywallModelTests: XCTestCase {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let model = PaywallModel(
             gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
+            boundary: boundary
         )
 
         let started = AsyncSignal()
@@ -839,8 +721,7 @@ final class PaywallModelTests: XCTestCase {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let model = PaywallModel(
             gateway: gateway,
-            boundary: boundary,
-            signInAction: SignInAction(start: {})
+            boundary: boundary
         )
         model.start()
         await waitUntil("ready") { model.phase == .ready }
@@ -855,7 +736,7 @@ final class PaywallModelTests: XCTestCase {
         // The session changes under the in-flight purchase (sign-out, then sign-in), and a new
         // operation starts before the stale purchase resolves.
         await boundary.signOut()
-        await waitUntil("signed out") { model.phase == .signInRequired }
+        await waitUntil("signed out") { !model.isSignedIn }
         await boundary.saveCredentials(session)
 
         let restoreStarted = AsyncSignal()
@@ -1076,41 +957,34 @@ private final class FakeConnectivity: ConnectivityReporting {
 }
 
 /// The state copy the boards draw: what the CTA says, what the error card says, and what the offline
-/// and signed-out states show instead of a price.
+/// and no-session states show instead of a price.
 @MainActor
 final class PaywallStateCopyTests: XCTestCase {
     private let connectivity = FakeConnectivity()
 
     private func makeModel(
         gateway: FakePurchaseGateway,
-        storage: InMemoryTokenStorage = InMemoryTokenStorage(credentials: session),
-        appleSignIn: @escaping AppleSignInAction.SignIn = { _, _, _ in },
-        appleProvider: AppleAuthorizationProviding = PaywallStateAppleProvider()
+        storage: InMemoryTokenStorage = InMemoryTokenStorage(credentials: session)
     ) -> PaywallModel {
         PaywallModel(
             gateway: gateway,
             boundary: SessionBoundary(tokenStorage: storage),
-            signInAction: SignInAction(start: {}),
-            appleSignInAction: AppleSignInAction(provider: appleProvider, signIn: appleSignIn),
             connectivity: connectivity
         )
     }
-    /// Signed out, the card prices are the store's own (read before the account step) and the
-    /// purchase action is still sign-in: showing a price never makes a guest purchase possible.
-    func testSignedOutShowsTheRealPricesAndAsksForSignInFirst() async {
+
+    /// A paywall with no session shows placeholders instead of prices, says why the CTA is off, and
+    /// carries no sign-in copy.
+    func testWithoutASessionTheCardsShowNoPriceAndTheCTAIsOff() async {
         let gateway = FakePurchaseGateway(nextLoad: readyOffering)
         let model = makeModel(gateway: gateway, storage: InMemoryTokenStorage())
         model.start()
-        await waitUntil("prices adopted") { model.selectedProductID == annual.identifier }
+        try? await Task.sleep(nanoseconds: 50_000_000)
 
-        XCTAssertEqual(model.phase, .signInRequired, "a price is not an entitlement")
-        XCTAssertEqual(model.ctaTitle, "Sign in to subscribe")
-        XCTAssertTrue(model.isCTAEnabled, "the primary action opens the sign-in sheet")
-        XCTAssertEqual(model.ctaHelper, "Sign in first so Premium follows you.")
-        XCTAssertEqual(model.planPresentations.map(\.price), ["$39.99", "$5.99"])
-        XCTAssertEqual(model.planPresentations.map(\.badge), ["Save 44%", nil])
-        XCTAssertEqual(model.planPresentations.map(\.detail).last, "Billed $5.99 monthly")
-        XCTAssertEqual(model.tapPrimary(), .signIn)
+        XCTAssertEqual(model.placeholderPlans, PaywallPlanCopy.priceUnavailablePlaceholders)
+        XCTAssertFalse(model.isCTAEnabled)
+        XCTAssertEqual(model.ctaTitle, PaywallPlanCopy.purchaseCTA)
+        XCTAssertEqual(model.ctaHelper, "Subscribe turns on when plans load.")
     }
 
     func testLoadingPlansKeepsTheCTAOnScreenDisabled() async {
@@ -1205,43 +1079,6 @@ final class PaywallStateCopyTests: XCTestCase {
         XCTAssertEqual(model.notice?.message, "The App Store didn't respond. Check your connection and try again.")
     }
 
-    func testGoogleFailureNamesGoogleAndOffersTheRetryRow() async {
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = PaywallModel(
-            gateway: gateway,
-            boundary: SessionBoundary(tokenStorage: InMemoryTokenStorage()),
-            signInAction: SignInAction(start: { throw OAuthCallbackError.invalidCallback }),
-            connectivity: connectivity
-        )
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-
-        await model.signIn()
-
-        XCTAssertEqual(model.authProvider, .google)
-        XCTAssertEqual(model.notice?.title, "Couldn't sign in with Google")
-        XCTAssertEqual(model.notice?.action, .retryGoogle)
-        XCTAssertEqual(model.notice?.message, "Unable to start Google sign-in.")
-    }
-
-    func testAppleFailureNamesApple() async {
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = makeModel(
-            gateway: gateway,
-            storage: InMemoryTokenStorage(),
-            appleSignIn: { _, _, _ in throw PaywallStateTestError.backend },
-            appleProvider: PaywallStateAppleProvider()
-        )
-        model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
-
-        await model.signInWithApple()
-
-        XCTAssertEqual(model.authProvider, .apple)
-        XCTAssertEqual(model.notice?.title, "Couldn't sign in with Apple")
-        XCTAssertEqual(model.notice?.message, PaywallStateTestError.backendText)
-    }
-
     /// A cancelled purchase is not an error card; it keeps the existing, quieter status line.
     func testCancelledPurchaseKeepsTheStatusLineWithoutACard() async {
         let gateway = FakePurchaseGateway(
@@ -1289,22 +1126,7 @@ final class PaywallStateCopyTests: XCTestCase {
     }
 }
 
-private enum PaywallStateTestError: Error, LocalizedError, Sendable {
-    case backend
-
-    static let backendText = "Apple sign-in failed."
-
-    var errorDescription: String? { Self.backendText }
-}
-
-@MainActor
-private final class PaywallStateAppleProvider: AppleAuthorizationProviding {
-    func authorize(_ request: AppleAuthorizationRequest) async throws -> AppleAuthorizationResult {
-        AppleAuthorizationResult(identityToken: "identity-token", rawNonce: request.rawNonce, fullName: nil)
-    }
-}
-
-/// Visual check for the redesign: the paywall and its sign-in sheet rendered at the board's states,
+/// Visual check for the redesign: the paywall and the email form rendered at the board's states,
 /// written to `/tmp/shots/PW/` so they can be compared to the page-11 boards. Not an image diff —
 /// the PNGs are the artifact, and the geometry assertions catch a collapsed or clipped screen.
 @MainActor
@@ -1352,7 +1174,6 @@ final class PaywallSnapshotTests: XCTestCase {
         let model = PaywallModel(
             gateway: gateway,
             boundary: SessionBoundary(tokenStorage: InMemoryTokenStorage(credentials: session)),
-            signInAction: SignInAction(start: {}),
             connectivity: FakeConnectivity()
         )
         model.start()
@@ -1376,45 +1197,8 @@ final class PaywallSnapshotTests: XCTestCase {
         )
     }
 
-    /// Board 11-06: signed out, the plans keep their shape and the primary action is sign-in.
-    func testCaptureSignedOutPaywall() async {
-        let gateway = FakePurchaseGateway(nextLoad: readyOffering)
-        let model = PaywallModel(
-            gateway: gateway,
-            boundary: SessionBoundary(tokenStorage: InMemoryTokenStorage()),
-            signInAction: SignInAction(start: {}),
-            connectivity: FakeConnectivity()
-        )
-        model.start()
-        let deadline = Date().addingTimeInterval(3)
-        while model.phase != .signInRequired && Date() < deadline {
-            try? await Task.sleep(nanoseconds: 5_000_000)
-        }
-        XCTAssertEqual(model.phase, .signInRequired)
-        render(PaywallScreen(model: model), style: .light, filename: "paywall-signed-out.png")
-    }
-
-    /// Boards 11-12/11-17: the sign-in sheet and the email form with both field messages.
-    func testCaptureSignInSheetAndEmailValidation() {
-        let model = PaywallModel(
-            gateway: FakePurchaseGateway(nextLoad: readyOffering),
-            boundary: SessionBoundary(tokenStorage: InMemoryTokenStorage()),
-            signInAction: SignInAction(start: {}),
-            connectivity: FakeConnectivity()
-        )
-        render(
-            PaywallSignInSheet(
-                model: model,
-                onApple: {},
-                onGoogle: {},
-                onEmail: {},
-                onClose: {}
-            ),
-            style: .light,
-            size: CGSize(width: 390, height: 420),
-            filename: "signin-sheet-light.png"
-        )
-
+    /// Board 11-17: the email form with both field messages.
+    func testCaptureEmailValidation() {
         let email = EmailSignInModel(connectivity: FakeConnectivity())
         email.email = "maya@"
         _ = email.validate()

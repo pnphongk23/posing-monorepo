@@ -136,7 +136,7 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
             XCTAssertFalse(model.isSignedIn)
             XCTAssertEqual(
                 model.captureOutcome(cameraReady: false),
-                .paywall(signIn: true),
+                .paywall,
                 "signed out must reach the sign-in paywall with provider state \(providerState)"
             )
             XCTAssertTrue(
@@ -156,7 +156,7 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
 
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     /// The override states a precondition; it never becomes access. Only a real entitlement does.

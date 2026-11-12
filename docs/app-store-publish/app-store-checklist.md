@@ -28,7 +28,7 @@ Quy ước: ✅ READY (đã có/sẵn sàng) · ⏳ Cần kiểm tra/duyệt · 
 | A16 | **App Privacy** (nutrition labels) | Bảng khai trong `privacy-support.md` §4 | Bắt buộc chính xác | ⏳ Khai báo theo config & telemetry |
 | A17 | **Terms of Use link** | Optional public Terms URL | Không có paid IAP | ⏳ Xác nhận URL nếu hiển thị |
 | A18 | **Pricing disclosure** | All features are free; no in-app purchases | Khớp build 1.0 | ⏳ Xác nhận metadata và build |
-| A19 | **App Review Information** | Sign-in required = No; no demo credentials | Bắt buộc điền trạng thái đúng | ⏳ Chọn No và dán Notes |
+| A19 | **App Review Information** | Sign-in required = Yes; demo account entered in ASC only (never in the repo) | Bắt buộc điền trạng thái đúng | ⏳ Chọn Yes và dán Notes |
 
 ## B. Version & Build
 
@@ -69,12 +69,12 @@ Quy ước: ✅ READY (đã có/sẵn sàng) · ⏳ Cần kiểm tra/duyệt · 
 4. Xác nhận không có IAP/subscription products hoặc paid-access gate trong build và ASC.
 5. Firebase Remote Config production preflight: `account_enabled` phải unset hoặc `false`; publish config nếu có thay đổi và xác nhận app nhận giá trị production trước khi submit.
 6. Signing preflight: kiểm tra Sign in with Apple capability trên App ID `posing.camera.app` và provisioning profile khớp entitlement của target.
-7. Điền App Review Information: Sign-in required = No; không nhập demo credentials; dùng Notes trong `app-review-notes.md`.
+7. Điền App Review Information: Sign-in required = Yes; chủ sở hữu tự nhập demo account trực tiếp trong ASC (không ghi vào repo); dùng Notes trong `app-review-notes.md`.
 8. Chọn build release/TestFlight đã verify và bấm Submit for Review.
 
 ## F. Checklist các điều kiện bắt buộc
 
 1. **Privacy Policy URL** is public and opens without sign-in; Terms URL is optional for this free release.
-2. **Sign-in required = No**; mọi tính năng đều miễn phí và có thể kiểm tra không cần tài khoản.
+2. **Sign-in required = Yes** (login gate); demo account do chủ sở hữu nhập trong ASC.
 3. **iPad screenshots** đầy đủ kích thước 13" (app hỗ trợ iPad family).
 4. **App Privacy nutrition labels** khớp đúng các dịch vụ dữ liệu thật; không khai Purchase History hoặc account identifiers nếu build 1.0 không thu thập chúng.

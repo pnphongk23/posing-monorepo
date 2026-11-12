@@ -97,7 +97,7 @@ final class PremiumGateModelTests: XCTestCase {
         // The probe resolves to "no stored session"; nothing else moves.
         await waitForSubscription(boundary)
         XCTAssertFalse(model.isSignedIn)
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: true))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     func testProviderPushesGrantAndRevokeAccess() async {
@@ -106,13 +106,13 @@ final class PremiumGateModelTests: XCTestCase {
         let model = makeModel(reader: reader, boundary: boundary)
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
 
         reader.publish(.entitled)
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
 
         reader.publish(.billingRetry)
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     /// Mutation target: remove the `resetForSessionChange` body and this test goes red. The fake keeps
@@ -131,7 +131,7 @@ final class PremiumGateModelTests: XCTestCase {
         await waitUntil("the sign-out reached the gate") { !model.isSignedIn }
 
         XCTAssertEqual(model.entitlement, .loading, "access is dropped to UNKNOWN, not to a confirmed no")
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: true))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
         XCTAssertEqual(reader.snapshot.state, .entitled, "the provider has not pushed anything yet")
         XCTAssertEqual(
             reader.linkedAccountID,
@@ -177,7 +177,7 @@ final class PremiumGateModelTests: XCTestCase {
         let model = makeModel(reader: reader, boundary: boundary)
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
         await waitForSubscription(boundary)
 
         await boundary.signOut()
@@ -201,7 +201,7 @@ final class PremiumGateModelTests: XCTestCase {
         reader.linkedAccountID = "account-b"
         reader.publish(.notEntitled)
 
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     /// The state itself must be unknown after a session change, never a confirmed negative: that is the
@@ -212,7 +212,7 @@ final class PremiumGateModelTests: XCTestCase {
         let model = makeModel(reader: reader, boundary: boundary)
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
         await waitForSubscription(boundary)
 
         await boundary.signOut()
@@ -251,7 +251,7 @@ final class PremiumGateModelTests: XCTestCase {
 
         XCTAssertEqual(
             model.captureOutcome(cameraReady: true),
-            .paywall(signIn: false),
+            .paywall,
             "B's own confirmed answer may gate"
         )
     }
@@ -310,7 +310,7 @@ final class PremiumGateModelTests: XCTestCase {
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture, "G1: paywall disabled")
 
         paywallOn = true
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
 
         accountsOn = false
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture, "G3: nobody could buy")
@@ -386,10 +386,10 @@ final class PremiumGateModelTests: XCTestCase {
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
 
         reader.publish(.notEntitled)
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
 
         reader.publish(.expired)
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     /// The shutter's enabled state reads the gate, so the gate has to announce its moves: a purchase

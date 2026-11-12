@@ -1,5 +1,7 @@
 # Clean launch with the Debug-only paywall switch set from env PAYWALL ("YES"/"NO"), accounts on and purchases
 # treated as configured so the gate can answer; Firestore untouched.
+# Accounts are on and there is no session, so the app opens on the login gate (`gate.root`); sign in with
+# `pay-sign-in.yaml` to reach Home.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -14,5 +16,5 @@ appId: ${APP_ID}
       AIPosePurchasesConfigured: "YES"
 - extendedWaitUntil:
     visible:
-      id: "poses.open-search"
+      id: "gate.root"
     timeout: 30000
