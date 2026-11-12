@@ -145,8 +145,8 @@ final class SignInPromptModel: ObservableObject {
 /// The one "Continue with Google" control. Every surface that can start the handoff shares it, so
 /// the spinner, the disabled state and the accessibility label cannot drift apart.
 ///
-/// Direction B chrome: the neutral secondary fill. Google's own logo is supplied at build time, so
-/// until it is the row shows the dashed placeholder the board draws.
+/// Direction B chrome: the neutral secondary fill, with Google's official "G" (`googleLogo`, from the Google
+/// Sign-In branding assets) at the guideline size, 20 pt, and the guideline 12 pt gap before the label.
 struct ContinueWithGoogleButton: View {
     let isAuthenticating: Bool
     /// Row label; the paywall's sign-in sheet turns the same row into the retry after a failure.
@@ -159,12 +159,10 @@ struct ContinueWithGoogleButton: View {
                 if isAuthenticating {
                     ProgressView()
                 } else {
-                    Circle()
-                        .strokeBorder(
-                            AP.Color.primaryText,
-                            style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])
-                        )
+                    Image("googleLogo")
+                        .resizable()
                         .frame(width: 20, height: 20)
+                        .accessibilityHidden(true)
                 }
                 Text(isAuthenticating ? "Opening Google…" : title)
                     .fixedSize(horizontal: false, vertical: true)
