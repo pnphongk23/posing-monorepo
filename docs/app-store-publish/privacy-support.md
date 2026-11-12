@@ -1,7 +1,7 @@
 # Privacy Policy & App Privacy — posing 1.0
 
-This release is free, has no in-app purchases, and does not require an account or
-sign-in. The policy and App Privacy declarations below must match the submitted
+This release requires an account (Sign in with Apple, Google or email) and offers an
+auto-renewing Premium subscription as an in-app purchase. The policy and App Privacy declarations below must match the submitted
 build and the services enabled in its configuration.
 
 - **Privacy Policy URL:** https://sites.google.com/view/posingapp/privacy-policy
@@ -29,10 +29,13 @@ requested feature and are retained only as described in the published Privacy Po
 
 ### Accounts and payments
 
-All features in this release are free. No account or sign-in is required, and the
-current app flows do not request sign-in credentials or collect account identifiers
-to provide the features in this release. There are no subscriptions or in-app
-purchases, and the app does not collect purchase history or payment information.
+The app asks you to sign in or create an account on first launch (Sign in with Apple,
+Google or email). The account identifier and the email address (or the Apple/Google
+sign-in identity) are used to keep your Premium subscription and saved poses with you
+across devices. Premium is an auto-renewing in-app purchase handled by Apple and
+RevenueCat; the app receives your subscription status and purchase history for the
+account, and never your payment details. You can delete your account from
+Settings > Account > "Delete account", which opens the deletion request form.
 
 ### Analytics and diagnostics
 
@@ -43,17 +46,18 @@ configured SDK as active data collection until runtime behavior is confirmed.
 
 ## 3. App Privacy (Privacy Nutrition Labels)
 
-These are proposed declarations for the current free, no-sign-in release. Verify
+These are proposed declarations for the current release (sign-in required, auto-renewing subscription). Verify
 each conditional Firebase row against the exact App Store build before submitting.
 
 | ASC data type | Declaration | Purpose | Linked to identity |
 | --- | --- | --- | --- |
-| Photos or Videos | Yes — collected when a user requests a pose guide | App Functionality | No, based on anonymous feature requests |
+| Photos or Videos | Yes — collected when a user requests a pose guide | App Functionality | Verify: requests may now be tied to the signed-in account; declare Linked if so |
 | Identifiers — Device ID | Declare only if collected by enabled Firebase services; verify on build | Analytics | No, if enabled |
 | Diagnostics — Crash Data | Declare only if collected by enabled Crashlytics; verify on build | App Functionality | No, if enabled |
 | Other — Usage Data | Declare only if collected by enabled Analytics; verify on build | Analytics | No, if enabled |
-| User ID / Account | No — no sign-in or account identifier is used by current app flows | — | — |
-| Purchase History | No — no purchases or subscriptions are offered | — | — |
+| Contact Info — Email Address | Yes — email sign-in, and the email Apple/Google share; verify per provider on build | App Functionality (account) | Yes |
+| Identifiers — User ID | Yes — the account identifier | App Functionality | Yes |
+| Purchases — Purchase History | Yes — subscription status and purchases for the account (RevenueCat) | App Functionality | Yes |
 | Tracking | No — no tracking for advertising | — | — |
 
 Before submitting, reconcile the declarations with Firebase configuration, SDK
