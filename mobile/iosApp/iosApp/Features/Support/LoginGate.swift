@@ -107,7 +107,7 @@ struct LoginGatedRoot<Content: View>: View {
 }
 
 enum LoginGateCopy {
-    static let message = "Create an account or sign in to keep your Premium and poses with you."
+    static let message = "Sign in to continue."
     static let emailTitle = "Continue with email"
     static let root = "gate.root"
     static let apple = "signin.apple"

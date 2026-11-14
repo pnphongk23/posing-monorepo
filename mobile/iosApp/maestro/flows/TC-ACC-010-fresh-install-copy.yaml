@@ -4,6 +4,7 @@ tags: [TC-ACC-010, p1]
 ---
 # The first screen of a signed-out app is the login gate, so the sign-in UI is reached from a clean launch.
 - runFlow: ../subflows/launch-accounts-on.yaml
-# TODO(QA-261029-ID): copy has no accessibility id; asserted by text
-- assertVisible: "Create an account or sign in to keep your Premium and poses with you."
+- assertVisible:
+    id: "gate.message"
+    text: "Sign in to continue."
 - assertNotVisible: ".*again.*"

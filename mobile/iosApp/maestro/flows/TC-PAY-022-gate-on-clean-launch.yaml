@@ -7,7 +7,7 @@ tags: [TC-PAY-022, p0]
     id: "gate.root"
 - assertVisible:
     id: "gate.message"
-    text: 'Create an account or sign in to keep your Premium and poses with you.'
+    text: 'Sign in to continue.'
 - assertVisible:
     id: "signin.apple"
 - assertVisible:
