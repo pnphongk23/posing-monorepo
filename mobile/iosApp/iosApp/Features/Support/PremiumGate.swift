@@ -4,7 +4,8 @@ import Foundation
 ///
 /// Exactly three outcomes, because the camera had exactly two behaviours before the gate existed:
 /// take the photo, or do nothing (the shutter is disabled / the coordinator refuses the request).
-/// `.paywall` is the third one.
+/// `.paywall` is the third one. It carries no sign-in flag: a purchase needs no account (App Review
+/// 5.1.1(v)), so the paywall is the same surface for a guest and for an Account.
 enum CaptureGateOutcome: Equatable {
     /// Hand the press to the camera's capture path, which still owns readiness and capture errors.
     case capture
@@ -16,17 +17,15 @@ enum CaptureGateOutcome: Equatable {
 
 /// Everything the capture decision reads, as one value.
 ///
-/// A value (not a bag of parameters) so the decision is a pure function of exactly these six inputs,
+/// A value (not a bag of parameters) so the decision is a pure function of exactly these four inputs,
 /// every call site has to name them, and a new rule has an obvious place to add its input. `cameraReady`
 /// is deliberately *not* here: readiness is the camera's answer, and the gate must be able to decide
 /// before it is known.
 struct PremiumGateInputs: Equatable {
     let paywallEnabled: Bool
     let purchasesConfigured: Bool
-    let accountsAvailable: Bool
     let purchasesLinked: Bool
     let entitlement: PurchaseGatewayState
-    let signedIn: Bool
 }
 
 /// The one place that decides whether a shutter press is a capture or a paywall.
@@ -40,24 +39,23 @@ struct PremiumGateInputs: Equatable {
 /// completed, a provider error) lets the press through exactly as it did before the gate existed.
 /// M01's fail-closed rule is untouched: a *purchase* still needs an entitlement and a configured SDK.
 ///
-/// Rules, in order:
+/// Rules, in order. There is no signed-in rule: a guest buys and restores on RevenueCat's anonymous
+/// customer, so the gate asks the same question of a guest as of an Account — what does the provider
+/// customer that is current say?
 /// 1. **G1 — kill switch.** `paywall_enabled == false` → today's behaviour. Checked first so the
 ///    switch is a real rollback, not one flag among many.
 /// 2. **G3 — can this build even sell?** No purchasable configuration (SDK key or entitlement id
-///    missing/placeholder) **or** accounts switched off (`account_enabled == false`, and a
-///    purchase needs a signed-in Account) → allow. A paywall nobody can complete would lock the
-///    camera for good (risk R1, NFR-002).
-/// 3. **G4 — signed out.** Unreachable while the login gate is on (the camera is not drawn without a
-///    session). Kept as a safe default: the paywall is the answer, never a free capture.
-/// 4. **G5 — access.** A live entitlement → allow.
-/// 5. **G6 — is the provider context confirmed?** `purchasesLinked == false` means the RevenueCat
-///    customer is not bound to this Account: a cold start still resolving, a failed link, or an
+///    missing/placeholder) → allow. A paywall nobody can complete would lock the camera for good
+///    (risk R1, NFR-002).
+/// 3. **G5 — access.** A live entitlement → allow.
+/// 4. **G6 — is the provider context confirmed?** `purchasesLinked == false` means the answer does
+///    not belong to the current session yet: a cold start still resolving, a failed link, or an
 ///    identity transition. That is "unknown", so allow. Without this, a subscriber whose cold-start
 ///    link failed would be paywalled by an outage.
-/// 6. **G7 — confirmed or unknown answer.** Only `.notEntitled`, `.billingRetry`, `.expired` and
-///    `.revoked` come from a successful entitlement fetch for the linked Account, so only those may
-///    paywall. `.loading`, `.noOffering`, `.purchaseCancelled`, `.purchaseFailed`, `.signInRequired`
-///    and anything else unknown → allow (see `PremiumGate.isConfirmedNotEntitled`).
+/// 5. **G7 — confirmed or unknown answer.** Only `.notEntitled`, `.billingRetry`, `.expired` and
+///    `.revoked` come from a successful entitlement fetch for the current customer, so only those
+///    may paywall. `.loading`, `.noOffering`, `.purchaseCancelled`, `.purchaseFailed` and anything
+///    else unknown → allow (see `PremiumGate.isConfirmedNotEntitled`).
 ///
 /// `cameraReady` is consulted only *after* the outcome is already known to be a capture. That is the
 /// point of the ordering: the gate must be reached before the camera-readiness and capture-error path
@@ -68,17 +66,15 @@ enum PremiumGate {
     static func captureOutcome(_ inputs: PremiumGateInputs, cameraReady: Bool) -> CaptureGateOutcome {
         // G1: the kill switch wins over every other input.
         guard inputs.paywallEnabled else { return allowed(cameraReady: cameraReady) }
-        // G3: unconfigured purchases or no accounts → never lock the camera behind an unbuyable paywall.
-        guard inputs.purchasesConfigured, inputs.accountsAvailable else { return allowed(cameraReady: cameraReady) }
-        // G4: signed out never reaches here behind the login gate; if it does, do not capture for free.
-        guard inputs.signedIn else { return .paywall }
+        // G3: unconfigured purchases → never lock the camera behind an unbuyable paywall.
+        guard inputs.purchasesConfigured else { return allowed(cameraReady: cameraReady) }
         // G5: access.
         if inputs.entitlement == .entitled { return allowed(cameraReady: cameraReady) }
         // G6: the provider context is not confirmed, so the answer below it means nothing yet.
         guard inputs.purchasesLinked else { return allowed(cameraReady: cameraReady) }
         // G7: only a confirmed "not entitled" answer may gate; everything else is fail-open.
         guard isConfirmedNotEntitled(inputs.entitlement) else { return allowed(cameraReady: cameraReady) }
-        // G8: a confirmed, signed-in, unentitled Account.
+        // G8: a confirmed, unentitled customer.
         return .paywall
     }
 
@@ -86,14 +82,14 @@ enum PremiumGate {
     ///
     /// Everything else is "we do not know": `.loading` (booting / a refresh that has not answered),
     /// `.noOffering` (the price list failed — unrelated to access), `.purchaseCancelled`,
-    /// `.purchaseFailed` and `.signInRequired` (the outcomes of an attempt, not an answer about
-    /// access) and `.unconfigured` (this build cannot sell). All of them must fail open.
+    /// `.purchaseFailed` (the outcomes of an attempt, not an answer about access) and `.unconfigured`
+    /// (this build cannot sell). All of them must fail open.
     static func isConfirmedNotEntitled(_ state: PurchaseGatewayState) -> Bool {
         switch state {
         case .notEntitled, .billingRetry, .expired, .revoked:
             return true
         case .loading, .unconfigured, .noOffering, .entitled, .purchasePending,
-             .purchaseCancelled, .purchaseFailed, .signInRequired:
+             .purchaseCancelled, .purchaseFailed:
             return false
         }
     }
@@ -135,7 +131,7 @@ struct PaywallPresentation: Equatable {
         /// The camera's gate answered `.paywall`.
         case shutterRequested
         /// The gate's inputs moved (entitlement push, session change).
-        case gateSettled(entitlement: PurchaseGatewayState, signedIn: Bool)
+        case gateSettled(entitlement: PurchaseGatewayState)
         /// The user closed the sheet (swipe, or the paywall's close button).
         case userDismissed
     }
@@ -144,8 +140,8 @@ struct PaywallPresentation: Equatable {
         switch action {
         case .shutterRequested:
             isPresented = true
-        case .gateSettled(let entitlement, let signedIn):
-            guard isPresented, signedIn, entitlement == .entitled else { return }
+        case .gateSettled(let entitlement):
+            guard isPresented, entitlement == .entitled else { return }
             isPresented = false
             automaticDismissals += 1
         case .userDismissed:

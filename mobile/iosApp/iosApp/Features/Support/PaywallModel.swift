@@ -358,9 +358,9 @@ enum PaywallPlanCopy {
 
 /// Paywall presentation state.
 ///
-/// Two owners meet here: the real offering/purchase through `PurchaseGateway`, and FEAT-011
-/// FR-001 — a purchase is account-bound, so a signed-out trigger asks for sign-in first instead
-/// of starting an anonymous purchase.
+/// One owner: the real offering/purchase through `PurchaseGateway`. A purchase and a restore need no
+/// account (App Review 5.1.1(v)): a guest buys on RevenueCat's anonymous customer, and an account is
+/// an optional step that makes Premium follow the user to other devices.
 @MainActor
 final class PaywallModel: ObservableObject, SessionScoped {
     enum Phase: Equatable {
@@ -378,6 +378,10 @@ final class PaywallModel: ObservableObject, SessionScoped {
     @Published private(set) var plans: [PurchaseProduct] = []
     @Published private(set) var selectedProductID: String?
     @Published private(set) var isSignedIn = false
+    @Published private(set) var isAuthenticating = false
+    @Published private(set) var authError: String?
+    /// Which provider the last attempt used, so a failure can name it (board 11-15).
+    @Published private(set) var authProvider: PaywallSignInOption?
     /// The store failure kind behind the last settled snapshot: the error card's copy is chosen from
     /// the real failure, never from a generic string.
     @Published private(set) var failure: PurchaseFailure?
@@ -397,8 +401,15 @@ final class PaywallModel: ObservableObject, SessionScoped {
     /// still going, and a read of its own only when neither exists.
     private let offerings: OfferingPrefetcher
     private let boundary: SessionBoundary
+    private let signInAction: SignInAction
+    /// The Apple handoff is the same `AppleSignInAction` the Account sheet's `AppleSignInModel`
+    /// wraps — one provider seam, one API call, one error-copy mapping. The paywall adds no second
+    /// Apple implementation; it only decides what a resolved attempt means for its phase.
+    private let appleSignInAction: AppleSignInAction
     private let connectivity: ConnectivityReporting
     private let analytics: PaywallAnalyticsSink
+    private let accountsAvailable: () -> Bool
+    private let invite: PostPurchaseInvite
     private let scope: SessionScope
     private var hasStarted = false
     /// One presentation, one `paywall_view`: a re-entrant `start()` cannot double-count the funnel.
@@ -419,19 +430,32 @@ final class PaywallModel: ObservableObject, SessionScoped {
     /// purchase resolving during a newer restore cannot release the restore's claim.
     private var activeOperation: UInt64?
     private var operationCounter: UInt64 = 0
+    /// Offering reads this presentation is waiting on. While one runs it decides the phase; once it
+    /// ends without settling (a transient provider answer), the gateway's own pushes decide instead.
+    private var offeringReadsInFlight = 0
+    /// The newest settled push that arrived while an offering read was running.
+    private var deferredPush: PurchaseSnapshot?
 
     init(
         gateway: any PurchaseGateway = RevenueCatAdapter.shared,
         offerings: OfferingPrefetcher = OfferingPrefetcher(),
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        signInAction: SignInAction = SignInAction(),
+        appleSignInAction: AppleSignInAction = AppleSignInAction(),
         connectivity: ConnectivityReporting = NetworkConnectivityMonitor.shared,
-        analytics: @escaping PaywallAnalyticsSink = PaywallAnalytics.production
+        analytics: @escaping PaywallAnalyticsSink = PaywallAnalytics.production,
+        accountsAvailable: @escaping () -> Bool = { AppConfig.shared.isAccountFeatureEnabled },
+        invite: PostPurchaseInvite = .shared
     ) {
         self.gateway = gateway
         self.offerings = offerings
         self.boundary = boundary
+        self.signInAction = signInAction
+        self.appleSignInAction = appleSignInAction
         self.connectivity = connectivity
         self.analytics = analytics
+        self.accountsAvailable = accountsAvailable
+        self.invite = invite
         self.isOffline = connectivity.isOffline
         self.scope = SessionScope.of(boundary)
         observeGateway()
@@ -481,6 +505,17 @@ final class PaywallModel: ObservableObject, SessionScoped {
     /// Truthful identity line above the CTA. The account payload carries no email address, so the
     /// paywall never prints one: it states what is actually true, that Premium follows the account.
     static let signedInLine = "Signed in. Premium follows your account."
+    /// For someone who already pays through an account: a guest buys without one, so this is a link to
+    /// the sign-in sheet, never a step in front of the purchase.
+    static let optionalSignInTitle = "Already Premium? Sign in"
+
+    /// Whether the paywall offers the optional account step: a guest, and only where accounts exist.
+    var offersOptionalSignIn: Bool { !isSignedIn && accountsAvailable() }
+
+    /// The account line above the CTA: only a fact about a signed-in account. A guest has none.
+    var accountLine: String? {
+        isSignedIn ? PaywallModel.signedInLine : nil
+    }
 
     /// The plan cards the body renders for the current offering (empty until one is loaded).
     var planPresentations: [PaywallPlanCopy.Plan] {
@@ -536,6 +571,17 @@ final class PaywallModel: ObservableObject, SessionScoped {
         }
     }
 
+    /// The error card of the sign-in sheet: the provider failure of the last optional sign-in attempt.
+    /// It belongs to the sheet, not to the offer, because the purchase never waits on it.
+    var authNotice: SupportNotice? {
+        guard let authError else { return nil }
+        return SupportNotice(
+            title: authFailureTitle,
+            message: authError,
+            action: authProvider == .google ? .retryGoogle : nil
+        )
+    }
+
     /// True when the card in the offer area *is* the settled outcome — a purchase that failed — so
     /// the surface states it through the outcome banner QA reads (`paywall.status`) rather than
     /// through the offer-area notice id. A failed restore and an unavailable offering stay notices:
@@ -566,6 +612,14 @@ final class PaywallModel: ObservableObject, SessionScoped {
         }
     }
 
+    private var authFailureTitle: String {
+        switch authProvider {
+        case .apple: return "Couldn't sign in with Apple"
+        case .google: return "Couldn't sign in with Google"
+        case .email, .none: return "Couldn't sign in"
+        }
+    }
+
     func start() {
         guard !hasStarted else { return }
         hasStarted = true
@@ -576,39 +630,115 @@ final class PaywallModel: ObservableObject, SessionScoped {
         scope.adopt(self)
         Task { [weak self] in
             guard let self else { return }
-            // The login gate keeps a signed-out user off this surface. If one gets here anyway the
-            // paywall stays inert (no plans, CTA disabled) rather than offering a purchase that
-            // `RevenueCatAdapter` would refuse for want of an Account.
-            guard await self.boundary.hasStoredSession() else {
-                self.phase = .loadingPlans
-                self.emitView()
-                return
-            }
-            self.isSignedIn = true
+            // Signed in or not, the paywall is the same purchase surface: a guest buys on the
+            // anonymous customer, so the offering is read and the phase decided the same way.
+            self.isSignedIn = await self.boundary.hasStoredSession()
             await self.loadPlans()
             self.emitView()
         }
     }
 
+    /// The optional sign-in sheet is opening: an error from an earlier attempt is not this attempt's.
+    func prepareSignIn() {
+        guard !isAuthenticating else { return }
+        authError = nil
+        authProvider = nil
+    }
+
+    /// Optional sign-in from the paywall (Google): on success the paywall continues exactly as it does
+    /// for an Account, through `adoptSignedInSession`.
+    func signIn() async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        authError = nil
+        authProvider = .google
+        defer { isAuthenticating = false }
+
+        switch await signInAction.run() {
+        case .succeeded:
+            await adoptSignedInSession()
+        case .cancelled:
+            break
+        case .failed(let text):
+            authError = text
+        }
+    }
+
+    /// Sign in with Apple from the paywall (App Review 4.8): a third-party sign-in is offered, so
+    /// Apple's must be offered beside it and land in the same outcome. Success resumes exactly like
+    /// the Google path (`adoptSignedInSession` → `loadPlans`); a dismissed Apple sheet is a no-op
+    /// with no banner, because the user chose to cancel rather than failed to sign in.
+    func signInWithApple() async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        authError = nil
+        authProvider = .apple
+        defer { isAuthenticating = false }
+
+        switch await appleSignInAction.run() {
+        case .succeeded:
+            await adoptSignedInSession()
+        case .cancelled:
+            break
+        case .failed(let text):
+            authError = text
+        }
+    }
+
+    /// Email sign-in seam (PLAN §4): the sheet signs in through `SessionBoundary`; when it reports
+    /// success, the paywall re-checks the same boundary and lands in the same isSignedIn/loadPlans()
+    /// outcome as the Google path. Call-site only — the phase machine is untouched.
+    func resumeAfterEmailSignIn() async {
+        await adoptSignedInSession()
+    }
+
+    private func adoptSignedInSession() async {
+        isSignedIn = await boundary.hasStoredSession()
+        guard isSignedIn else { return }
+        await loadPlans()
+    }
 
     func loadPlans() async {
         let epoch = sessionEpoch
         phase = .loadingPlans
-        let snapshot = await offerings.offering(using: gateway)
+        offeringReadsInFlight += 1
+        deferredPush = nil
+        defer { offeringReadsInFlight -= 1 }
+        let read = await offerings.offering(using: gateway)
         guard epoch == sessionEpoch else { return }
-        guard await boundary.hasStoredSession() else {
-            invalidateAccountState()
-            return
-        }
+        isSignedIn = await boundary.hasStoredSession()
+        guard epoch == sessionEpoch else { return }
         // An offering fetch that resolved to a transient provider state crossed an identity
         // transition: it holds no plans, so it must not overwrite the phase the gateway's own pushes
         // establish (and it must never own the busy phase).
-        guard snapshot.state != .loading, snapshot.state != .purchasePending else { return }
-        apply(snapshot)
+        guard read.state != .loading, read.state != .purchasePending else {
+            // A settled push that arrived during this read was held back; with nothing settled by the
+            // read itself, it is the answer.
+            if let held = deferredPush {
+                deferredPush = nil
+                apply(held)
+            }
+            return
+        }
+        deferredPush = nil
+        apply(entitlementCheckedAgainstGateway(read))
+    }
+
+    /// The shared offering is cached across sessions, so the access it carries can be another
+    /// customer's: only the gateway's own, current snapshot may say "entitled". A guest who signed out
+    /// of a subscriber's account must not be shown that account's Premium.
+    /// The same cache can also be older than a purchase made since: when the gateway is entitled now, that
+    /// is the answer, with the cached plans.
+    private func entitlementCheckedAgainstGateway(_ read: PurchaseSnapshot) -> PurchaseSnapshot {
+        let current = gateway.snapshot.state
+        if current == .entitled, read.state == .notEntitled {
+            return PurchaseSnapshot(state: .entitled, products: read.products)
+        }
+        guard read.state == .entitled, current != .entitled else { return read }
+        return PurchaseSnapshot(state: .notEntitled, products: read.products)
     }
 
     func retry() async {
-        guard isSignedIn else { return }
         await loadPlans()
     }
 
@@ -619,14 +749,16 @@ final class PaywallModel: ObservableObject, SessionScoped {
         lastOperation = .purchase
         failure = nil
         phase = .processing
+        invite.purchaseWillStart(isGuest: !isSignedIn, accountsAvailable: accountsAvailable())
         let snapshot = await gateway.purchase(packageID: selectedPlan.identifier)
         endOperation(operation)
-        guard epoch == sessionEpoch else { return }
-        guard await boundary.hasStoredSession() else {
-            invalidateAccountState()
+        // A result that crossed a session change belongs to nobody on this screen: no invitation for it.
+        guard epoch == sessionEpoch else {
+            invite.purchaseDidFinish(entitled: false)
             return
         }
         apply(snapshot, fromOperation: operation)
+        invite.purchaseDidFinish(entitled: snapshot.state == .entitled)
     }
 
     func restore() async {
@@ -640,10 +772,6 @@ final class PaywallModel: ObservableObject, SessionScoped {
         let snapshot = await gateway.restore()
         endOperation(operation)
         guard epoch == sessionEpoch else { return }
-        guard await boundary.hasStoredSession() else {
-            invalidateAccountState()
-            return
-        }
         apply(snapshot, fromOperation: operation)
     }
 
@@ -657,7 +785,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
 
     /// What the one primary button does in the current state. The decision lives here, not in a
     /// `View` body, because the build-18 HIGH blocker was a signed-out CTA that did nothing and no
-    /// test could reach a decision made inside `body`.
+    /// test could reach a decision made inside `body`. Signed in or not, an enabled CTA buys.
     enum PaywallPrimaryAction: Equatable {
         case purchase
         case blocked
@@ -665,7 +793,6 @@ final class PaywallModel: ObservableObject, SessionScoped {
 
     func tapPrimary() -> PaywallPrimaryAction {
         guard isCTAEnabled else { return .blocked }
-        guard isSignedIn else { return .blocked }
         var parameters = accountParameters
         parameters["action"] = "purchase"
         parameters["plan"] = planKey
@@ -742,7 +869,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
         let reconnected = isOffline && !offline
         guard offline != isOffline else { return }
         isOffline = offline
-        guard reconnected, isSignedIn, !isBusy else { return }
+        guard reconnected, !isBusy else { return }
         if case .unavailable = phase {
             await loadPlans()
         }
@@ -756,7 +883,10 @@ final class PaywallModel: ObservableObject, SessionScoped {
             // A model that is already signed out holds nothing account-bound to drop, and clearing
             // it here would race the price preview (the session probe fires this event right after
             // `start()`). A live session is still invalidated, sheet open or not.
-            guard isSignedIn else { return }
+            //
+            // `isSignedIn` can already read false here (a gateway push re-reads the boundary before this
+            // event is delivered), and an `.entitled` phase at that point is still the Account's.
+            guard isSignedIn || phase == .entitled else { return }
             invalidateAccountState()
         case .signedIn:
             break
@@ -771,36 +901,39 @@ final class PaywallModel: ObservableObject, SessionScoped {
         let signedIn = await boundary.hasStoredSession()
         guard epoch == sessionEpoch else { return }
         isSignedIn = signedIn
-        guard signedIn else {
-            // Clear the session before reading it, so a stale "entitled" snapshot cannot survive a
-            // sign-out that simply arrived after it.
-            invalidateAccountState()
-            return
-        }
         switch snapshot.state {
         case .entitled:
             adoptPlans(from: snapshot)
             phase = .entitled
-        case .signInRequired:
-            invalidateAccountState()
         case .loading, .purchasePending:
             // A transient provider state is not an outcome: a settled snapshot always decides the
             // phase, so a transition in the gateway can never park the sheet in a busy state.
             break
         default:
+            // While this presentation is still reading its own offering, that read decides the phase:
+            // a push that carries no plans yet would paint "unavailable" for a price on its way.
+            guard offeringReadsInFlight == 0 else {
+                deferredPush = snapshot
+                return
+            }
             apply(snapshot)
         }
     }
 
+    /// A sign-out ends the Account's customer. The guest that follows is a different customer: nothing
+    /// the Account held carries over, so the paywall drops it and reads the guest's own answer.
+    /// Prices are a store fact, not account state, and stay on the cards meanwhile.
     private func invalidateAccountState() {
         sessionEpoch &+= 1
         activeOperation = nil
         isSignedIn = false
-        plans = []
-        selectedProductID = nil
+        authError = nil
+        authProvider = nil
         failure = nil
         lastOperation = nil
+        isAuthenticating = false
         phase = .loadingPlans
+        Task { await loadPlans() }
     }
 
     // MARK: - state mapping
@@ -850,10 +983,6 @@ final class PaywallModel: ObservableObject, SessionScoped {
             phase = plans.isEmpty
                 ? .unavailable("Plans are temporarily unavailable. Retry to check again.")
                 : .ready
-        case .signInRequired:
-            // The adapter refused a store call because no Account is linked: nothing here can be bought.
-            plans = []
-            phase = .unavailable("Premium is temporarily unavailable. Please try again later.")
         }
     }
 

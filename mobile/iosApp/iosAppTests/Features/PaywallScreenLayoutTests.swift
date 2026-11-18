@@ -68,10 +68,9 @@ final class PaywallScreenLayoutTests: XCTestCase {
 
     /// Waits until the model reaches the state the pixel assertions need, on the model's own signals.
     ///
-    /// The signed-out start announces `.signInRequired` *before* it reads the offering (the cards show
-    /// store prices without an account), so the phase alone is not "ready to capture": a frame taken in
-    /// that window draws placeholder cards with no selected plan, and the band lookups then report "no
-    /// Yearly card is painted" — three failures about pixels for one race in the fixture.
+    /// The phase alone is not always "ready to capture": a frame taken before the plans are adopted draws
+    /// placeholder cards with no selected plan, and the band lookups then report "no Yearly card is
+    /// painted" — three failures about pixels for one race in the fixture.
     @MainActor
     private func waitFor(
         _ model: PaywallModel,
@@ -97,11 +96,30 @@ final class PaywallScreenLayoutTests: XCTestCase {
                     credentials: SessionCredentials(accessToken: "access", refreshToken: "refresh")
                 )
             ),
-            connectivity: PaywallLayoutConnectivity()
+            signInAction: SignInAction(start: {}),
+            connectivity: PaywallLayoutConnectivity(),
+            accountsAvailable: { true }
         )
         model.start()
         await waitFor(model, "ready with a priced offering") {
             model.phase == .ready && !model.plans.isEmpty
+        }
+        return model
+    }
+
+    /// The same offering, no session: the same cards and CTA, plus the optional account link.
+    private func signedOutModel() async -> PaywallModel {
+        let model = PaywallModel(
+            gateway: Gateway(nextLoad: offering),
+            offerings: OfferingPrefetcher(),
+            boundary: SessionBoundary(tokenStorage: PaywallLayoutTokenStorage()),
+            signInAction: SignInAction(start: {}),
+            connectivity: PaywallLayoutConnectivity(),
+            accountsAvailable: { true }
+        )
+        model.start()
+        await waitFor(model, "ready with store prices on both cards and no session") {
+            model.phase == .ready && !model.plans.isEmpty && !model.isSignedIn
         }
         return model
     }
@@ -151,7 +169,40 @@ final class PaywallScreenLayoutTests: XCTestCase {
         }
     }
 
+    /// The hero yields further when the optional account link joins the dock, so a guest's SE frame is
+    /// as complete as an Account's.
+    func testTheHeroYieldsToTheOptionalAccountLink() {
+        let extra = PaywallHeroMetrics.optionalLinkExtra
+        XCTAssertEqual(PaywallHeroMetrics.height(for: 667, dockExtra: extra), 68, accuracy: 0.5)
+        XCTAssertEqual(PaywallHeroMetrics.height(for: 932, dockExtra: extra), 261, accuracy: 0.5)
+        XCTAssertEqual(PaywallHeroMetrics.height(for: 480, dockExtra: extra), 68)
+        XCTAssertEqual(
+            PaywallHeroMetrics.height(for: 667, dockExtra: extra) + PaywallHeroMetrics.purchaseRegionFloor + extra,
+            667,
+            accuracy: 0.5
+        )
+    }
+
     // MARK: - iPhone SE: purchase region and escape hatch
+
+    /// No account: the same first frame as an Account's — X, both cards, CTA, the optional link and the
+    /// legal row all inside 375×667 with nothing painted over.
+    func testSEKeepsTheGuestPurchaseRegionInsideTheFrame() async throws {
+        let bitmap = render(await signedOutModel(), size: se)
+
+        let cta = bitmap.rows(paintedWith: 0xE89CAE)
+        XCTAssertFalse(cta.isEmpty, "the pinned CTA must be painted at 375×667")
+        XCTAssertGreaterThanOrEqual(Double(cta.count) / Double(scale), 44)
+        XCTAssertLessThan(cta.max()!, bitmap.height - 1)
+
+        let legal = bitmap.rows(paintedWith: 0x8C3350).filter { $0 > cta.max()! }
+        XCTAssertFalse(legal.isEmpty, "Restore/Terms/Privacy stay on the first screen below the CTA")
+        XCTAssertLessThan(legal.max()!, bitmap.height - 1, "the legal row is never pushed off the bottom")
+
+        XCTAssertNotNil(closeButton(in: bitmap), "the close is painted in the first frame")
+        let cards = try cardBands(in: bitmap, frame: "iPhone SE, guest")
+        XCTAssertLessThan(cards.monthly.upperBound, cta.min()!, "the Monthly card sits above the dock")
+    }
 
     func testSEKeepsTheCloseCtaAndLegalRowInsideTheFrame() async {
         let bitmap = render(await signedInModel(), size: se)
@@ -209,6 +260,27 @@ final class PaywallScreenLayoutTests: XCTestCase {
         }
         XCTAssertTrue(PaywallScreen.pinsLegalRow(at: .large))
         XCTAssertTrue(PaywallScreen.pinsLegalRow(at: .xxxLarge))
+    }
+
+    /// The guest's optional offer (line + link) would, pinned, leave the scroll area a sliver at AX5. It
+    /// moves into the scroll content, so the pinned dock is never taller for a guest than for an Account.
+    func testTheOptionalAccountOfferLeavesTheDockAtAccessibilitySizes() async {
+        for type in [DynamicTypeSize.accessibility1, .accessibility3, .accessibility5] {
+            XCTAssertFalse(PaywallScreen.pinsOptionalSignIn(at: type), "scrolls at \(type)")
+        }
+        XCTAssertTrue(PaywallScreen.pinsOptionalSignIn(at: .large))
+        XCTAssertTrue(PaywallScreen.pinsOptionalSignIn(at: .xxxLarge))
+
+        let guest = render(await signedOutModel(), size: se, type: .accessibility5)
+        let account = render(await signedInModel(), size: se, type: .accessibility5)
+        let guestCTA = guest.rows(paintedWith: 0xE89CAE)
+        let accountCTA = account.rows(paintedWith: 0xE89CAE)
+        XCTAssertFalse(guestCTA.isEmpty, "the guest's CTA stays tappable at AX5")
+        XCTAssertLessThan(guestCTA.max()!, guest.height - 1)
+        XCTAssertGreaterThanOrEqual(
+            guestCTA.min()!, accountCTA.min()! - Int(2 * scale),
+            "the guest dock is no taller than the signed-in dock at AX5"
+        )
     }
 
     // MARK: - Plan cards inside the first screen (build 21)
@@ -319,29 +391,56 @@ final class PaywallScreenLayoutTests: XCTestCase {
         }
     }
 
-    /// The compliance sentence: one auto-renew disclosure between the cards and the dock, a full sentence
-    /// that neither the scroll nor the dock clips. The paywall is only reachable signed in (the login gate
-    /// comes first), so there is one account state to paint.
-    func testAutoRenewDisclosureIsPainted() async throws {
-        let bitmap = render(await signedInModel(), size: se)
-        let cards = try cardBands(in: bitmap, frame: "iPhone SE")
-        let cta = try ctaBand(in: bitmap, frame: "iPhone SE")
-        let between = (cards.monthly.upperBound + 1)..<max(cards.monthly.upperBound + 2, cta.lowerBound - 2)
-        // Lines closer than 12 pt are the same paragraph; the dock's own line sits further away.
-        let blocks = inkRowBands(
-            in: bitmap, rows: between, fill: APColorTokens.background, mergeGap: Int(12 * scale)
+    /// The compliance sentence: one auto-renew disclosure, painted in both account states. It is the
+    /// same sentence in both, so its pixels have to agree — which is what proves it is the static
+    /// disclosure and not a per-state line.
+    func testAutoRenewDisclosureIsPaintedInBothAccountStates() async throws {
+        let signedIn = render(await signedInModel(), size: se)
+        let signedOut = render(await signedOutModel(), size: se)
+
+        var disclosed: [Range<Int>] = []
+        for (name, bitmap) in [("signed in", signedIn), ("signed out", signedOut)] {
+            let cards = try cardBands(in: bitmap, frame: "iPhone SE, \(name)")
+            let cta = try ctaBand(in: bitmap, frame: "iPhone SE, \(name)")
+            let between = (cards.monthly.upperBound + 1)..<max(cards.monthly.upperBound + 2, cta.lowerBound - 2)
+            // Lines closer than 12 pt are the same paragraph; the dock's own line sits further away.
+            let blocks = inkRowBands(
+                in: bitmap, rows: between, fill: APColorTokens.background, mergeGap: Int(12 * scale)
+            )
+            // Signed in, the dock starts with the account line; a guest's dock has no line of its own
+            // (the optional link sits below the CTA), so only the disclosure is painted there.
+            XCTAssertEqual(
+                blocks.count, name == "signed in" ? 2 : 1,
+                "\(name): the scroll ends with the disclosure\(name == "signed in" ? " and the dock starts with its own line" : "")"
+            )
+            let disclosure = try XCTUnwrap(
+                blocks.first, "no auto-renew disclosure between the cards and the dock when \(name)"
+            )
+            let width = bitmap.inkExtent(
+                inRows: disclosure,
+                background: UIColor.tokenPixel(APColorTokens.background.light.uiColor)
+            )
+            XCTAssertGreaterThan(
+                points(width), 200,
+                "\(name): the disclosure is a full sentence near the legal row, not a word"
+            )
+            XCTAssertGreaterThan(
+                points(disclosure.count), 20,
+                "\(name): both lines of the sentence are painted, so the dock neither clips nor covers them"
+            )
+            disclosed.append(disclosure)
+        }
+
+        // A guest's hero is shorter (the optional account link needs the room), so the sentence sits
+        // higher: "the same sentence" is its painted shape — two lines of the same height and width —
+        // not its pixel rows.
+        XCTAssertEqual(
+            disclosed[0].count, disclosed[1].count, accuracy: 2,
+            "the disclosure is the same two-line sentence in both states"
         )
-        XCTAssertEqual(blocks.count, 2, "the scroll ends with the disclosure and the dock starts with its own line")
-        let disclosure = try XCTUnwrap(blocks.first, "no auto-renew disclosure between the cards and the dock")
-        let width = bitmap.inkExtent(
-            inRows: disclosure,
-            background: UIColor.tokenPixel(APColorTokens.background.light.uiColor)
-        )
-        XCTAssertGreaterThan(points(width), 200, "the disclosure is a full sentence near the legal row, not a word")
-        XCTAssertGreaterThan(
-            points(disclosure.count), 20,
-            "both lines of the sentence are painted, so the dock neither clips nor covers them"
-        )
+        let background = UIColor.tokenPixel(APColorTokens.background.light.uiColor)
+        let widths = zip([signedIn, signedOut], disclosed).map { $0.inkExtent(inRows: $1, background: background) }
+        XCTAssertEqual(widths[0], widths[1], accuracy: 2, "and it spans the same width")
     }
 
     /// The dock used to restate the selected plan and today's charge above the CTA. It is gone: two

@@ -31,6 +31,8 @@ final class SessionScopedArchitectureTests: XCTestCase {
     private static let exempt: [String: String] = [
         "PoseCatalogCacheStore":
             "the epoch is checked inside the GRDB write transaction and SessionScopeCoordinator clears it",
+        "PostPurchaseInvite":
+            "holds one per-install UserDefaults flag and transient UI state, never an Account's data",
         "RevenueCatAdapter":
             "owns the M01 identity epoch, which only SessionScopeCoordinator is allowed to move",
         "OfferingPrefetcher":

@@ -1,7 +1,4 @@
 # Clean cold launch: fresh app container and keychain (no stale session), camera and photos allowed. Order-independent flows start here.
-# The Debug-only accounts switch is forced off, which is the kill switch: with accounts off the login gate is
-# bypassed, so the generic flows test their own feature instead of the sign-in step. Flows about the gate or
-# about a signed-in account start from `launch-accounts-on.yaml` and sign in.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -10,8 +7,6 @@ appId: ${APP_ID}
     permissions:
       camera: allow
       photos: allow
-    arguments:
-      AIPoseAccountsEnabled: "NO"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

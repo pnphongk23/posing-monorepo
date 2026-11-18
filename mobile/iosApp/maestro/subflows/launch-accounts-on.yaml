@@ -1,6 +1,4 @@
 # Same clean launch as launch.yaml with the Debug-only accounts switch forced on (Firestore untouched).
-# Accounts are on and there is no session, so the app opens on the login gate (`gate.root`); sign in with
-# `pay-sign-in.yaml` to reach Home.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -13,5 +11,5 @@ appId: ${APP_ID}
       AIPoseAccountsEnabled: "YES"
 - extendedWaitUntil:
     visible:
-      id: "gate.root"
+      id: "poses.open-search"
     timeout: 30000

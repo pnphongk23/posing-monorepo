@@ -1,5 +1,5 @@
-# Sign out from Settings > Account and land on the login gate. Starts on Home (signed in).
-# Signing out replaces the whole app with the gate, so there is nothing to navigate back through.
+# Sign out from Settings > Account and stay in the app. Starts on Home (signed in). Ends on the signed-out
+# Account screen, where the sign-in entry is back; callers go Back to Settings and Home from there.
 appId: ${APP_ID}
 ---
 - runFlow: open-settings.yaml
@@ -17,5 +17,11 @@ appId: ${APP_ID}
     id: "account.signout"
 - extendedWaitUntil:
     visible:
-      id: "gate.root"
+      id: "signin.emailEntry"
     timeout: 30000
+- tapOn: "Back"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000

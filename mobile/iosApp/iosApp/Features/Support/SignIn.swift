@@ -515,6 +515,7 @@ struct SupportNotice: Equatable {
     enum Action: Equatable {
         case retryLoad
         case retryRestore
+        case retryGoogle
         /// A settled purchase that did not go through: the card's own "Try again" re-runs the plan.
         case retryPurchase
     }

@@ -8,10 +8,9 @@
 # What the case is about: at the largest text size a state panel and its action must still be reachable —
 # the failure mode F4 fixes (a stacked, offset illustration swallowing the copy) is only visible here.
 appId: ${APP_ID}
-tags: [TC-SAV-013, p2, e2e]
+tags: [TC-SAV-013, p2]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
-- runFlow: ../subflows/pay-sign-in.yaml
 - tapOn:
     id: "poses.more"
 - tapOn:

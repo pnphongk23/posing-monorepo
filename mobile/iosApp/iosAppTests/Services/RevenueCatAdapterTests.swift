@@ -95,7 +95,7 @@ final class FakePurchasesProvider: PurchasesProviding {
     private(set) var purchaseCalls: [String] = []
     private(set) var restoreCalls = 0
     /// The Account each store call was authorized for.
-    private(set) var authorizedAccountIDs: [String] = []
+    private(set) var authorizedAccountIDs: [String?] = []
 
     var customerInfoStarted: AsyncSignal?
     var customerInfoGate: SuspensionGate?
@@ -163,30 +163,36 @@ final class FakePurchasesProvider: PurchasesProviding {
         return packages
     }
 
-    func purchase(packageID: String, authorizedAccountID: String) async throws -> ProviderCustomer {
+    func purchase(packageID: String, authorizedAccountID: String?) async throws -> ProviderCustomer {
         purchaseCalls.append(packageID)
         authorizedAccountIDs.append(authorizedAccountID)
         purchaseStarted?.fire()
         let result = currentCustomer()
         await purchaseGate?.wait()
-        if validatesTransactionIdentity, isAnonymous || appUserID != authorizedAccountID {
+        if validatesTransactionIdentity, !holdsIdentity(of: authorizedAccountID) {
             throw ProviderIdentityError.identityChanged
         }
         if let purchaseError { throw purchaseError }
         return result
     }
 
-    func restorePurchases(authorizedAccountID: String) async throws -> ProviderCustomer {
+    func restorePurchases(authorizedAccountID: String?) async throws -> ProviderCustomer {
         restoreCalls += 1
         authorizedAccountIDs.append(authorizedAccountID)
         restoreStarted?.fire()
         let result = currentCustomer()
         await restoreGate?.wait()
-        if validatesTransactionIdentity, isAnonymous || appUserID != authorizedAccountID {
+        if validatesTransactionIdentity, !holdsIdentity(of: authorizedAccountID) {
             throw ProviderIdentityError.identityChanged
         }
         if let restoreError { throw restoreError }
         return result
+    }
+
+    /// The live provider's rule: an Account needs that non-anonymous identity, a guest the anonymous one.
+    private func holdsIdentity(of accountID: String?) -> Bool {
+        guard let accountID else { return isAnonymous }
+        return !isAnonymous && appUserID == accountID
     }
 
     /// Mirrors the SDK: the entitlement follows the current app user id, and `logIn`/`logOut`
@@ -332,33 +338,123 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertEqual(adapter.snapshot.state, .entitled)
     }
 
-    // MARK: Signed-out guard (M2: no guest purchase)
+    // MARK: Guest purchase (no account needed)
 
-    func testSignedOutPurchaseAndRestoreAreBlockedBeforeTheStore() async {
-        let provider = FakePurchasesProvider(packages: [annualPackage, monthlyPackage], entitledAccounts: ["account-a"])
+    /// A guest buys on RevenueCat's anonymous customer: the store call is authorized for no Account,
+    /// the entitlement comes back for that customer, and no login happens.
+    func testGuestPurchaseConfirmsEntitlementWithoutLoggingIn() async {
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage, monthlyPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
         let adapter = makeAdapter(provider: provider)
         _ = await adapter.loadOffering()
 
-        let purchase = await adapter.purchase(packageID: "annual")
-        let restore = await adapter.restore()
+        let snapshot = await adapter.purchase(packageID: "annual")
 
-        XCTAssertEqual(purchase.state, .signInRequired)
-        XCTAssertEqual(restore.state, .signInRequired)
-        XCTAssertTrue(provider.purchaseCalls.isEmpty, "No anonymous purchase")
-        XCTAssertEqual(provider.restoreCalls, 0, "No anonymous restore")
+        XCTAssertEqual(provider.purchaseCalls, ["annual"])
+        XCTAssertEqual(provider.authorizedAccountIDs, [nil], "authorized for the guest, not for an Account")
+        XCTAssertTrue(provider.logInCalls.isEmpty, "a guest purchase never creates an account session")
+        XCTAssertEqual(snapshot.state, .entitled)
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+        XCTAssertNil(adapter.linkedAccountID)
     }
 
-    func testLinkedAccountAllowsTheStoreCall() async {
+    func testGuestRestoreConfirmsEntitlement() async {
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+
+        let snapshot = await adapter.restore()
+
+        XCTAssertEqual(provider.restoreCalls, 1)
+        XCTAssertEqual(provider.authorizedAccountIDs, [nil])
+        XCTAssertEqual(snapshot.state, .entitled)
+        XCTAssertTrue(provider.logInCalls.isEmpty)
+    }
+
+    /// Restore that finds nothing is a confirmed no, not a failure.
+    func testGuestRestoreWithNothingToRestoreIsNotEntitled() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage])
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+
+        let snapshot = await adapter.restore()
+
+        XCTAssertEqual(snapshot.state, .notEntitled)
+    }
+
+    /// Creating an account after buying keeps Premium: the provider aliases the anonymous customer into
+    /// the Account (the fake models that by entitling the Account the guest becomes).
+    func testGuestPurchaseThenLinkAccountStaysEntitled() async {
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID, "account-a"]
+        )
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+        let bought = await adapter.purchase(packageID: "annual")
+        XCTAssertEqual(bought.state, .entitled)
+
+        await adapter.linkAccount("account-a")
+
+        XCTAssertEqual(provider.logInCalls, ["account-a"])
+        XCTAssertEqual(adapter.linkedAccountID, "account-a")
+        XCTAssertEqual(adapter.snapshot.state, .entitled, "the snapshot was refreshed for the Account and still holds")
+    }
+
+    /// An identity change landing while a guest purchase is in flight drops the result: it belongs to
+    /// a customer that is no longer current.
+    func testIdentityChangeDuringAGuestPurchaseDropsTheSnapshot() async {
+        let spy = AnalyticsSpy()
+        let provider = FakePurchasesProvider(packages: [annualPackage])
+        let adapter = makeAdapter(provider: provider, spy: spy)
+        _ = await adapter.loadOffering()
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+        // The store call is the one that brings the entitlement.
+        provider.entitledAccounts = [FakePurchasesProvider.anonymousID]
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.purchaseStarted = started
+        provider.purchaseGate = gate
+        provider.validatesTransactionIdentity = false
+
+        let purchase = Task { await adapter.purchase(packageID: "annual") }
+        await started.wait()
+        provider.appUserID = "account-b"
+        gate.release()
+        let snapshot = await purchase.value
+
+        XCTAssertNotEqual(snapshot.state, .entitled, "the guest's purchase result is not applied to another identity")
+        XCTAssertNotEqual(adapter.snapshot.state, .entitled)
+        XCTAssertTrue(spy.names().contains("purchase_snapshot_dropped"))
+    }
+
+    /// While an identity change runs even an anonymous provider is mid-transition: no transaction.
+    func testNoTransactionWhileASignOutIsInFlight() async {
         let provider = FakePurchasesProvider(packages: [annualPackage], entitledAccounts: ["account-a"])
         let adapter = makeAdapter(provider: provider)
         await adapter.linkAccount("account-a")
         _ = await adapter.loadOffering()
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.logOutStarted = started
+        provider.logOutGate = gate
 
-        _ = await adapter.purchase(packageID: "annual")
-        _ = await adapter.restore()
+        let clear = Task { await adapter.clearAccount() }
+        await started.wait()
+        let purchase = await adapter.purchase(packageID: "annual")
+        let restore = await adapter.restore()
+        gate.release()
+        await clear.value
 
-        XCTAssertEqual(provider.purchaseCalls, ["annual"])
-        XCTAssertEqual(provider.restoreCalls, 1)
+        XCTAssertEqual(purchase.state, .purchaseFailed)
+        XCTAssertEqual(restore.state, .purchaseFailed)
+        XCTAssertTrue(provider.purchaseCalls.isEmpty)
+        XCTAssertEqual(provider.restoreCalls, 0)
     }
 
     func testClearAccountDropsAccessEvenForAnEntitledAccount() async {
@@ -645,8 +741,8 @@ final class RevenueCatAdapterTests: XCTestCase {
         let purchase = await adapter.purchase(packageID: "annual")
         let restore = await adapter.restore()
 
-        XCTAssertEqual(purchase.state, .signInRequired)
-        XCTAssertEqual(restore.state, .signInRequired)
+        XCTAssertEqual(purchase.state, .purchaseFailed)
+        XCTAssertEqual(restore.state, .purchaseFailed)
         XCTAssertEqual(provider.purchaseCalls.count, purchasesBefore)
         XCTAssertEqual(provider.restoreCalls, restoresBefore)
     }
@@ -715,7 +811,7 @@ final class RevenueCatAdapterTests: XCTestCase {
 
         let snapshot = await adapter.restore()
 
-        XCTAssertEqual(snapshot.state, .signInRequired)
+        XCTAssertEqual(snapshot.state, .purchaseFailed)
         XCTAssertEqual(provider.restoreCalls, 0)
     }
 
@@ -802,7 +898,7 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertNil(adapter.linkedAccountID, "No Account is linked during the transition")
         XCTAssertNotEqual(adapter.snapshot.state, .entitled)
         let blocked = await adapter.purchase(packageID: "annual")
-        XCTAssertEqual(blocked.state, .signInRequired)
+        XCTAssertEqual(blocked.state, .purchaseFailed)
         XCTAssertEqual(provider.purchaseCalls.count, purchasesBefore)
 
         gate.release()
@@ -857,7 +953,7 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertEqual(adapter.snapshot.state, .notEntitled, "Access ends before the provider call")
         XCTAssertNil(adapter.linkedAccountID)
         let blocked = await adapter.purchase(packageID: "annual")
-        XCTAssertEqual(blocked.state, .signInRequired)
+        XCTAssertEqual(blocked.state, .purchaseFailed)
 
         gate.release()
         await clear.value
@@ -983,10 +1079,10 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertEqual(adapter.snapshot.state, .notEntitled)
         XCTAssertEqual(provider.logInCalls, ["account-a"], "The superseded login never reaches the provider")
         let purchase = await adapter.purchase(packageID: "annual")
-        XCTAssertEqual(purchase.state, .signInRequired)
+        XCTAssertEqual(purchase.state, .purchaseFailed)
         XCTAssertTrue(provider.purchaseCalls.isEmpty)
         let restore = await adapter.restore()
-        XCTAssertEqual(restore.state, .signInRequired)
+        XCTAssertEqual(restore.state, .purchaseFailed)
         XCTAssertEqual(provider.restoreCalls, 0)
 
         signOutLogOutGate.release()

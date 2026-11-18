@@ -14,7 +14,7 @@ Bộ hồ sơ metadata, nội dung pháp lý và hướng dẫn chuẩn bị ph�
 | [screenshots-runbook.md](./screenshots-runbook.md) | Kích thước, màn hình cần chụp, checklist và quy trình upload |
 | [app-icon-check.md](./app-icon-check.md) | Bảng kiểm tra kỹ thuật và visual checklist cho App Icon (1024×1024) |
 | [app-store-checklist.md](./app-store-checklist.md) | Checklist tổng hợp các hạng mục App Store Connect |
-| [app-review-notes.md](./app-review-notes.md) | Thông tin App Review: sign-in bắt buộc (login gate), review notes EN, checklist kiểm tra |
+| [app-review-notes.md](./app-review-notes.md) | Thông tin App Review: sign-in không bắt buộc (tuỳ chọn), review notes EN, checklist kiểm tra |
 
 ## Nguyên tắc & quy định
 

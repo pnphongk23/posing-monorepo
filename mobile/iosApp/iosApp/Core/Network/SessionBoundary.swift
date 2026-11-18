@@ -39,12 +39,6 @@ actor SessionBoundary {
         tokenStorage.loadCredentials() != nil
     }
 
-    /// The same answer as `hasStoredSession()`, readable without awaiting. The login gate needs it to
-    /// decide the very first frame: waiting for the actor would draw the gate for a user who is signed in.
-    nonisolated func hasStoredSessionNow() -> Bool {
-        tokenStorage.loadCredentials() != nil
-    }
-
     func loadAccessToken() -> String? {
         tokenStorage.loadCredentials()?.accessToken
     }

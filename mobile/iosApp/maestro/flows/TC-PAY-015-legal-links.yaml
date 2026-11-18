@@ -5,14 +5,9 @@
 # The assertion is the document's own text, not "a URL opened": a redirector or a dead host would pass the
 # weaker check, which is exactly the failure this case exists to catch.
 appId: ${APP_ID}
-tags: [TC-PAY-015, p1, e2e]
+tags: [TC-PAY-015, p1]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow:
-    file: ../subflows/pay-sign-in.yaml
-    env:
-      E2E_EMAIL: ${E2E_EMAIL_B}
-      E2E_PASSWORD: ${E2E_PASSWORD_B}
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"

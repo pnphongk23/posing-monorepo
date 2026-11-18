@@ -1,4 +1,4 @@
-# TC-PAY-005 an entitled account that signs out lands on the login gate, with the app unreachable
+# TC-PAY-005 an entitled account that signs out is gated again on the next capture
 appId: ${APP_ID}
 tags: [TC-PAY-005, p1, e2e]
 ---
@@ -23,12 +23,39 @@ tags: [TC-PAY-005, p1, e2e]
     commands:
       - tapOn:
           id: "camera.close"
-- runFlow: ../subflows/sign-out.yaml
-# Signed out the app is unreachable: the login gate replaced it, so there is no camera and no shutter to
-# reach the paywall through. The gate offers the three ways in.
-- assertVisible:
-    id: "signin.apple"
-- assertNotVisible:
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.account.row"
+- tapOn: "Sign out"
+# The email entry only exists on the signed-out Account screen: the session really ended before the
+# capture below.
+- extendedWaitUntil:
+    visible:
+      id: "signin.emailEntry"
+    timeout: 30000
+- tapOn: "Back"
+- tapOn: "Back"
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
     id: "camera.shutter"
-- assertNotVisible:
-    id: "poses.open-search"
+# The guest that follows a sign-out is a fresh customer, so the gate asks the same question of it as of
+# an Account and the answer is "not entitled": the paywall returns. This does prove the Account's access
+# was dropped (a guest never inherits it), and the paywall it lands on is buyable without an account.
+- extendedWaitUntil:
+    visible:
+      id: "paywall.cta"
+    timeout: 20000
+- assertVisible:
+    id: "paywall.cta"
+    text: '.*Unlock the pose camera.*'
+- assertVisible:
+    id: "paywall.account.signin"
+# The new anonymous customer holds no Premium: the paywall opens, and it can still buy and restore.
+- extendedWaitUntil:
+    visible:
+      id: "paywall.cta"
+    timeout: 30000
+- assertVisible:
+    id: "paywall.restore"
+- assertVisible:
+    id: "paywall.account.signin"

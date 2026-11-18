@@ -64,8 +64,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         let configStore = UserDefaultsConfigPayloadStore()
         let initialPayload = AppConfigService.resolveInitialPayload(store: configStore)
         AppConfigService.apply(initialPayload)
-        // A cached config is an answer to `account_enabled`; the compile-time default is not.
-        if configStore.load() != nil { AppConfig.shared.markAccountFeatureKnown() }
         showRootViewController()
         logFirstPaint(startedAt: start, endpointSource: "cache-or-default")
 

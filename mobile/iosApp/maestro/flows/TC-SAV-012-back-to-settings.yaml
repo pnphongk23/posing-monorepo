@@ -4,10 +4,9 @@
 # board's route, and the first route whose row has an id: `settings.saved.row`, landed in the Settings
 # rebuild), Back must pop to Settings — not to Poses, and not out of the app.
 appId: ${APP_ID}
-tags: [TC-SAV-012, p1, e2e]
+tags: [TC-SAV-012, p1]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
-- runFlow: ../subflows/pay-sign-in.yaml
 - tapOn:
     id: "poses.more"
 - tapOn:
@@ -23,7 +22,7 @@ tags: [TC-SAV-012, p1, e2e]
       id: "saved.back"
     timeout: 20000
 # Signed out, so the gate is the surface; Back must still be there and must still pop.
-- assertNotVisible:
+- assertVisible:
     id: "saved.signIn"
 - tapOn:
     id: "saved.back"

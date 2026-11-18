@@ -147,12 +147,10 @@ struct ContentView: View {
     }
 
     var body: some View {
-        LoginGatedRoot {
-            AppFeatureRoot(
-                poseService: poseServices.service,
-                bookmarkService: poseServices.bookmarkService,
-                galleryStore: galleryBootstrap.store
-            )
-        }
+        AppFeatureRoot(
+            poseService: poseServices.service,
+            bookmarkService: poseServices.bookmarkService,
+            galleryStore: galleryBootstrap.store
+        )
     }
 }

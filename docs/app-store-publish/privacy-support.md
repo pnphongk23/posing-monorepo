@@ -1,6 +1,6 @@
 # Privacy Policy & App Privacy — posing 1.0
 
-This release requires an account (Sign in with Apple, Google or email) and offers an
+This release does not require an account (Sign in with Apple, Google or email are optional) and offers an
 auto-renewing Premium subscription as an in-app purchase. The policy and App Privacy declarations below must match the submitted
 build and the services enabled in its configuration.
 
@@ -29,8 +29,8 @@ requested feature and are retained only as described in the published Privacy Po
 
 ### Accounts and payments
 
-The app asks you to sign in or create an account on first launch (Sign in with Apple,
-Google or email). The account identifier and the email address (or the Apple/Google
+An account is optional (Sign in with Apple, Google or email). Without one, Premium is
+bought and restored under an anonymous App User ID. If you sign in, the account identifier and the email address (or the Apple/Google
 sign-in identity) are used to keep your Premium subscription and saved poses with you
 across devices. Premium is an auto-renewing in-app purchase handled by Apple and
 RevenueCat; the app receives your subscription status and purchase history for the
@@ -46,7 +46,7 @@ configured SDK as active data collection until runtime behavior is confirmed.
 
 ## 3. App Privacy (Privacy Nutrition Labels)
 
-These are proposed declarations for the current release (sign-in required, auto-renewing subscription). Verify
+These are proposed declarations for the current release (account optional, auto-renewing subscription). Verify
 each conditional Firebase row against the exact App Store build before submitting.
 
 | ASC data type | Declaration | Purpose | Linked to identity |
@@ -55,9 +55,9 @@ each conditional Firebase row against the exact App Store build before submittin
 | Identifiers — Device ID | Declare only if collected by enabled Firebase services; verify on build | Analytics | No, if enabled |
 | Diagnostics — Crash Data | Declare only if collected by enabled Crashlytics; verify on build | App Functionality | No, if enabled |
 | Other — Usage Data | Declare only if collected by enabled Analytics; verify on build | Analytics | No, if enabled |
-| Contact Info — Email Address | Yes — email sign-in, and the email Apple/Google share; verify per provider on build | App Functionality (account) | Yes |
-| Identifiers — User ID | Yes — the account identifier | App Functionality | Yes |
-| Purchases — Purchase History | Yes — subscription status and purchases for the account (RevenueCat) | App Functionality | Yes |
+| Contact Info — Email Address | Only if the user signs in — email sign-in, and the email Apple/Google share; verify per provider on build | App Functionality (account) | Yes |
+| Identifiers — User ID | Yes — the anonymous App User ID, or the account identifier after sign-in | App Functionality | Yes |
+| Purchases — Purchase History | Yes — subscription status and purchases, tied to an anonymous App User ID or to the account after sign-in (RevenueCat) | App Functionality | Yes (owner to confirm: the anonymous App User ID is an identifier) |
 | Tracking | No — no tracking for advertising | — | — |
 
 Before submitting, reconcile the declarations with Firebase configuration, SDK

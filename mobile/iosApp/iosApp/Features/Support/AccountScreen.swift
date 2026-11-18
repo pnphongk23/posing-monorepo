@@ -36,11 +36,10 @@ enum AccountPremiumStatus: Equatable {
     case unknown
 
     static func resolve(entitlement: PurchaseGatewayState, isSignedIn: Bool) -> AccountPremiumStatus {
-        if entitlement == .entitled {
-            // Access belongs to an Account: an entitled snapshot with no session is not this
-            // user's subscription.
-            return isSignedIn ? .active : .notSubscribed
-        }
+        // A guest holds Premium on the store's anonymous customer, so an entitled snapshot is the
+        // current customer's subscription whether or not there is a session. A previous Account's
+        // access never lingers: the gate drops it in the same turn the session ends.
+        if entitlement == .entitled { return .active }
         if !isSignedIn { return .notSubscribed }
         // A build that cannot sell (`unconfigured`) cannot hold an entitlement, so "not subscribed"
         // is a fact there rather than a guess.

@@ -1,0 +1,21 @@
+# TC-PAY-022 a clean launch opens straight on Poses: there is no sign-in screen in front of the app
+#
+# App Review 5.1.1(v): registration must be optional. Accounts and the paywall are on, there is no session, and
+# the first screen is the Poses home, with nothing asking for an account. The file keeps its original name so
+# the traceability table and README rows stay valid; the case id is what matters.
+appId: ${APP_ID}
+tags: [TC-PAY-022, p0]
+---
+- runFlow: ../subflows/pay-launch.yaml
+- assertVisible:
+    id: "poses.open-search"
+- assertVisible:
+    id: "dock.camera"
+# No sign-in surface in front of the app.
+- assertNotVisible:
+    id: "gate.root"
+- assertNotVisible:
+    id: "signin.apple"
+- assertNotVisible:
+    id: "signin.emailEntry"
+- assertNotVisible: 'Sign in to continue\.'

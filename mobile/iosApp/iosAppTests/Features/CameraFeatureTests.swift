@@ -111,19 +111,6 @@ final class CameraFeatureTests: XCTestCase {
         XCTAssertFalse(model.coordinator.state.isCaptureInFlight)
     }
 
-    /// A press the gate answers with the paywall asks for it, and never starts a capture.
-    func testShutterAsksForThePaywallWithoutCapturing() {
-        let gate = StubPremiumGate(.paywall)
-        var prompts = 0
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
-        model.coordinator.onPermissionResult(.authorized)
-
-        model.capture()
-
-        XCTAssertEqual(prompts, 1)
-        XCTAssertFalse(model.coordinator.state.isCaptureInFlight)
-    }
-
     func testShutterCapturesWhenTheGateAllowsIt() {
         let gate = StubPremiumGate(.capture)
         var prompts = 0

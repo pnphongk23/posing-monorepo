@@ -1,0 +1,57 @@
+# TC-PAY-024 a guest purchase offers an account exactly once, and the offer never blocks
+#
+# Clean install, no session. Buying on the anonymous customer grants Premium, then the post-purchase card
+# (`postpurchase.invite`) invites the guest to create an account. "Not now" closes it and the camera is
+# usable. The shown flag is per install: the paywall opened again from Settings does not show it again.
+appId: ${APP_ID}
+tags: [TC-PAY-024, p0]
+---
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.cta"
+    timeout: 30000
+- assertVisible:
+    id: "paywall.account.signin"
+- tapOn:
+    id: "paywall.cta"
+- extendedWaitUntil:
+    visible: "Test valid purchase"
+    timeout: 30000
+- tapOn: "Test valid purchase"
+- extendedWaitUntil:
+    visible:
+      id: "postpurchase.invite"
+    timeout: 60000
+- assertVisible: "Create an account to use Premium on your other devices."
+- assertVisible:
+    id: "postpurchase.invite.create"
+    text: "Create account or sign in"
+- assertVisible:
+    id: "postpurchase.invite.notnow"
+    text: "Not now"
+- tapOn:
+    id: "postpurchase.invite.notnow"
+- extendedWaitUntil:
+    visible:
+      id: "camera.shutter"
+    timeout: 20000
+- assertNotVisible:
+    id: "postpurchase.invite"
+# The cover opened again from Settings > Premium: Restore answers, and the invitation is not offered again.
+- tapOn:
+    id: "camera.close"
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.premium.row"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.restore"
+    timeout: 30000
+- tapOn:
+    id: "paywall.restore"
+- assertNotVisible:
+    id: "postpurchase.invite"

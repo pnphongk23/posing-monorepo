@@ -5,27 +5,24 @@ import XCTest
 /// no camera, no store, no session, no simulator.
 ///
 /// The two contracts that matter are *order* and *fail-open*: the paywall may only be decided for a
-/// confirmed, signed-in, unentitled Account, it must be decided before camera readiness, and every
-/// unknown/outage state must let the press through exactly as it did before the gate existed.
+/// confirmed, unentitled customer (a guest on the anonymous customer counts: a purchase needs no
+/// account), it must be decided before camera readiness, and every unknown/outage state must let the
+/// press through exactly as it did before the gate existed.
 @MainActor
 final class PremiumGateTests: XCTestCase {
     private func decide(
         paywallEnabled: Bool = true,
         purchasesConfigured: Bool = true,
-        accountsAvailable: Bool = true,
         purchasesLinked: Bool = true,
         entitlement: PurchaseGatewayState = .notEntitled,
-        signedIn: Bool = true,
         cameraReady: Bool = true
     ) -> CaptureGateOutcome {
         PremiumGate.captureOutcome(
             PremiumGateInputs(
                 paywallEnabled: paywallEnabled,
                 purchasesConfigured: purchasesConfigured,
-                accountsAvailable: accountsAvailable,
                 purchasesLinked: purchasesLinked,
-                entitlement: entitlement,
-                signedIn: signedIn
+                entitlement: entitlement
             ),
             cameraReady: cameraReady
         )
@@ -37,7 +34,6 @@ final class PremiumGateTests: XCTestCase {
     func testG1KillSwitchOffKeepsTheCapturePathUnchanged() {
         XCTAssertEqual(decide(paywallEnabled: false, entitlement: .notEntitled), .capture)
         XCTAssertEqual(decide(paywallEnabled: false, entitlement: .expired), .capture)
-        XCTAssertEqual(decide(paywallEnabled: false, entitlement: .notEntitled, signedIn: false), .capture)
     }
 
     /// An unready camera still "does nothing" when the gate allows the press — that half of today's
@@ -49,55 +45,45 @@ final class PremiumGateTests: XCTestCase {
         )
     }
 
-    // MARK: - G3 a build that cannot sell, or accounts that are off
+    // MARK: - G3 a build that cannot sell
 
     func testG3UnconfiguredPurchasesAllowCapture() {
         XCTAssertEqual(decide(purchasesConfigured: false), .capture)
-        XCTAssertEqual(decide(purchasesConfigured: false, signedIn: false), .capture)
-    }
-
-    func testG3AccountsUnavailableAllowCapture() {
-        XCTAssertEqual(decide(accountsAvailable: false), .capture)
-        XCTAssertEqual(decide(accountsAvailable: false, signedIn: false), .capture)
     }
 
     /// G1 is decided before G3, so flipping the kill switch back is a complete rollback: a build that
     /// also cannot sell still behaves like today.
     func testG1IsDecidedBeforeG3() {
         XCTAssertEqual(
-            decide(paywallEnabled: false, purchasesConfigured: false, accountsAvailable: false),
+            decide(paywallEnabled: false, purchasesConfigured: false),
             .capture
         )
     }
 
-    // MARK: - G4 signed out
+    // MARK: - Signed out is not a rule
 
-    /// The login gate keeps a signed-out user off the camera; if one is here anyway the answer is the
-    /// paywall (a safe default, never a free capture), whatever the stale snapshot says.
-    func testG4SignedOutNeverCapturesForFree() {
-        XCTAssertEqual(decide(entitlement: .notEntitled, signedIn: false), .paywall)
-        XCTAssertEqual(decide(entitlement: .signInRequired, signedIn: false), .paywall)
-        XCTAssertEqual(decide(entitlement: .entitled, signedIn: false), .paywall)
-        // Signed out is a **local** fact: no provider answer, link or session confirmation is needed,
-        // and none of them may change the outcome.
-        XCTAssertEqual(
-            decide(purchasesLinked: false, entitlement: .loading, signedIn: false),
-            .paywall
-        )
-        XCTAssertEqual(
-            decide(purchasesLinked: false, entitlement: .unconfigured, signedIn: false),
-            .paywall
-        )
-        XCTAssertEqual(
-            decide(purchasesLinked: true, entitlement: .expired, signedIn: false),
-            .paywall
-        )
+    /// There is no signed-in input any more: a guest buys and restores on the anonymous customer, so the
+    /// gate asks the same question of everyone. A confirmed "no" shows the paywall — and never forces a
+    /// sign-in first (App Review 5.1.1(v)).
+    func testAGuestWithAConfirmedNoSeesThePaywallAndNothingMore() {
+        XCTAssertEqual(decide(entitlement: .notEntitled), .paywall)
+    }
+
+    /// The anonymous customer that holds Premium (a guest who bought, or restored) captures.
+    func testAGuestWhoHoldsPremiumCaptures() {
+        XCTAssertEqual(decide(entitlement: .entitled), .capture)
+    }
+
+    /// A guest whose answer is not confirmed yet is "unknown", exactly like an Account's.
+    func testAGuestWithAnUnconfirmedAnswerFailsOpen() {
+        XCTAssertEqual(decide(purchasesLinked: false, entitlement: .notEntitled), .capture)
+        XCTAssertEqual(decide(entitlement: .loading), .capture)
     }
 
     // MARK: - G5 access
 
-    func testG5EntitledAndSignedInUserCaptures() {
-        XCTAssertEqual(decide(entitlement: .entitled, signedIn: true), .capture)
+    func testG5EntitledCustomerCaptures() {
+        XCTAssertEqual(decide(entitlement: .entitled), .capture)
     }
 
     // MARK: - G6 the provider context is not confirmed yet
@@ -123,7 +109,7 @@ final class PremiumGateTests: XCTestCase {
     func testG7UnknownAndTransientStatesFailOpen() {
         let unknown: [PurchaseGatewayState] = [
             .loading, .noOffering, .purchasePending, .purchaseCancelled, .purchaseFailed,
-            .signInRequired, .unconfigured
+            .unconfigured
         ]
         for state in unknown {
             XCTAssertEqual(decide(entitlement: state), .capture, "\(state) must not lock the camera")
@@ -145,7 +131,7 @@ final class PremiumGateTests: XCTestCase {
         XCTAssertTrue(PremiumGate.isConfirmedNotEntitled(.revoked))
         for state: PurchaseGatewayState in [
             .loading, .unconfigured, .noOffering, .entitled, .purchasePending,
-            .purchaseCancelled, .purchaseFailed, .signInRequired
+            .purchaseCancelled, .purchaseFailed
         ] {
             XCTAssertFalse(PremiumGate.isConfirmedNotEntitled(state), "\(state) is not a confirmed no")
         }
@@ -163,10 +149,6 @@ final class PremiumGateTests: XCTestCase {
         )
         XCTAssertEqual(
             decide(entitlement: .expired, cameraReady: false),
-            .paywall
-        )
-        XCTAssertEqual(
-            decide(entitlement: .notEntitled, signedIn: false, cameraReady: false),
             .paywall
         )
     }
@@ -216,30 +198,30 @@ final class PremiumGateTests: XCTestCase {
         var presentation = PaywallPresentation()
         presentation.send(.shutterRequested)
 
-        presentation.send(.gateSettled(entitlement: .entitled, signedIn: true))
+        presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertFalse(presentation.isPresented)
         XCTAssertEqual(presentation.automaticDismissals, 1)
 
-        presentation.send(.gateSettled(entitlement: .entitled, signedIn: true))
+        presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertEqual(presentation.automaticDismissals, 1, "a repeated push is not a second dismissal")
     }
 
-    /// Entitlement seen without a signed-in Account, or a snapshot that is merely entitled-and-not yet
-    /// confirmed by the session, must not close the sheet.
-    func testEntitlementWithoutASessionDoesNotCloseTheSheet() {
+    /// A guest's purchase is as good as an Account's: the entitlement closes the sheet without anyone
+    /// being signed in.
+    func testAGuestEntitlementClosesTheSheet() {
         var presentation = PaywallPresentation()
         presentation.send(.shutterRequested)
-        presentation.send(.gateSettled(entitlement: .entitled, signedIn: false))
+        presentation.send(.gateSettled(entitlement: .entitled))
 
-        XCTAssertTrue(presentation.isPresented)
-        XCTAssertEqual(presentation.automaticDismissals, 0)
+        XCTAssertFalse(presentation.isPresented)
+        XCTAssertEqual(presentation.automaticDismissals, 1)
     }
 
     /// After a dismissal the camera is usable again: the next gated press re-opens the sheet.
     func testTheCameraStaysUsableAfterDismissal() {
         var presentation = PaywallPresentation()
         presentation.send(.shutterRequested)
-        presentation.send(.gateSettled(entitlement: .notEntitled, signedIn: true))
+        presentation.send(.gateSettled(entitlement: .notEntitled))
         XCTAssertTrue(presentation.isPresented, "an unconfirmed/denied state leaves the sheet up")
 
         presentation.send(.userDismissed)
@@ -253,12 +235,12 @@ final class PremiumGateTests: XCTestCase {
     /// presented never counts as a dismissal.
     func testNoPhantomDismissals() {
         var presentation = PaywallPresentation()
-        presentation.send(.gateSettled(entitlement: .entitled, signedIn: true))
+        presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertEqual(presentation.automaticDismissals, 0)
 
         presentation.send(.shutterRequested)
         presentation.send(.userDismissed)
-        presentation.send(.gateSettled(entitlement: .entitled, signedIn: true))
+        presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertEqual(presentation.automaticDismissals, 0)
     }
 }

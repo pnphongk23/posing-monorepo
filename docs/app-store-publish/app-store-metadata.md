@@ -73,7 +73,7 @@ Your captures are stored on your device, grouped by day, ready to browse in grid
 A DESIGN YOU'LL ENJOY
 A playful, high-contrast interface with clear feedback for every action. No clutter, no dark patterns — just a focused tool for your next great shot.
 
-Browsing the pose library is free. posing asks you to create an account or sign in (Sign in with Apple, Google or email) so your Premium subscription and saved poses stay with you. Taking photos with the pose camera requires Premium, an auto-renewing subscription offered monthly or yearly; the price for each plan is shown in the app before you subscribe. Payment is charged to your Apple ID, and the subscription renews automatically until you cancel it in your Apple ID settings at least 24 hours before the end of the current period. You can restore a previous purchase in the app.
+Browsing the pose library is free. No account is needed to browse, subscribe or restore. Optionally create an account or sign in (Sign in with Apple, Google or email) to use your Premium subscription on your other devices. Taking photos with the pose camera requires Premium, an auto-renewing subscription offered monthly or yearly; the price for each plan is shown in the app before you subscribe. Payment is charged to your Apple ID, and the subscription renews automatically until you cancel it in your Apple ID settings at least 24 hours before the end of the current period. You can restore a previous purchase in the app.
 
 Terms of Use: https://sites.google.com/view/posingapp/terms-of-service
 
@@ -98,7 +98,7 @@ awk '/^## 5\. Description/{f=1} f&&/^```$/{n++; next} f&&n==1' \
 - ⚠️ **KHÔNG claim**: live pose overlay trong camera ("Try Pose overlay" chưa transfer —
   README limitation). Copy dùng "keep your favorites close at hand" thay cho overlay.
 - ⚠️ **KHÔNG claim**: UGC community (chưa bật — privacy-ugc-compliance Giai đoạn 1).
-- ✅ Submission copy states that sign-in is required, that browsing is free, and that the pose camera needs the auto-renewing Premium subscription (period, renewal, cancellation, Restore, Terms link).
+- ✅ Submission copy states that an account is optional, that browsing is free, and that the pose camera needs the auto-renewing Premium subscription (period, renewal, cancellation, Restore, Terms link).
 - ✅ No price or free-trial claim is written into the copy: the price is read from the store in the app. No demo-account credentials are stored in this repo.
 
 ## 6. What's New — version 1.0 (≤4.000 ký tự)
@@ -182,8 +182,8 @@ done
 - [x] Legal URLs đã xuất bản công khai (`https://sites.google.com/view/posingapp/terms-of-service` và `/privacy-policy`).
 - [ ] Cả 2 link mở được trong trình duyệt không cần đăng nhập và trả `200`.
 - [ ] Privacy Policy URL in ASC is public and opens without sign-in.
-- [ ] Confirm the Description says sign-in is required and carries the subscription disclosure and the Terms link.
-- [ ] Confirm the submitted build matches: login gate first, paywall with purchase and Restore purchases, Delete account under Settings > Account.
+- [ ] Confirm the Description says an account is optional and carries the subscription disclosure and the Terms link.
+- [ ] Confirm the submitted build matches: opens straight on Poses, paywall with purchase and Restore purchases without an account, optional sign-in, Delete account under Settings > Account.
 
 ---
 
@@ -191,4 +191,4 @@ done
 
 - `README.md` — mô tả sản phẩm & limitations.
 - `docs/harness/features/` — FEAT-001..FEAT-011.
-- `docs/app-store-publish/app-review-notes.md` — App Review Information and review notes (sign-in required; the demo account is entered in ASC only).
+- `docs/app-store-publish/app-review-notes.md` — App Review Information and review notes (sign-in not required; no demo account).

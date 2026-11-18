@@ -65,14 +65,12 @@ final class PremiumGateModelTests: XCTestCase {
     private func makeModel(
         reader: FakeSnapshotReader,
         boundary: SessionBoundary,
-        paywallEnabled: @escaping () -> Bool = { true },
-        accountsAvailable: @escaping () -> Bool = { true }
+        paywallEnabled: @escaping () -> Bool = { true }
     ) -> PremiumGateModel {
         PremiumGateModel(
             gateway: reader,
             boundary: boundary,
-            paywallEnabled: paywallEnabled,
-            accountsAvailable: accountsAvailable
+            paywallEnabled: paywallEnabled
         )
     }
 
@@ -88,16 +86,44 @@ final class PremiumGateModelTests: XCTestCase {
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
     }
 
-    func testSignedOutUserIsGatedEvenWhileTheSnapshotSaysEntitled() async {
+    /// A guest holds Premium on RevenueCat's anonymous customer (it bought, or restored, without an
+    /// account): the press captures, exactly as it does for a signed-in subscriber.
+    func testGuestWithAnEntitledAnonymousCustomerCaptures() async {
         let boundary = SessionBoundary(tokenStorage: GateTokenStorage())
-        let reader = FakeSnapshotReader(.entitled)
+        let reader = FakeSnapshotReader(.entitled, linkedAccountID: nil)
         let model = makeModel(reader: reader, boundary: boundary)
 
         model.start()
-        // The probe resolves to "no stored session"; nothing else moves.
-        await waitForSubscription(boundary)
+        await waitUntil("the session probe finished") { model.isSessionResolved }
+
+        XCTAssertFalse(model.isSignedIn)
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
+    }
+
+    /// A guest whose anonymous customer is confirmed not entitled gets the paywall — the same paywall,
+    /// with nothing to sign in to first.
+    func testGuestWithAConfirmedNoSeesThePaywall() async {
+        let boundary = SessionBoundary(tokenStorage: GateTokenStorage())
+        let reader = FakeSnapshotReader(.notEntitled, linkedAccountID: nil)
+        let model = makeModel(reader: reader, boundary: boundary)
+
+        model.start()
+        await waitUntil("the session probe finished") { model.isSessionResolved }
+
         XCTAssertFalse(model.isSignedIn)
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
+        XCTAssertEqual(model.captureOutcome(cameraReady: false), .paywall, "decided before camera readiness")
+    }
+
+    /// Until the stored session was read, "signed out" is only the default: a subscriber's cold start
+    /// must not be paywalled as a guest in that gap.
+    func testNoVerdictBeforeTheStoredSessionIsRead() async {
+        let boundary = SessionBoundary(tokenStorage: GateTokenStorage(credentials: accountASession))
+        let reader = FakeSnapshotReader(.notEntitled, linkedAccountID: nil)
+        let model = makeModel(reader: reader, boundary: boundary)
+
+        XCTAssertFalse(model.isSessionResolved)
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
     }
 
     func testProviderPushesGrantAndRevokeAccess() async {
@@ -131,12 +157,17 @@ final class PremiumGateModelTests: XCTestCase {
         await waitUntil("the sign-out reached the gate") { !model.isSignedIn }
 
         XCTAssertEqual(model.entitlement, .loading, "access is dropped to UNKNOWN, not to a confirmed no")
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture, "unknown, not a confirmed no")
         XCTAssertEqual(reader.snapshot.state, .entitled, "the provider has not pushed anything yet")
+        XCTAssertEqual(reader.linkedAccountID, "account-a", "the provider still holds the previous Account")
+
+        // The coordinator's clear lands and the guest's own (anonymous) customer answers: now it is a no.
+        reader.linkedAccountID = nil
+        reader.publish(.notEntitled)
         XCTAssertEqual(
-            reader.linkedAccountID,
-            "account-a",
-            "signed out is local: the stale link must not change the sign-in paywall"
+            model.captureOutcome(cameraReady: true),
+            .paywall,
+            "the guest that follows a sign-out holds no Premium, and is not asked to sign in"
         )
     }
 
@@ -291,18 +322,16 @@ final class PremiumGateModelTests: XCTestCase {
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
     }
 
-    /// The kill switches are read at tap time: a late Firestore fetch (`paywall_enabled`) or the
-    /// accounts switch flipping must change the next press without rebuilding anything.
+    /// The kill switch is read at tap time: a late Firestore fetch (`paywall_enabled`) must change the
+    /// next press without rebuilding anything.
     func testKillSwitchesAreReadAtDecisionTime() async {
         let boundary = SessionBoundary(tokenStorage: GateTokenStorage(credentials: accountASession))
         let reader = FakeSnapshotReader(.notEntitled)
         var paywallOn = false
-        var accountsOn = true
         let model = makeModel(
             reader: reader,
             boundary: boundary,
-            paywallEnabled: { paywallOn },
-            accountsAvailable: { accountsOn }
+            paywallEnabled: { paywallOn }
         )
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
@@ -311,9 +340,6 @@ final class PremiumGateModelTests: XCTestCase {
 
         paywallOn = true
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
-
-        accountsOn = false
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture, "G3: nobody could buy")
     }
 
     /// G3 has to survive the session reset: a build that cannot sell (placeholder entitlement id, no

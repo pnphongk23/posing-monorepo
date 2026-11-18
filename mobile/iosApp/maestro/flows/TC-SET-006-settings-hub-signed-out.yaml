@@ -1,6 +1,4 @@
-# TC-SET-006 with accounts off the hub has no sign-in card and no account entry
-# Accounts off is the only way left to reach the hub without a session (the login gate covers it otherwise), and
-# it is the kill-switch path: nothing on the hub may invite a sign-in the app cannot offer.
+# TC-SET-006 signed-out hub invites sign-in and promises nothing it cannot give
 # Paywall ON explicitly: the Premium row only exists while the kill switch is on, and a flow must not
 # depend on the remote value of the day.
 appId: ${APP_ID}
@@ -13,7 +11,7 @@ tags: [TC-SET-006, p0]
       camera: allow
       photos: allow
     arguments:
-      AIPoseAccountsEnabled: "NO"
+      AIPoseAccountsEnabled: "YES"
       AIPosePaywallEnabled: "YES"
 - extendedWaitUntil:
     visible:
@@ -23,9 +21,14 @@ tags: [TC-SET-006, p0]
     id: "poses.more"
 - tapOn:
     id: "poses.menu.settings"
-- assertNotVisible:
+- assertVisible:
     id: "settings.signIn.card"
+# No identity card while signed out, but the way into Account is still one tap.
 - assertNotVisible:
     id: "settings.accountCard"
-- assertNotVisible:
+- assertVisible:
     id: "settings.account.row"
+- assertVisible:
+    id: "settings.saved.row"
+- assertVisible:
+    id: "settings.premium.row"
