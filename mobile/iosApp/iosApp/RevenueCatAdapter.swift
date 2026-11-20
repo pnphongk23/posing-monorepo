@@ -246,9 +246,14 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
     func linkAccount(_ accountID: String) async {
         guard isConfigured, !accountID.isEmpty else { return }
         guard accountID != linkedAccountID || provider.appUserID != accountID else { return }
+        // Read before access ends: only a guest who holds Premium on this device brings a receipt
+        // that an Account RevenueCat already has could be missing. A fresh anonymous customer (after
+        // a sign-out, or a guest who never bought) has nothing to carry, and syncing for it would
+        // move the Apple ID's subscription onto whoever signs in next on a shared device.
+        let guestHoldsPremium = linkedAccountID == nil && lastSnapshot.state == .entitled
         // Access ends before the provider call: during the transition nobody is linked.
         invalidateForIdentityTransition(next: .loading, event: "account_link_requested")
-        await enqueueIdentityChange(accountID: accountID)
+        await enqueueIdentityChange(accountID: accountID, syncGuestReceipt: guestHoldsPremium)
     }
 
     /// Clears the provider context at sign-out/account switch so the next Account (or a guest) can
@@ -257,7 +262,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
     func clearAccount() async {
         // Access ends before the provider call, whatever the network does.
         invalidateForIdentityTransition(next: .notEntitled, event: "sign_out_requested")
-        await enqueueIdentityChange(accountID: nil)
+        await enqueueIdentityChange(accountID: nil, syncGuestReceipt: false)
     }
 
     /// No access survives an identity transition, and no transaction can start while it runs.
@@ -270,7 +275,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
 
     /// Identity changes run one at a time: a `logIn` that started earlier must finish before the
     /// next transition touches the provider identity.
-    private func enqueueIdentityChange(accountID: String?) async {
+    private func enqueueIdentityChange(accountID: String?, syncGuestReceipt: Bool) async {
         identityChangesInFlight += 1
         defer { identityChangesInFlight -= 1 }
         let previous = identityChain
@@ -280,13 +285,17 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
         let requestEpoch = identityEpoch
         let task = Task { @MainActor [weak self] in
             _ = await previous?.value
-            await self?.performIdentityChange(accountID: accountID, requestEpoch: requestEpoch)
+            await self?.performIdentityChange(
+                accountID: accountID,
+                requestEpoch: requestEpoch,
+                syncGuestReceipt: syncGuestReceipt
+            )
         }
         identityChain = task
         await task.value
     }
 
-    private func performIdentityChange(accountID: String?, requestEpoch: UInt64) async {
+    private func performIdentityChange(accountID: String?, requestEpoch: UInt64, syncGuestReceipt: Bool) async {
         guard isConfigured else {
             lastSnapshot = PurchaseSnapshot(state: .unconfigured, products: loadedProducts)
             return
@@ -316,7 +325,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
                 // RevenueCat aliases the anonymous customer only into an Account it has not seen.
                 // For an existing Account a guest's purchase stays on the anonymous customer, so the
                 // receipt is synced instead of waiting for the user to tap Restore.
-                if linked.state != .entitled {
+                if syncGuestReceipt, linked.state != .entitled {
                     await syncPurchasesAfterLogIn(accountID: accountID, epoch: epoch)
                 }
             } else {

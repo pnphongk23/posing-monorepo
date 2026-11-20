@@ -549,6 +549,38 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertEqual(adapter.snapshot.state, .entitled, "no Restore tap needed")
     }
 
+    /// A guest who never bought has no receipt to carry. Syncing for them would hand the Apple ID's
+    /// subscription to whichever Account signs in on this device.
+    func testLinkDoesNotSyncForAGuestWhoNeverBought() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage], entitledAccounts: [])
+        provider.syncGrantsLiveIdentity = true
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+
+        await adapter.linkAccount("account-b")
+
+        XCTAssertEqual(provider.logInCalls, ["account-b"])
+        XCTAssertEqual(provider.syncCalls, 0)
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+    }
+
+    /// Shared device: A (Premium) signs out, B signs in. The anonymous customer between them holds
+    /// nothing, so B must not receive A's subscription through a sync.
+    func testSignOutThenAnotherAccountSignInDoesNotSync() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage], entitledAccounts: ["account-a"])
+        provider.syncGrantsLiveIdentity = true
+        let adapter = makeAdapter(provider: provider)
+        await adapter.linkAccount("account-a")
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+        await adapter.clearAccount()
+
+        await adapter.linkAccount("account-b")
+
+        XCTAssertEqual(provider.syncCalls, 0)
+        XCTAssertEqual(adapter.linkedAccountID, "account-b")
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+    }
+
     func testLinkDoesNotSyncWhenLogInAlreadyReturnsEntitled() async {
         let provider = FakePurchasesProvider(packages: [annualPackage], entitledAccounts: ["account-a"])
         let adapter = makeAdapter(provider: provider)
@@ -562,9 +594,14 @@ final class RevenueCatAdapterTests: XCTestCase {
     /// A sign-out landing inside the sync drops its result: it was fetched for an Account the user left.
     func testSignOutDuringSyncDropsTheEntitledResult() async {
         let spy = AnalyticsSpy()
-        let provider = FakePurchasesProvider(entitledAccounts: [])
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
         provider.syncGrantsLiveIdentity = true
         let adapter = makeAdapter(provider: provider, spy: spy)
+        _ = await adapter.loadOffering()
+        _ = await adapter.purchase(packageID: "annual")
         let started = AsyncSignal()
         let gate = SuspensionGate()
         provider.syncStarted = started
@@ -587,9 +624,14 @@ final class RevenueCatAdapterTests: XCTestCase {
 
     /// A failed sync is not a failed link: the Account stays linked with what `logIn` reported.
     func testSyncFailureKeepsTheLogInResult() async {
-        let provider = FakePurchasesProvider(entitledAccounts: [])
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
         provider.syncError = ErrorCode.networkError
         let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+        _ = await adapter.purchase(packageID: "annual")
 
         await adapter.linkAccount("account-b")
 
