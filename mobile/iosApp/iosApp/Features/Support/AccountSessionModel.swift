@@ -228,6 +228,9 @@ final class AccountSessionModel: ObservableObject, SessionScoped {
     /// that does not care about reachability is deterministic.
     @Published private(set) var isOffline = false
 
+    /// The confirmation the "Delete account" button raises before the form opens.
+    @Published var isDeleteConfirmationPresented = false
+
     /// The form the "Delete account" row opens. `nil` only if the destination itself is unusable,
     /// which `SupportDestinationsTests` guards at build/QA time.
     static var deleteAccountRequestURL: URL? { SupportDestinations.deleteAccountURL }
@@ -367,6 +370,24 @@ final class AccountSessionModel: ObservableObject, SessionScoped {
             self.clearProjection()
             self.state = .signedOut
         }
+    }
+
+    /// The "Delete account" button: ask first, open nothing. Declined when there is no account to ask about.
+    func requestAccountDeletion() {
+        guard isAccountDeletionRequestAvailable else { return }
+        isDeleteConfirmationPresented = true
+    }
+
+    /// "Cancel": the dialog closes and nothing else happens.
+    func cancelAccountDeletion() {
+        isDeleteConfirmationPresented = false
+    }
+
+    /// "Continue to form": the dialog closes and the request form opens.
+    @discardableResult
+    func continueAccountDeletion(_ openURL: ExternalOpener) -> URL? {
+        isDeleteConfirmationPresented = false
+        return openAccountDeletionRequest(openURL)
     }
 
     /// Opens the external account-deletion *request* form.

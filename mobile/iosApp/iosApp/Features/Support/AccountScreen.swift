@@ -64,6 +64,14 @@ enum AccountPremiumStatus: Equatable {
     var badge: String? { self == .active ? "Active" : nil }
 }
 
+/// The words of the dialog the "Delete account" button raises before the request form opens.
+enum AccountDeletionCopy {
+    static let title = "Delete your account?"
+    static let message = "You'll fill in a short request form. Within 7 days we delete your account, your saved poses and uploaded photos, and your Sign in with Apple link. A Premium subscription bought through Apple is managed in your Apple ID settings — cancel it there to stop renewal."
+    static let continueTitle = "Continue to form"
+    static let cancelTitle = "Cancel"
+}
+
 /// Account surface: the identity a valid session projects, the plan it holds, and the two session
 /// actions (sign out, and the external deletion *request*). Owned by `AccountSessionModel` so the
 /// screen never invents identity values (FEAT-014).
@@ -294,7 +302,7 @@ struct AccountScreen: View {
         }
     }
 
-    /// Opens the deletion **request** form in the browser; an admin deletes the account, the app never
+    /// Asks for confirmation, then opens the deletion **request** form in the browser; an admin deletes the account, the app never
     /// sends a delete of its own. It is a small secondary control, not a row beside Sign out: it is
     /// rarely used and must not read as an equal choice. Offline it is drawn disabled with its
     /// reason, because the form cannot be filled in without a connection.
@@ -302,7 +310,7 @@ struct AccountScreen: View {
         let disabledReason = model.accountDeletionUnavailableReason
         return VStack(spacing: AP.Space.space4) {
             Button {
-                model.openAccountDeletionRequest { openURL($0) }
+                model.requestAccountDeletion()
             } label: {
                 Text("Delete account")
                     .font(AP.Font.supporting)
@@ -315,6 +323,18 @@ struct AccountScreen: View {
             .disabled(disabledReason != nil)
             .accessibilityLabel(disabledReason.map { "Delete account. \($0)" } ?? "Delete account")
             .accessibilityIdentifier("account.delete")
+            .alert(AccountDeletionCopy.title, isPresented: $model.isDeleteConfirmationPresented) {
+                Button(AccountDeletionCopy.continueTitle) {
+                    model.continueAccountDeletion { openURL($0) }
+                }
+                .accessibilityIdentifier("account.delete.continue")
+                Button(AccountDeletionCopy.cancelTitle, role: .cancel) {
+                    model.cancelAccountDeletion()
+                }
+                .accessibilityIdentifier("account.delete.cancel")
+            } message: {
+                Text(AccountDeletionCopy.message)
+            }
             if let disabledReason {
                 Text(disabledReason)
                     .font(AP.Font.caption)

@@ -25,6 +25,65 @@ final class DeleteAccountTests: XCTestCase {
         XCTAssertEqual(openedURL, SupportDestinations.deleteAccountURL, "the model reports what it opened")
     }
 
+    /// The button asks first: nothing opens until the user chooses to continue.
+    func testTappingDeleteAccountShowsTheConfirmationAndOpensNothing() async throws {
+        let harness = try await signedInHarness()
+        XCTAssertFalse(harness.model.isDeleteConfirmationPresented)
+
+        harness.model.requestAccountDeletion()
+
+        XCTAssertTrue(harness.model.isDeleteConfirmationPresented)
+        XCTAssertEqual(AccountDeletionCopy.title, "Delete your account?")
+        XCTAssertEqual(AccountDeletionCopy.continueTitle, "Continue to form")
+        XCTAssertEqual(AccountDeletionCopy.cancelTitle, "Cancel")
+    }
+
+    func testCancelClosesTheConfirmationAndOpensNoURL() async throws {
+        let harness = try await signedInHarness()
+        harness.model.requestAccountDeletion()
+
+        harness.model.cancelAccountDeletion()
+
+        XCTAssertFalse(harness.model.isDeleteConfirmationPresented)
+        XCTAssertEqual(harness.model.state, .signedIn(deleteTestAccount), "cancel leaves the account alone")
+    }
+
+    func testContinueClosesTheConfirmationAndOpensTheFormOnce() async throws {
+        let harness = try await signedInHarness()
+        harness.model.requestAccountDeletion()
+        var opened: [URL] = []
+
+        let openedURL = harness.model.continueAccountDeletion { opened.append($0) }
+
+        XCTAssertFalse(harness.model.isDeleteConfirmationPresented)
+        XCTAssertEqual(opened, [SupportDestinations.deleteAccountURL].compactMap { $0 })
+        XCTAssertEqual(openedURL, SupportDestinations.deleteAccountURL)
+    }
+
+    func testConfirmationCopyStatesTheDeadlineTheDataAndTheSubscription() {
+        let message = AccountDeletionCopy.message
+        XCTAssertTrue(message.contains("Within 7 days"))
+        XCTAssertTrue(message.contains("saved poses and uploaded photos"))
+        XCTAssertTrue(message.contains("Sign in with Apple link"))
+        XCTAssertTrue(message.contains("cancel it there to stop renewal"))
+    }
+
+    func testSignedOutDeleteRequestDoesNotRaiseTheConfirmation() async {
+        let storage = DeleteTestTokenStorage(credentials: nil)
+        let model = AccountSessionModel(
+            boundary: SessionBoundary(tokenStorage: storage),
+            readAccount: { deleteTestAccount },
+            signInAction: SignInAction(start: {}),
+            signInHistory: DeleteTestSignInHistory(hasSignedInBefore: true)
+        )
+        model.start()
+        await waitUntil("signed out") { model.state == .signedOut }
+
+        model.requestAccountDeletion()
+
+        XCTAssertFalse(model.isDeleteConfirmationPresented)
+    }
+
     /// The user asked for deletion *somewhere else*: nothing about the local session may change, or
     /// the person would be signed out of an account that still exists.
     func testOpeningTheFormMakesNoNetworkCallAndKeepsTheSession() async throws {
