@@ -264,6 +264,7 @@ enum PaywallPlanCopy {
     /// "Unlock the shutter" because only the shutter is gated; the owner kept the mockup's wording, and
     /// step 3 says "Premium unlocks the shutter with the full pose camera", so the claim stays exact.)
     static let purchaseCTA = "Unlock the pose camera"
+    static let premiumActiveCTA = "Premium is active"
 
     /// One "free / free / paid" step of the how-it-works block. The order is the funnel order and
     /// the copy is verbatim from the CRO handoff (`handoff-1.2.md` §3), including which step is paid.
@@ -475,6 +476,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
         switch phase {
         case .purchaseFailed where lastOperation == .purchase: return "Try again"
         case .unavailable: return "Plans unavailable"
+        case .entitled: return PaywallPlanCopy.premiumActiveCTA
         default: return PaywallPlanCopy.purchaseCTA
         }
     }
@@ -488,8 +490,8 @@ final class PaywallModel: ObservableObject, SessionScoped {
     var isCTAEnabled: Bool {
         guard !isBusy, !isOffline else { return false }
         switch phase {
-        case .ready, .purchaseCancelled, .entitled, .purchaseFailed: return selectedPlan != nil
-        case .loadingPlans, .processing, .unavailable: return false
+        case .ready, .purchaseCancelled, .purchaseFailed: return selectedPlan != nil
+        case .loadingPlans, .processing, .unavailable, .entitled: return false
         }
     }
 

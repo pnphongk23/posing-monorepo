@@ -193,6 +193,27 @@ final class PaywallModelTests: XCTestCase {
         XCTAssertFalse(model.isSignedIn)
     }
 
+    /// Once Premium is active the primary button must stop offering the purchase: it says Premium is
+    /// active and cannot be tapped. (Restore is a separate button the screen never hides.)
+    func testEntitledPhaseReplacesTheUnlockButtonWithAPremiumState() async {
+        let gateway = FakePurchaseGateway(
+            nextLoad: readyOffering,
+            nextPurchase: PurchaseSnapshot(state: .entitled, products: [annual, monthly])
+        )
+        let model = makeModel(gateway: gateway, storage: InMemoryTokenStorage())
+        model.start()
+        await waitUntil("ready") { model.phase == .ready }
+        XCTAssertEqual(model.ctaTitle, PaywallPlanCopy.purchaseCTA)
+
+        await model.purchase()
+
+        XCTAssertEqual(model.phase, .entitled)
+        XCTAssertEqual(model.ctaTitle, "Premium is active")
+        XCTAssertFalse(model.isCTAEnabled, "there is nothing left to buy")
+        XCTAssertEqual(model.tapPrimary(), .blocked, "a tap cannot start a second purchase")
+        XCTAssertEqual(gateway.purchasedPackageIDs, [annual.identifier], "still one purchase")
+    }
+
     // MARK: - The one-time invitation after a guest's first purchase
 
     private let boughtOffering = PurchaseSnapshot(state: .entitled, products: [annual, monthly])
