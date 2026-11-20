@@ -114,6 +114,15 @@ final class FakePurchasesProvider: PurchasesProviding {
     var purchaseGate: SuspensionGate?
     var restoreStarted: AsyncSignal?
     var restoreGate: SuspensionGate?
+    var syncError: Error?
+    /// Models a store receipt the device holds that RevenueCat has attributed to the anonymous
+    /// customer: a sync moves it onto the live identity, which is what `logIn` could not do for an
+    /// Account RevenueCat already had (it only aliases into one it has not seen). Off by default: a
+    /// device without such a receipt gains nothing from a sync.
+    var syncGrantsLiveIdentity = false
+    private(set) var syncCalls = 0
+    var syncStarted: AsyncSignal?
+    var syncGate: SuspensionGate?
 
     init(packages: [ProviderPackage] = [], entitledAccounts: Set<String> = []) {
         self.packages = packages
@@ -186,6 +195,22 @@ final class FakePurchasesProvider: PurchasesProviding {
             throw ProviderIdentityError.identityChanged
         }
         if let restoreError { throw restoreError }
+        return result
+    }
+
+    func syncPurchases(authorizedAccountID: String) async throws -> ProviderCustomer {
+        syncCalls += 1
+        authorizedAccountIDs.append(authorizedAccountID)
+        syncStarted?.fire()
+        if syncError == nil, syncGrantsLiveIdentity, let appUserID {
+            entitledAccounts.insert(appUserID)
+        }
+        let result = currentCustomer()
+        await syncGate?.wait()
+        if validatesTransactionIdentity, !holdsIdentity(of: authorizedAccountID) {
+            throw ProviderIdentityError.identityChanged
+        }
+        if let syncError { throw syncError }
         return result
     }
 
@@ -404,6 +429,173 @@ final class RevenueCatAdapterTests: XCTestCase {
         XCTAssertEqual(provider.logInCalls, ["account-a"])
         XCTAssertEqual(adapter.linkedAccountID, "account-a")
         XCTAssertEqual(adapter.snapshot.state, .entitled, "the snapshot was refreshed for the Account and still holds")
+    }
+
+    // MARK: Store result vs. a refresh that started earlier
+
+    /// A customer read that started before the purchase finished carries the pre-purchase answer.
+    /// Landing after the purchase, it must not overwrite what the store just confirmed: the paywall
+    /// and Settings both read this snapshot.
+    func testRefreshStartedBeforePurchaseCannotOverwriteTheEntitledResult() async {
+        let spy = AnalyticsSpy()
+        let provider = FakePurchasesProvider(packages: [annualPackage])
+        let adapter = makeAdapter(provider: provider, spy: spy)
+        _ = await adapter.loadOffering()
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.customerInfoStarted = started
+        provider.customerInfoGate = gate
+        let staleRefresh = Task { await adapter.refreshSnapshot() }
+        await started.wait()
+
+        provider.entitledAccounts = [FakePurchasesProvider.anonymousID]
+        let bought = await adapter.purchase(packageID: "annual")
+        XCTAssertEqual(bought.state, .entitled)
+        gate.release()
+        _ = await staleRefresh.value
+
+        XCTAssertEqual(adapter.snapshot.state, .entitled, "the late pre-purchase read must be dropped")
+        XCTAssertEqual(
+            spy.lastParameters(for: "purchase_snapshot_dropped")?["outcome"],
+            "superseded_by_newer_snapshot"
+        )
+    }
+
+    /// The same race through `loadOffering`, which ends in a refresh of its own.
+    func testOfferingLoadStartedBeforePurchaseCannotOverwriteTheEntitledResult() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage])
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.customerInfoStarted = started
+        provider.customerInfoGate = gate
+        let staleLoad = Task { await adapter.loadOffering() }
+        await started.wait()
+
+        provider.entitledAccounts = [FakePurchasesProvider.anonymousID]
+        let bought = await adapter.purchase(packageID: "annual")
+        XCTAssertEqual(bought.state, .entitled)
+        gate.release()
+        _ = await staleLoad.value
+
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+    }
+
+    /// A failed offering fetch that lands after the purchase must not replace Premium with "no offering".
+    func testOfferingFailureAfterPurchaseCannotOverwriteTheEntitledResult() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage])
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.packagesStarted = started
+        provider.packagesGate = gate
+        provider.packagesError = ErrorCode.networkError
+        let staleLoad = Task { await adapter.loadOffering() }
+        await started.wait()
+
+        provider.entitledAccounts = [FakePurchasesProvider.anonymousID]
+        let bought = await adapter.purchase(packageID: "annual")
+        XCTAssertEqual(bought.state, .entitled)
+        gate.release()
+        _ = await staleLoad.value
+
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+    }
+
+    /// The drop is about reads that started before the store result, not about later reads: a refresh
+    /// that starts after the purchase is the truth again (an expiry, a refund).
+    func testRefreshStartedAfterPurchaseIsStillApplied() async {
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+        _ = await adapter.purchase(packageID: "annual")
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+
+        provider.entitledAccounts = []
+        let snapshot = await adapter.refreshSnapshot()
+
+        XCTAssertEqual(snapshot.state, .notEntitled)
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+    }
+
+    // MARK: Guest purchase carried into an Account that already exists
+
+    /// `logIn` only aliases the anonymous customer into an Account RevenueCat has not seen. An Account
+    /// that already exists keeps its own (not entitled) customer, so the receipt has to be synced.
+    func testLinkAfterGuestPurchaseSyncsWhenTheAccountComesBackNotEntitled() async {
+        let provider = FakePurchasesProvider(
+            packages: [annualPackage],
+            entitledAccounts: [FakePurchasesProvider.anonymousID]
+        )
+        provider.syncGrantsLiveIdentity = true
+        let adapter = makeAdapter(provider: provider)
+        _ = await adapter.loadOffering()
+        _ = await adapter.purchase(packageID: "annual")
+
+        await adapter.linkAccount("account-b")
+
+        XCTAssertEqual(provider.logInCalls, ["account-b"])
+        XCTAssertEqual(provider.syncCalls, 1)
+        XCTAssertEqual(adapter.linkedAccountID, "account-b")
+        XCTAssertEqual(adapter.snapshot.state, .entitled, "no Restore tap needed")
+    }
+
+    func testLinkDoesNotSyncWhenLogInAlreadyReturnsEntitled() async {
+        let provider = FakePurchasesProvider(packages: [annualPackage], entitledAccounts: ["account-a"])
+        let adapter = makeAdapter(provider: provider)
+
+        await adapter.linkAccount("account-a")
+
+        XCTAssertEqual(provider.syncCalls, 0)
+        XCTAssertEqual(adapter.snapshot.state, .entitled)
+    }
+
+    /// A sign-out landing inside the sync drops its result: it was fetched for an Account the user left.
+    func testSignOutDuringSyncDropsTheEntitledResult() async {
+        let spy = AnalyticsSpy()
+        let provider = FakePurchasesProvider(entitledAccounts: [])
+        provider.syncGrantsLiveIdentity = true
+        let adapter = makeAdapter(provider: provider, spy: spy)
+        let started = AsyncSignal()
+        let gate = SuspensionGate()
+        provider.syncStarted = started
+        provider.syncGate = gate
+
+        let link = Task { await adapter.linkAccount("account-b") }
+        await started.wait()
+        let signOutRequested = AsyncSignal()
+        spy.onChange = signOutRequested
+        let clear = Task { await adapter.clearAccount() }
+        await signOutRequested.wait()
+        gate.release()
+        _ = await link.value
+        await clear.value
+
+        XCTAssertNil(adapter.linkedAccountID)
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
+        XCTAssertTrue(provider.isAnonymous, "the SDK is put back on the identity the adapter owns")
+    }
+
+    /// A failed sync is not a failed link: the Account stays linked with what `logIn` reported.
+    func testSyncFailureKeepsTheLogInResult() async {
+        let provider = FakePurchasesProvider(entitledAccounts: [])
+        provider.syncError = ErrorCode.networkError
+        let adapter = makeAdapter(provider: provider)
+
+        await adapter.linkAccount("account-b")
+
+        XCTAssertEqual(provider.syncCalls, 1)
+        XCTAssertEqual(adapter.linkedAccountID, "account-b")
+        XCTAssertEqual(adapter.snapshot.state, .notEntitled)
     }
 
     /// An identity change landing while a guest purchase is in flight drops the result: it belongs to
@@ -1140,6 +1332,7 @@ final class FakeRevenueCatSDK: RevenueCatSDK {
 
     private(set) var purchaseCalls: [String] = []
     private(set) var restoreCalls = 0
+    private(set) var syncCalls = 0
     private(set) var offeringsCalls = 0
 
     var offeringsStarted: AsyncSignal?
@@ -1186,6 +1379,11 @@ final class FakeRevenueCatSDK: RevenueCatSDK {
     func restorePurchases() async throws -> ProviderCustomer {
         restoreCalls += 1
         if let restoreError { throw restoreError }
+        return customer
+    }
+
+    func syncPurchases() async throws -> ProviderCustomer {
+        syncCalls += 1
         return customer
     }
 }
@@ -1325,6 +1523,31 @@ final class LivePurchasesProviderTests: XCTestCase {
             between.contains("offerings()"),
             "The offering must not be fetched again at the transaction boundary"
         )
+    }
+
+    /// A sync attributes the device's receipts to the live identity: it must be the linked Account.
+    func testSyncIsAbortedWhenTheIdentityIsNotTheAuthorizedAccount() async {
+        let sdk = FakeRevenueCatSDK()
+        sdk.appUserID = "account-b"
+        let provider = LivePurchasesProvider(sdk: sdk)
+
+        do {
+            _ = try await provider.syncPurchases(authorizedAccountID: "account-a")
+            XCTFail("A sync must not run for an identity the adapter did not authorize")
+        } catch {
+            XCTAssertEqual(error as? ProviderIdentityError, .identityChanged)
+        }
+        XCTAssertEqual(sdk.syncCalls, 0)
+    }
+
+    func testSyncRunsForTheAuthorizedAccount() async throws {
+        let sdk = FakeRevenueCatSDK()
+        sdk.appUserID = "account-a"
+        let provider = LivePurchasesProvider(sdk: sdk)
+
+        _ = try await provider.syncPurchases(authorizedAccountID: "account-a")
+
+        XCTAssertEqual(sdk.syncCalls, 1)
     }
 
     func testRestoreIsAbortedWhenTheIdentityIsNotTheAuthorizedAccount() async {

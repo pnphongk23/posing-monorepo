@@ -1,0 +1,39 @@
+# TC-PAY-027 signing in to an existing account after a guest purchase shows Premium without Restore
+#
+# A guest buys on the Test Store, then signs in from Settings as account B, which RevenueCat already has and
+# which holds no Premium of its own (so the anonymous customer cannot be aliased into it). The adapter syncs
+# the device's receipt after the login, so Settings > Premium reads Active and the shutter is ungated, and
+# the flow never taps Restore. Run it after the cases that need B unentitled (TC-PAY-012/013): it leaves B
+# Premium for the length of a Test Store subscription.
+appId: ${APP_ID}
+tags: [TC-PAY-027, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL_B != null && E2E_EMAIL_B.length > 0 && E2E_PASSWORD_B != null && E2E_PASSWORD_B.length > 0}
+    label: "E2E_EMAIL_B / E2E_PASSWORD_B missing - this flow needs account B"
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- runFlow: ../subflows/pay-buy-monthly.yaml
+- tapOn:
+    id: "camera.close"
+- runFlow:
+    file: ../subflows/pay-sign-in.yaml
+    env:
+      E2E_EMAIL: ${E2E_EMAIL_B}
+      E2E_PASSWORD: ${E2E_PASSWORD_B}
+- runFlow: ../subflows/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.status"
+      text: "Active"
+    timeout: 60000
+- tapOn: "Back"
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- assertNotVisible:
+    id: "paywall.cta"
+- assertVisible:
+    id: "camera.shutter"

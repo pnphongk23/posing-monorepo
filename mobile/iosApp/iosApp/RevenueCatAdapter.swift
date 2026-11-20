@@ -146,6 +146,9 @@ protocol PurchasesProviding: AnyObject {
     /// otherwise the live identity must be exactly that Account.
     func purchase(packageID: String, authorizedAccountID: String?) async throws -> ProviderCustomer
     func restorePurchases(authorizedAccountID: String?) async throws -> ProviderCustomer
+    /// Silently re-posts the device's store receipts to the live identity, which must be exactly
+    /// that Account. Unlike a restore it never asks the user to sign in to the store.
+    func syncPurchases(authorizedAccountID: String) async throws -> ProviderCustomer
 }
 
 /// Native RevenueCat owner. Fails closed when the SDK key or the entitlement id is missing or still
@@ -167,6 +170,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
     static let entitlementIDInfoKey = "RevenueCatEntitlementID"
     /// Offering used when RevenueCat has no `current` offering selected.
     static let fallbackOfferingID = "default"
+    private static let supersededReason = "superseded_by_newer_snapshot"
 
     private let provider: any PurchasesProviding
     private let logEvent: (String, [String: String]) -> Void
@@ -185,6 +189,10 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
     private var entitlementID: String?
     /// Products of the last successfully loaded offering. A purchase of anything else is rejected.
     private var loadedProducts: [PurchaseProduct] = []
+
+    /// Bumped whenever a store result (purchase, restore, receipt sync) lands in `lastSnapshot`. A
+    /// customer read that started before that has the older answer: it must not overwrite it.
+    private var storeResultGeneration: UInt64 = 0
 
     @Published private(set) var lastSnapshot = PurchaseSnapshot(state: .unconfigured, products: [])
 
@@ -304,7 +312,13 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
                     return
                 }
                 linkedAccountID = accountID
-                apply(customer, products: loadedProducts, authorizedAccountID: accountID)
+                let linked = apply(customer, products: loadedProducts, authorizedAccountID: accountID)
+                // RevenueCat aliases the anonymous customer only into an Account it has not seen.
+                // For an existing Account a guest's purchase stays on the anonymous customer, so the
+                // receipt is synced instead of waiting for the user to tap Restore.
+                if linked.state != .entitled {
+                    await syncPurchasesAfterLogIn(accountID: accountID, epoch: epoch)
+                }
             } else {
                 _ = try await provider.logOut()
                 guard epoch == identityEpoch else {
@@ -324,6 +338,30 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
             // A failed link must not leave a stale identity claiming to be current.
             linkedAccountID = nil
             lastSnapshot = PurchaseSnapshot(state: .notEntitled, products: loadedProducts)
+        }
+    }
+
+    /// Runs inside the identity change, so the epoch it was queued under is the one to prove again.
+    /// A failed sync is not a failed link: the Account stays linked with what `logIn` reported.
+    private func syncPurchasesAfterLogIn(accountID: String, epoch: UInt64) async {
+        do {
+            let customer = try await provider.syncPurchases(authorizedAccountID: accountID)
+            guard epoch == identityEpoch else {
+                lastSnapshot = PurchaseSnapshot(state: .notEntitled, products: loadedProducts)
+                await performReconcile(reason: "identity_superseded")
+                return
+            }
+            applyStoreResult(customer, authorizedAccountID: accountID)
+        } catch {
+            guard epoch == identityEpoch else {
+                lastSnapshot = PurchaseSnapshot(state: .notEntitled, products: loadedProducts)
+                await performReconcile(reason: "identity_superseded")
+                return
+            }
+            if error is ProviderIdentityError {
+                await performReconcile(reason: "provider_identity_changed")
+                logDropped(reason: "provider_identity_changed")
+            }
         }
     }
 
@@ -374,6 +412,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
             return failClosed(state: .unconfigured)
         }
         let token = captureIdentity()
+        let generation = storeResultGeneration
         let customer: ProviderCustomer
         do {
             customer = try await provider.customerInfo()
@@ -385,6 +424,9 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
         }
         guard identityHolds(token) else {
             return dropSnapshot(reason: "identity_changed")
+        }
+        guard generation == storeResultGeneration else {
+            return dropSnapshot(reason: Self.supersededReason)
         }
         guard ownsProviderIdentity(token) else {
             // The provider may still hold an entitled identity from an earlier launch or a
@@ -406,12 +448,16 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
             return failClosed(state: .unconfigured)
         }
         let token = captureIdentity()
+        let generation = storeResultGeneration
         let packages: [ProviderPackage]
         do {
             packages = try await provider.packages()
         } catch {
             guard identityHolds(token) else {
                 return dropSnapshot(reason: "identity_changed")
+            }
+            guard generation == storeResultGeneration else {
+                return dropSnapshot(reason: Self.supersededReason)
             }
             return failClosed(state: .noOffering)
         }
@@ -431,6 +477,9 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
         )
         guard !products.isEmpty else {
             loadedProducts = []
+            guard generation == storeResultGeneration else {
+                return dropSnapshot(reason: Self.supersededReason)
+            }
             return failClosed(state: .noOffering)
         }
         loadedProducts = products
@@ -459,7 +508,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
             guard identityHolds(token) else {
                 return dropSnapshot(reason: "identity_changed")
             }
-            return apply(customer, products: loadedProducts, authorizedAccountID: accountID)
+            return applyStoreResult(customer, authorizedAccountID: accountID)
         } catch {
             if error is ProviderIdentityError {
                 await reconcileProviderIdentity()
@@ -487,7 +536,7 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
             guard identityHolds(token) else {
                 return dropSnapshot(reason: "identity_changed")
             }
-            return apply(customer, products: loadedProducts, authorizedAccountID: accountID)
+            return applyStoreResult(customer, authorizedAccountID: accountID)
         } catch {
             if error is ProviderIdentityError {
                 await reconcileProviderIdentity()
@@ -542,6 +591,14 @@ final class RevenueCatAdapter: NSObject, ObservableObject {
         let snapshot = PurchaseSnapshot(state: state, products: products)
         lastSnapshot = snapshot
         return snapshot
+    }
+
+    /// A purchase, restore or receipt sync is the newest answer the store has given: reads that began
+    /// before it are stale from here on.
+    @discardableResult
+    private func applyStoreResult(_ customer: ProviderCustomer, authorizedAccountID: String?) -> PurchaseSnapshot {
+        storeResultGeneration &+= 1
+        return apply(customer, products: loadedProducts, authorizedAccountID: authorizedAccountID)
     }
 
     private func failClosed(
@@ -677,6 +734,7 @@ protocol RevenueCatSDK: AnyObject {
     /// any transaction is created.
     func purchase(packageIdentifier: String, authorize: () throws -> Void) async throws -> ProviderPurchaseOutcome
     func restorePurchases() async throws -> ProviderCustomer
+    func syncPurchases() async throws -> ProviderCustomer
 }
 
 /// The identity boundary around the store: no transaction reaches the SDK unless the live identity
@@ -750,6 +808,12 @@ final class LivePurchasesProvider: PurchasesProviding {
         // customer for a guest), so the identity has to be proven immediately before the call.
         try validateTransactionIdentity(authorizedAccountID)
         return try await translate { try await sdk.restorePurchases() }
+    }
+
+    func syncPurchases(authorizedAccountID: String) async throws -> ProviderCustomer {
+        // A sync attributes the device's receipts to the live identity, so it needs the same proof.
+        try validateTransactionIdentity(authorizedAccountID)
+        return try await translate { try await sdk.syncPurchases() }
     }
 
     private func validateTransactionIdentity(_ authorizedAccountID: String?) throws {
@@ -846,6 +910,10 @@ final class LiveRevenueCatSDK: NSObject, RevenueCatSDK {
 
     func restorePurchases() async throws -> ProviderCustomer {
         Self.customer(try await translate { try await Purchases.shared.restorePurchases() })
+    }
+
+    func syncPurchases() async throws -> ProviderCustomer {
+        Self.customer(try await translate { try await Purchases.shared.syncPurchases() })
     }
 
     private func fetchOffering() async throws -> Offering {

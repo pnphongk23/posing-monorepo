@@ -1,0 +1,21 @@
+# TC-PAY-026 a guest's purchase shows as Premium everywhere at once, with no relaunch
+#
+# Clean install, no session. After the Test Store purchase and "Not now" the camera is ungated, and
+# Settings > Premium already reads Active: the badge follows the purchase result, it does not wait for a
+# relaunch or a Restore.
+appId: ${APP_ID}
+tags: [TC-PAY-026, p0]
+---
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- runFlow: ../subflows/pay-buy-monthly.yaml
+- tapOn:
+    id: "camera.close"
+- runFlow: ../subflows/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.status"
+      text: "Active"
+    timeout: 15000
