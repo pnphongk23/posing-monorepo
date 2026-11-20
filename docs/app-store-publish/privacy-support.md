@@ -35,7 +35,8 @@ sign-in identity) are used to keep your Premium subscription and saved poses wit
 across devices. Premium is an auto-renewing in-app purchase handled by Apple and
 RevenueCat; the app receives your subscription status and purchase history for the
 account, and never your payment details. You can delete your account from
-Settings > Account > "Delete account", which opens the deletion request form.
+Settings > Account > "Delete account": a confirmation explains what is deleted and that it
+happens within 7 days, then "Continue to form" opens the deletion request form.
 
 ### Analytics and diagnostics
 

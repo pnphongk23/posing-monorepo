@@ -37,8 +37,15 @@ WHAT TO TEST
 4. Capture photos and review them in the on-device gallery.
 
 ACCOUNT DELETION
-Settings > Account > "Delete account" opens our account deletion request
-form. We delete the account and its data after the request is submitted.
+Settings > Account > "Delete account" first shows a confirmation that says what is
+deleted and when ("Within 7 days we delete your account, your saved poses and
+uploaded photos, and your Sign in with Apple link"). "Continue to form" opens our
+account deletion request form; no Google sign-in is needed to fill it in.
+Within 7 days we delete the account (including its Sign in with Apple identity
+link), saved poses and uploaded photos. The user can also stop using Sign in with
+Apple for Posing in iOS Settings > Apple ID > Sign-In & Security > Sign in with
+Apple. A Premium subscription bought through Apple is managed in the Apple ID
+settings.
 
 CAMERA / PHOTOS
 Camera and photo-library access are requested only when you use those features.
