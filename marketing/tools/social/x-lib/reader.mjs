@@ -93,20 +93,32 @@ export async function runReader({ sources, home, rawDir, openBrowser, clock = ()
 
   const browser = await openBrowser();
   let total = 0;
+
+  // Whatever the cause, the day ends here: later runs read the stop from the state file and never open a browser.
+  const stopForToday = async (reason) => {
+    try {
+      markStopped(statePath, clock(), reason);
+    } catch (err) {
+      reason = `${reason} (không ghi được state: ${err.message})`;
+    }
+    const shot = join(home, `x-stop-${clock().toISOString().replace(/[:.]/g, '-')}.png`);
+    await browser.page.screenshot({ path: shot }).catch(() => {});
+    return { code: 2, message: `STOP — ${reason}. Đã đọc ${total} bài trong lượt. Ảnh: ${shot}. Không chạy lại trong ngày, báo PM.` };
+  };
+
   try {
     for (const [i, handle] of rotated.entries()) {
       if (total >= runBudget) break;
-      if (i > 0) await sleep(between(rand, 20000, 60000));
-      const { got, stop, exhausted } = await readProfile({ page: browser.page, handle, quota: Math.min(quota, runBudget - total), ctx });
-      total += got;
-      if (stop) {
-        const reason = `@${handle}: ${stop.reason}`;
-        markStopped(statePath, clock(), reason);
-        const shot = join(home, `x-stop-${clock().toISOString().replace(/[:.]/g, '-')}.png`);
-        await browser.page.screenshot({ path: shot }).catch(() => {});
-        return { code: 2, message: `STOP — ${reason}. Đã đọc ${total} bài trong lượt. Ảnh: ${shot}. Không chạy lại trong ngày, báo PM.` };
+      let result;
+      try {
+        if (i > 0) await sleep(between(rand, 20000, 60000));
+        result = await readProfile({ page: browser.page, handle, quota: Math.min(quota, runBudget - total), ctx });
+      } catch (err) {
+        return await stopForToday(`@${handle}: lỗi bất ngờ: ${err.message}`);
       }
-      if (exhausted) break;
+      total += result.got;
+      if (result.stop) return await stopForToday(`@${handle}: ${result.stop.reason}`);
+      if (result.exhausted) break;
     }
   } finally {
     await browser.close();

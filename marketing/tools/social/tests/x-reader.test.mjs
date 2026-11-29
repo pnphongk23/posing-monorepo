@@ -182,18 +182,75 @@ test('the browser is closed on every exit path', async () => {
 
   const crashing = setup();
   let probe;
-  await assert.rejects(crashing.run({
+  const result = await crashing.run({
     sleep: async () => { throw new Error('boom'); },
     openBrowser: async () => { probe = fakeBrowser(new FakePage({ [url('devperson')]: { html: PROFILE } }, { scrolls: [MORE] })); return probe; },
-  }), /boom/);
+  });
+  assert.equal(result.code, 2);
   assert.equal(probe.closed, true);
 });
 
 test('a crash mid-run loses no count: every post is on disk before the next one is read', async () => {
   const t = setup();
   let calls = 0;
-  await assert.rejects(t.run({ sleep: async () => { calls += 1; if (calls >= 2) throw new Error('crash'); } }), /crash/);
+  const result = await t.run({ sleep: async () => { calls += 1; if (calls >= 2) throw new Error('crash'); } });
+  assert.equal(result.code, 2);
   assert.equal(t.state().read, 4);
+});
+
+// ── unexpected errors fail closed ───────────────────────────────────────────────────
+
+class FailingPage extends FakePage {
+  constructor(routes, failAt) {
+    super(routes);
+    this.failAt = failAt;
+  }
+
+  async goto(url) {
+    if (this.failAt === 'goto') throw new Error('page.goto: Timeout 30000ms exceeded');
+    return super.goto(url);
+  }
+
+  async evaluate(expression) {
+    if (this.failAt === 'evaluate') throw new Error('Execution context was destroyed');
+    return super.evaluate(expression);
+  }
+}
+
+for (const failAt of ['goto', 'evaluate']) {
+  test(`an unexpected error in ${failAt} stops the day: state stopped, exit 2, next run opens nothing`, async () => {
+    const t = setup();
+    const opens = [];
+    const openBrowser = async () => {
+      const browser = fakeBrowser(new FailingPage({ [url('devperson')]: { html: PROFILE } }, failAt));
+      opens.push(browser);
+      return browser;
+    };
+    const result = await t.run({ openBrowser });
+    assert.equal(result.code, 2);
+    assert.match(result.message, /STOP/);
+    assert.equal(t.state().stopped, true);
+    assert.match(t.state().reason, /^@devperson: lỗi bất ngờ: /);
+    assert.equal(opens[0].page.shots.length, 1, 'screenshot attempted');
+    assert.equal(opens[0].closed, true);
+
+    const again = await t.run({ openBrowser });
+    assert.equal(again.code, 2);
+    assert.equal(opens.length, 1, 'no browser the second time');
+  });
+}
+
+test('an error on the second source keeps what the first one read and still stops the day', async () => {
+  const t = setup({ handles: ['alpha', 'beta'], env: { X_DAILY_LIMIT: '4' } });
+  const routes = { [url('alpha')]: { html: PROFILE.replaceAll('devperson', 'alpha') } };
+  const result = await t.run({
+    openBrowser: async () => fakeBrowser(new FailingPage(routes, null)),
+    sleep: async (ms) => { if (ms >= 20000) throw new Error('network down'); },
+  });
+  assert.equal(result.code, 2);
+  assert.equal(t.state().read, 2);
+  assert.match(t.state().reason, /@beta: lỗi bất ngờ: network down/);
+  assert.match(result.message, /Đã đọc 2 bài/);
 });
 
 test('a post seen again on another day counts against that day but is not written twice', async () => {
