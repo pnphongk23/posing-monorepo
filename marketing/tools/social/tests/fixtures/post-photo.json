@@ -1,0 +1,112 @@
+{
+ "id": "7712079653128654102",
+ "formats": [
+  {
+   "format_id": "audio",
+   "url": "https://redacted.invalid/signed-url-removed",
+   "ext": "mp3",
+   "acodec": "mp3",
+   "vcodec": "none",
+   "protocol": "https://redacted.invalid/signed-url-removed",
+   "audio_ext": "mp3",
+   "video_ext": "none",
+   "vbr": 0,
+   "abr": null,
+   "tbr": null,
+   "resolution": "audio only",
+   "aspect_ratio": null,
+   "filesize_approx": null,
+   "format": "audio - audio only"
+  }
+ ],
+ "subtitles": {},
+ "channel": "stronger_gymapp",
+ "channel_id": "MS4wLjABAAAA8x8hyncXf9gRvH6bFzzaodESAF3UWKiUE3fMizvInLrHc16IKwu03cCiAPEWe6ci",
+ "uploader": "stronger_gymapp",
+ "uploader_id": "7316946188581127200",
+ "channel_url": "https://www.tiktok.com/@MS4wLjABAAAA8x8hyncXf9gRvH6bFzzaodESAF3UWKiUE3fMizvInLrHc16IKwu03cCiAPEWe6ci",
+ "uploader_url": "https://www.tiktok.com/@stronger_gymapp",
+ "track": "original sound",
+ "artists": [
+  "yun"
+ ],
+ "duration": 15,
+ "title": "something like that #GymTok #strongerapp #workoutapp",
+ "description": "something like that #GymTok #strongerapp #workoutapp",
+ "timestamp": 1795608475,
+ "view_count": 2081,
+ "like_count": 21,
+ "repost_count": 0,
+ "comment_count": 0,
+ "save_count": 1,
+ "thumbnails": [
+  {
+   "id": "cover",
+   "url": "https://redacted.invalid/signed-url-removed",
+   "preference": -1
+  },
+  {
+   "id": "originCover",
+   "url": "https://redacted.invalid/signed-url-removed",
+   "preference": -1
+  }
+ ],
+ "webpage_url": "https://www.tiktok.com/@stronger_gymapp/video/7712079653128654102",
+ "original_url": "https://www.tiktok.com/@stronger_gymapp/video/7712079653128654102",
+ "webpage_url_basename": "7712079653128654102",
+ "webpage_url_domain": "tiktok.com",
+ "extractor": "TikTok",
+ "extractor_key": "TikTok",
+ "playlist": null,
+ "playlist_index": null,
+ "thumbnail": "https://redacted.invalid/signed-url-removed",
+ "display_id": "7712079653128654102",
+ "fulltitle": "something like that #GymTok #strongerapp #workoutapp",
+ "duration_string": "15",
+ "upload_date": "20261125",
+ "release_year": null,
+ "artist": "yun",
+ "requested_subtitles": null,
+ "_has_drm": null,
+ "epoch": 1795930040,
+ "requested_downloads": [
+  {
+   "format_id": "audio",
+   "url": "https://redacted.invalid/signed-url-removed",
+   "ext": "mp3",
+   "acodec": "mp3",
+   "vcodec": "none",
+   "protocol": "https://redacted.invalid/signed-url-removed",
+   "audio_ext": "mp3",
+   "video_ext": "none",
+   "vbr": 0,
+   "resolution": "audio only",
+   "format": "audio - audio only",
+   "_filename": "something like that #GymTok #strongerapp #workoutapp [7712079653128654102].mp3",
+   "filename": "something like that #GymTok #strongerapp #workoutapp [7712079653128654102].mp3",
+   "__write_download_archive": false
+  }
+ ],
+ "format_id": "audio",
+ "url": "https://redacted.invalid/signed-url-removed",
+ "ext": "mp3",
+ "acodec": "mp3",
+ "vcodec": "none",
+ "protocol": "https://redacted.invalid/signed-url-removed",
+ "audio_ext": "mp3",
+ "video_ext": "none",
+ "vbr": 0,
+ "abr": null,
+ "tbr": null,
+ "resolution": "audio only",
+ "aspect_ratio": null,
+ "filesize_approx": null,
+ "format": "audio - audio only",
+ "_type": "video",
+ "_version": {
+  "version": "2026.11.23",
+  "current_git_head": null,
+  "release_git_head": "696c0673e9e06bf50514a11e6796644771ce330e",
+  "repository": "yt-dlp/yt-dlp"
+ }
+}

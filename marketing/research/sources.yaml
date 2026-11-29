@@ -1,0 +1,101 @@
+# Nguồn nghiên cứu cho marketing/tools/social (TikTok ingest + X reader).
+# Chỉ nguồn `status: approved` được chạy. Chủ duyệt bằng cách đổi pending -> approved; chưa mục nào được duyệt.
+# `tiktok_ingest.py --handle @x` là dry-run một kênh, chỉ đọc, bỏ qua status.
+# Alex Nguyễn (@alexcooldev) là suy đoán, chờ chủ xác nhận. "Will" chưa xác định: mục LinkedIn bên dưới chỉ trùng tên (khớp yếu),
+# và nền tảng linkedin không được tool nào đọc; chủ gửi link thật thì thay vào.
+sources:
+- platform: x
+  handle: '@alexcooldev'
+  url: https://x.com/alexcooldev
+  for: [product, marketing]
+  why: Indie dev người Việt (HCM), ~70K follower; app notewave.app (400K+ user), meddeep.ai, orgatok.co; kể công khai việc tăng trưởng nhờ photo slideshow TikTok ('photo slides on TikTok are performing better than videos'), ~$50K/tháng (05/2026)
+  status: pending
+- platform: linkedin
+  handle: Will Nguyen
+  url: https://www.linkedin.com/in/nguyenphuqui
+  why: Growth marketing ở HCM — khớp yếu, chỉ trùng tên
+  status: pending
+- platform: tiktok
+  handle: '@stronger_gymapp'
+  url: https://www.tiktok.com/@stronger_gymapp
+  for: [marketing]
+  why: App gym; gần như 100% bài là carousel meme/tips + nhắc app — mẫu 'value trước, app sau'
+  example: https://www.tiktok.com/@stronger_gymapp/photo/7712079653128654102
+  status: pending
+- platform: tiktok
+  handle: '@crsel.app'
+  url: https://www.tiktok.com/@crsel.app
+  for: [marketing, product]
+  why: App làm carousel/collage; toàn bộ bài là carousel, có format 'Creator of the Month' (UGC)
+  example: https://www.tiktok.com/@crsel.app/photo/7712544703685692711
+  status: pending
+- platform: tiktok
+  handle: '@tezza'
+  url: https://www.tiktok.com/@tezza
+  for: [marketing, product]
+  why: App edit ảnh aesthetic — cùng tệp người dùng chụp ảnh như app pose; carousel so sánh 'iPhone vs camera'
+  example: https://www.tiktok.com/@tezza/photo/7710383474451959070
+  status: pending
+- platform: tiktok
+  handle: '@wayshot_app'
+  url: https://www.tiktok.com/@wayshot_app
+  for: [marketing, product]
+  why: App ảnh/camera; carousel theo mùa (halloween, autumn aesthetic) — gần ngách pose nhất
+  example: https://www.tiktok.com/@wayshot_app/photo/7687887152515943711
+  status: pending
+- platform: tiktok
+  handle: '@panosliceapp'
+  url: https://www.tiktok.com/@panosliceapp
+  for: [marketing]
+  why: App cắt ảnh panorama cho carousel; đăng hằng ngày, caption kiểu đời thường ('my camera roll thinks…')
+  example: https://www.tiktok.com/@panosliceapp/photo/7712893533031648534
+  status: pending
+- platform: tiktok
+  handle: '@facetune'
+  url: https://www.tiktok.com/@facetune
+  for: [marketing]
+  why: App beauty/photo lớn; trộn carousel + video, hook hài kiểu 'when someone says…'
+  example: https://www.tiktok.com/@facetune/photo/7709832788542835986
+  status: pending
+- platform: tiktok
+  handle: '@vsco'
+  url: https://www.tiktok.com/@vsco
+  for: [product, marketing]
+  why: App ảnh lớn; chủ yếu video, thỉnh thoảng carousel ra mắt tính năng
+  example: https://www.tiktok.com/@vsco/photo/7709557446318050574
+  status: pending
+- platform: tiktok
+  handle: '@storybeat.app'
+  url: https://www.tiktok.com/@storybeat.app
+  for: [marketing]
+  why: App template story/slideshow; có carousel quảng bá template — nhưng NGỪNG đăng từ 07/2025
+  example: https://www.tiktok.com/@storybeat.app/photo/7532198508321901846
+  status: pending
+- platform: tiktok
+  handle: '@remini'
+  url: https://www.tiktok.com/@remini
+  for: [marketing]
+  why: App AI photo; carousel theo trend ('football pictures') — gần với ảnh AI của mình; ít đăng từ 11/2025
+  example: https://www.tiktok.com/@remini/photo/7566561963103358238
+  status: pending
+- platform: tiktok
+  handle: '@stauraapp'
+  url: https://www.tiktok.com/@stauraapp
+  for: [product]
+  why: App làm '2000s slideshow stories'; tự đăng video, nhưng sản phẩm nhắm đúng trào lưu slideshow
+  example: https://www.tiktok.com/@stauraapp/video/7713363260887682326
+  status: pending
+- platform: tiktok
+  handle: '@flamingo.app'
+  url: https://www.tiktok.com/@flamingo.app
+  for: [marketing]
+  why: App couples; được nêu là tăng trưởng nhờ slideshow, hiện đăng video
+  example: https://www.tiktok.com/@flamingo.app/video/7708656998279023885
+  status: pending
+- platform: tiktok
+  handle: '@bepresentapp'
+  url: https://www.tiktok.com/@bepresentapp
+  for: [marketing]
+  why: Case study slideshow 'selfie + screenshot' (reelsfarm); ngừng đăng từ 08/2024 — chỉ đọc lịch sử
+  example: https://www.tiktok.com/@bepresentapp/video/7400517843642584362
+  status: pending

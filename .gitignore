@@ -79,3 +79,10 @@ GoogleService-Info.plist
 mobile/iosApp/Config/*.local.xcconfig
 # local-only Maestro E2E credentials, never commit
 mobile/iosApp/maestro/*.local.env
+
+# marketing social tooling: local venv, deps and scraped data
+.venv/
+node_modules/
+marketing/research/raw/
+__pycache__/
+.pytest_cache/
