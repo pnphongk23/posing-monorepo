@@ -42,8 +42,9 @@ test('reads exactly X_DAILY_LIMIT posts, saves each, and a second run the same d
   assert.equal(first.code, 0);
   assert.equal(t.lines().length, 3);
   assert.equal(t.state().read, 3);
-  assert.ok(t.lines().every((l) => l.kind === 'post' && l.source === '@devperson'));
-  assert.ok(!t.lines().some((l) => /status\/(777|555)$/.test(l.url)), 'ad and repost never saved');
+  assert.deepEqual(t.lines().map((l) => l.kind), ['post', 'repost', 'post']); // pinned, the repost, post 1
+  assert.ok(t.lines().every((l) => l.source === '@devperson'));
+  assert.ok(!t.lines().some((l) => /status\/777$/.test(l.url)), 'the ad is never saved');
 
   const second = await t.run();
   assert.equal(second.code, 0);
@@ -129,7 +130,7 @@ test('captcha/rate-limit while scrolling stops: reads so far are kept, state say
   assert.equal(result.code, 2);
   assert.match(result.message, /STOP/);
   assert.match(result.message, /rate limit/);
-  assert.equal(t.state().read, 4);
+  assert.equal(t.state().read, 5);
   assert.equal(t.state().stopped, true);
   assert.match(t.state().reason, /@devperson: rate limit/);
   assert.equal(t.pages[0].shots.length, 1, 'screenshot kept for the owner');
@@ -195,7 +196,7 @@ test('a crash mid-run loses no count: every post is on disk before the next one 
   let calls = 0;
   const result = await t.run({ sleep: async () => { calls += 1; if (calls >= 2) throw new Error('crash'); } });
   assert.equal(result.code, 2);
-  assert.equal(t.state().read, 4);
+  assert.equal(t.state().read, 5);
 });
 
 // ── unexpected errors fail closed ───────────────────────────────────────────────────

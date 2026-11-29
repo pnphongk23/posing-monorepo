@@ -84,11 +84,11 @@ test('CLI: a stop written today makes x:read exit 2 at once, without creating a 
   assert.equal(existsSync(join(home, 'x-profile')), false);
 });
 
-test('CLI: while every shipped source is pending x:read does nothing and says why', () => {
+test('CLI: with an approved source but no login profile x:read refuses before any browser exists', () => {
   const home = mkdtempSync(join(tmpdir(), 'xcli-'));
   const result = runCli(home);
-  assert.equal(result.code, 0, result.err);
-  assert.match(result.out, /approved/);
+  assert.equal(result.code, 2, result.err);
+  assert.match(result.err, /Chưa có profile.*x:login/);
   assert.equal(existsSync(join(home, 'x-profile')), false);
 });
 

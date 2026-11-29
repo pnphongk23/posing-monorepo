@@ -61,7 +61,7 @@ async function parsedProfile(name = 'profile.html') {
   return extractPosts(page);
 }
 
-test('every article is classified; ads and reposts are not posts', async () => {
+test('every article is classified; an ad is the only thing that is not read', async () => {
   const kinds = (await parsedProfile()).map((p) => p.kind);
   assert.deepEqual(kinds, ['post', 'ad', 'repost', 'post', 'post', 'post']);
 });
@@ -75,6 +75,8 @@ test('a post yields its canonical url, author, time, text and metrics', async ()
     time: '2026-10-01T01:00:00.000Z',
     text: 'Pinned: how we grew with photo slides',
     metrics: { replies: 1, reposts: 2, likes: 3, bookmarks: 4, views: 1200 },
+    links: [],
+    has_video: false,
   });
   assert.equal(first.url, 'https://x.com/devperson/status/1001');
   assert.deepEqual(first.metrics, { replies: 1, reposts: 2, likes: 30, bookmarks: 1, views: 1000 });

@@ -231,10 +231,17 @@ def test_handle_flag_runs_one_channel_whatever_its_status(tmp_path):
     assert ti.select_channels(sources, "@waiting") == ["waiting"]
 
 
-def test_the_shipped_sources_file_is_valid_and_has_nothing_approved():
+def test_the_shipped_sources_file_is_valid_and_only_the_approved_tiktok_channels_run():
     sources = ti.load_sources(ti.SOURCES_PATH)
-    assert sources and {s["status"] for s in sources} == {"pending"}
-    assert ti.select_channels(sources) == []
+    by_status = {}
+    for s in sources:
+        by_status.setdefault(s["status"], []).append(s)
+    assert {s["handle"] for s in by_status["approved"] if s["platform"] == "x"} == {"@alexcooldev"}
+    channels = ti.select_channels(sources)
+    assert len(channels) == 12 and "stronger_gymapp" in channels
+    assert not {"hevyapp", "canva", "notion", "chatgpt"} & set(channels), "the new off-niche channels wait for the owner"
+    assert all(s["status"] == "pending" for s in sources if s["platform"] == "linkedin")
+    assert all(s.get("example") for s in sources if s["platform"] == "tiktok")
 
 
 @pytest.mark.parametrize("text, expect", [

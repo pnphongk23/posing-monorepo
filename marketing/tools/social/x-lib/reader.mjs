@@ -7,6 +7,8 @@ import { isoWeekLabel, vnDate } from './week.mjs';
 
 export const PER_RUN_CAP = 10;
 const MAX_SCROLLS_PER_SOURCE = 12;
+// A repost carries someone else's post but costs the same read as a post of the profile's own.
+const READABLE_KINDS = new Set(['post', 'repost']);
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 
 // Same schema as the TikTok side; only approved X sources are ever opened.
@@ -43,7 +45,7 @@ async function readProfile({ page, handle, quota, ctx }) {
   for (let scroll = 0; scroll < MAX_SCROLLS_PER_SOURCE && got < quota; scroll += 1) {
     for (const post of await extractPosts(page)) {
       if (got >= quota) break;
-      if (post.kind !== 'post' || seenHere.has(post.url)) continue;
+      if (!READABLE_KINDS.has(post.kind) || seenHere.has(post.url)) continue;
       seenHere.add(post.url);
       try {
         recordRead(statePath, clock(), env);

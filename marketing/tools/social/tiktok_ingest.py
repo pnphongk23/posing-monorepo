@@ -189,23 +189,40 @@ def whisper_bin():
     return os.environ.get("WHISPER_BIN") or shutil.which("whisper") or FALLBACK_WHISPER
 
 
-def transcribe(handle, post_id, audio_dir, run):
+def has_audio(path):
+    """False only when ffprobe says the file has no audio stream (some X videos are silent screen recordings)."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return True
+    probe = subprocess.run([ffprobe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                            "-of", "csv=p=0", str(path)], capture_output=True, text=True, timeout=60)
+    return probe.returncode != 0 or bool(probe.stdout.strip())
+
+
+def transcribe_url(url, name, audio_dir, run, audio_format="audio"):
+    """Audio of one video -> local whisper -> text. `name` is the file stem under audio_dir."""
     audio_dir.mkdir(parents=True, exist_ok=True)
-    # "-x" fails on TikTok pages with "Unexpected response from webpage request" (checked 2026-11-29);
-    # the audio-only format that every post carries downloads fine and whisper reads it as is.
-    run(["-f", "audio", "-o", str(audio_dir / f"{post_id}.%(ext)s"), post_url(handle, post_id)])
-    audio = next((p for p in audio_dir.glob(f"{post_id}.*") if p.suffix != ".txt"), None)
+    run(["-f", audio_format, "--no-playlist", "-o", str(audio_dir / f"{name}.%(ext)s"), url])
+    audio = next((p for p in audio_dir.glob(f"{name}.*") if p.suffix not in {".txt", ".vtt"}), None)
     if audio is None:
         raise RuntimeError("yt-dlp không tải được audio")
+    if not has_audio(audio):
+        raise RuntimeError("video không có audio, không có gì để phiên âm")
     proc = subprocess.run(
         [whisper_bin(), str(audio), "--model", os.environ.get("WHISPER_MODEL", "small"), "--output_format", "txt",
          "--output_dir", str(audio_dir), "--fp16", "False", "--verbose", "False"],
         capture_output=True, text=True, timeout=1800,
     )
-    transcript = audio_dir / f"{post_id}.txt"
+    transcript = audio_dir / f"{name}.txt"
     if proc.returncode != 0 or not transcript.exists():
         raise RuntimeError(last_error_line(proc.stderr) if proc.stderr else "whisper không ra transcript")
     return transcript.read_text(encoding="utf-8").strip()
+
+
+def transcribe(handle, post_id, audio_dir, run):
+    # "-x" fails on TikTok pages with "Unexpected response from webpage request" (checked 2026-11-29);
+    # the audio-only format that every post carries downloads fine and whisper reads it as is.
+    return transcribe_url(post_url(handle, post_id), post_id, audio_dir, run)
 
 
 # ── ingest ──────────────────────────────────────────────────────────────────────────

@@ -1,15 +1,16 @@
 # Nguồn nghiên cứu cho marketing/tools/social (TikTok ingest + X reader).
-# Chỉ nguồn `status: approved` được chạy. Chủ duyệt bằng cách đổi pending -> approved; chưa mục nào được duyệt.
+# Chỉ nguồn `status: approved` được chạy. Chủ duyệt bằng cách đổi pending -> approved.
+# Đã duyệt (2026-11-29): @alexcooldev (x) và 12 kênh TikTok đầu danh sách. Các kênh ngoài mảng ảnh ở cuối vẫn pending.
 # `tiktok_ingest.py --handle @x` là dry-run một kênh, chỉ đọc, bỏ qua status.
-# Alex Nguyễn (@alexcooldev) là suy đoán, chờ chủ xác nhận. "Will" chưa xác định: mục LinkedIn bên dưới chỉ trùng tên (khớp yếu),
-# và nền tảng linkedin không được tool nào đọc; chủ gửi link thật thì thay vào.
+# "Will" chưa xác định: mục LinkedIn bên dưới chỉ trùng tên (khớp yếu), và nền tảng linkedin không được tool nào đọc;
+# chủ gửi link thật thì thay vào.
 sources:
 - platform: x
   handle: '@alexcooldev'
   url: https://x.com/alexcooldev
   for: [product, marketing]
   why: Indie dev người Việt (HCM), ~70K follower; app notewave.app (400K+ user), meddeep.ai, orgatok.co; kể công khai việc tăng trưởng nhờ photo slideshow TikTok ('photo slides on TikTok are performing better than videos'), ~$50K/tháng (05/2026)
-  status: pending
+  status: approved
 - platform: linkedin
   handle: Will Nguyen
   url: https://www.linkedin.com/in/nguyenphuqui
@@ -21,81 +22,172 @@ sources:
   for: [marketing]
   why: App gym; gần như 100% bài là carousel meme/tips + nhắc app — mẫu 'value trước, app sau'
   example: https://www.tiktok.com/@stronger_gymapp/photo/7712079653128654102
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@crsel.app'
   url: https://www.tiktok.com/@crsel.app
   for: [marketing, product]
   why: App làm carousel/collage; toàn bộ bài là carousel, có format 'Creator of the Month' (UGC)
   example: https://www.tiktok.com/@crsel.app/photo/7712544703685692711
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@tezza'
   url: https://www.tiktok.com/@tezza
   for: [marketing, product]
   why: App edit ảnh aesthetic — cùng tệp người dùng chụp ảnh như app pose; carousel so sánh 'iPhone vs camera'
   example: https://www.tiktok.com/@tezza/photo/7710383474451959070
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@wayshot_app'
   url: https://www.tiktok.com/@wayshot_app
   for: [marketing, product]
   why: App ảnh/camera; carousel theo mùa (halloween, autumn aesthetic) — gần ngách pose nhất
   example: https://www.tiktok.com/@wayshot_app/photo/7687887152515943711
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@panosliceapp'
   url: https://www.tiktok.com/@panosliceapp
   for: [marketing]
   why: App cắt ảnh panorama cho carousel; đăng hằng ngày, caption kiểu đời thường ('my camera roll thinks…')
   example: https://www.tiktok.com/@panosliceapp/photo/7712893533031648534
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@facetune'
   url: https://www.tiktok.com/@facetune
   for: [marketing]
   why: App beauty/photo lớn; trộn carousel + video, hook hài kiểu 'when someone says…'
   example: https://www.tiktok.com/@facetune/photo/7709832788542835986
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@vsco'
   url: https://www.tiktok.com/@vsco
   for: [product, marketing]
   why: App ảnh lớn; chủ yếu video, thỉnh thoảng carousel ra mắt tính năng
   example: https://www.tiktok.com/@vsco/photo/7709557446318050574
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@storybeat.app'
   url: https://www.tiktok.com/@storybeat.app
   for: [marketing]
   why: App template story/slideshow; có carousel quảng bá template — nhưng NGỪNG đăng từ 07/2025
   example: https://www.tiktok.com/@storybeat.app/photo/7532198508321901846
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@remini'
   url: https://www.tiktok.com/@remini
   for: [marketing]
   why: App AI photo; carousel theo trend ('football pictures') — gần với ảnh AI của mình; ít đăng từ 11/2025
   example: https://www.tiktok.com/@remini/photo/7566561963103358238
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@stauraapp'
   url: https://www.tiktok.com/@stauraapp
   for: [product]
   why: App làm '2000s slideshow stories'; tự đăng video, nhưng sản phẩm nhắm đúng trào lưu slideshow
   example: https://www.tiktok.com/@stauraapp/video/7713363260887682326
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@flamingo.app'
   url: https://www.tiktok.com/@flamingo.app
   for: [marketing]
   why: App couples; được nêu là tăng trưởng nhờ slideshow, hiện đăng video
   example: https://www.tiktok.com/@flamingo.app/video/7708656998279023885
-  status: pending
+  status: approved
 - platform: tiktok
   handle: '@bepresentapp'
   url: https://www.tiktok.com/@bepresentapp
   for: [marketing]
   why: Case study slideshow 'selfie + screenshot' (reelsfarm); ngừng đăng từ 08/2024 — chỉ đọc lịch sử
   example: https://www.tiktok.com/@bepresentapp/video/7400517843642584362
+  status: approved
+- platform: tiktok
+  handle: '@hevyapp'
+  url: https://www.tiktok.com/@hevyapp
+  for: [marketing]
+  why: Ngoài mảng ảnh (gym); App theo dõi tập gym. Xác minh 2026-11-29 có carousel (2/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@hevyapp/photo/7712883156306775318
+  status: pending
+- platform: tiktok
+  handle: '@canva'
+  url: https://www.tiktok.com/@canva
+  for: [marketing]
+  why: Ngoài mảng ảnh (design tool); Công cụ thiết kế lớn. Xác minh 2026-11-29 có carousel (2/6 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@canva/photo/7701821645043911954
+  status: pending
+- platform: tiktok
+  handle: '@headspace'
+  url: https://www.tiktok.com/@headspace
+  for: [marketing]
+  why: Ngoài mảng ảnh (mental health); App thiền/sức khỏe tinh thần. Xác minh 2026-11-29 có carousel (2/6 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@headspace/photo/7712646474147859726
+  status: pending
+- platform: tiktok
+  handle: '@goodnotes'
+  url: https://www.tiktok.com/@goodnotes
+  for: [marketing]
+  why: Ngoài mảng ảnh (study/productivity); App ghi chú/học tập. Xác minh 2026-11-29 có carousel (1/8 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@goodnotes/photo/7694231676095909138
+  status: pending
+- platform: tiktok
+  handle: '@copilotmoney'
+  url: https://www.tiktok.com/@copilotmoney
+  for: [marketing]
+  why: Ngoài mảng ảnh (finance); App quản lý tài chính cá nhân. Xác minh 2026-11-29 có carousel (1/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@copilotmoney/photo/7681794601744715021
+  status: pending
+- platform: tiktok
+  handle: '@tinder'
+  url: https://www.tiktok.com/@tinder
+  for: [marketing]
+  why: Ngoài mảng ảnh (dating); App hẹn hò (cùng tệp người cần ảnh đẹp). Xác minh 2026-11-29 có carousel (1/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@tinder/photo/7702601173416611085
+  status: pending
+- platform: tiktok
+  handle: '@studocu'
+  url: https://www.tiktok.com/@studocu
+  for: [marketing]
+  why: Ngoài mảng ảnh (study); Nền tảng tài liệu học tập. Xác minh 2026-11-29 có carousel (3/5 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@studocu/photo/7706531336961395990
+  status: pending
+- platform: tiktok
+  handle: '@chatgpt'
+  url: https://www.tiktok.com/@chatgpt
+  for: [marketing]
+  why: Ngoài mảng ảnh (AI tool); Sản phẩm AI lớn. Xác minh 2026-11-29 có carousel (5/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@chatgpt/photo/7712768631007874334
+  status: pending
+- platform: tiktok
+  handle: '@openai'
+  url: https://www.tiktok.com/@openai
+  for: [marketing]
+  why: Ngoài mảng ảnh (AI tool); Hãng AI. Xác minh 2026-11-29 có carousel (3/8 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@openai/photo/7713124664809147678
+  status: pending
+- platform: tiktok
+  handle: '@notion'
+  url: https://www.tiktok.com/@notion
+  for: [marketing]
+  why: Ngoài mảng ảnh (productivity); App năng suất. Xác minh 2026-11-29 có carousel (5/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@notion/photo/7713268777990786327
+  status: pending
+- platform: tiktok
+  handle: '@partiful'
+  url: https://www.tiktok.com/@partiful
+  for: [marketing]
+  why: Ngoài mảng ảnh (social/event app); App tạo sự kiện/tiệc. Xác minh 2026-11-29 có carousel (3/8 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@partiful/photo/7713225610096561439
+  status: pending
+- platform: tiktok
+  handle: '@capcut'
+  url: https://www.tiktok.com/@capcut
+  for: [marketing]
+  why: Ngoài mảng ảnh (video editor); App edit video. Xác minh 2026-11-29 có carousel (1/6 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@capcut/photo/7711462252062313736
+  status: pending
+- platform: tiktok
+  handle: '@lingokids'
+  url: https://www.tiktok.com/@lingokids
+  for: [marketing]
+  why: Ngoài mảng ảnh (kids learning); App học cho trẻ em. Xác minh 2026-11-29 có carousel (2/7 bài gần nhất là photo) — xem cách app ngoài ngách làm carousel
+  example: https://www.tiktok.com/@lingokids/photo/7702541527570009366
   status: pending

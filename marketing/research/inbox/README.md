@@ -9,6 +9,10 @@ Carousel TikTok chỉ lấy được caption, số liệu và ảnh bìa, không
 3. Ghi thứ mình thấy, ngắn: hook ở slide 1, bố cục các slide, CTA ở slide cuối, vì sao đáng học.
 4. Ảnh chụp màn hình (nếu có) để cạnh file, cùng tên: `<ngày>-<slug>-1.png`, `-2.png`.
 
+## Link video của X (cho `x_media.py`)
+Muốn lấy transcript một video mà không cần đăng nhập X: dán link (YouTube, TikTok `/video/`, bài X) vào `marketing/research/inbox/x-<YYYY-WW>.md`, mỗi link một dòng.
+`x_media.py` đọc file này cùng `x.jsonl` của tuần. Tối đa 15 video/tuần, video dài hơn 20 phút chỉ lấy metadata.
+
 ## Mẫu
 ```
 https://www.tiktok.com/@handle/photo/0000000000000000000
