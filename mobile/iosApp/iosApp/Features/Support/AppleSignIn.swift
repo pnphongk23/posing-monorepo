@@ -130,6 +130,21 @@ final class AuthenticationServicesAppleAuthorizationProvider: NSObject, AppleAut
     }
 }
 
+/// The server answers `/api/auth/apple/signin` with 401 `UNAUTHORIZED` when Supabase refuses the
+/// identity token and 400 `BAD_REQUEST` when the request is malformed. Neither is something the user
+/// can act on, and the server's own word ("Unauthorized") reads like an account problem.
+enum AppleSignInFailureCopy {
+    static let didNotFinish = "Apple sign-in didn't finish. Try again, or use another sign-in option."
+    private static let rejectionCodes = UnauthorizedCodes.all.union(["BAD_REQUEST", "400"])
+
+    static func text(for error: Error) -> String {
+        if let apiError = error as? PoseAPIError, rejectionCodes.contains(apiError.code) {
+            return didNotFinish
+        }
+        return ErrorCopy.text(for: error) ?? "Sign-in could not be completed."
+    }
+}
+
 @MainActor
 struct AppleSignInAction {
     typealias SignIn = @MainActor @Sendable (String, String, String?) async throws -> Void
@@ -165,7 +180,7 @@ struct AppleSignInAction {
         } catch is CancellationError {
             return .cancelled
         } catch {
-            return .failed(ErrorCopy.text(for: error) ?? "Sign-in could not be completed.")
+            return .failed(AppleSignInFailureCopy.text(for: error))
         }
     }
 }

@@ -22,6 +22,10 @@ tags: [S-02, p0]
     visible: "Delete account"
     timeout: 20000
 - tapOn: "Delete account"
+- extendedWaitUntil:
+    visible: "Delete your account?"
+    timeout: 10000
+- tapOn: "Continue to form"
 # The app hands the URL to the system opener (`openURL`), so Safari comes to the foreground with the
 # request form. Assert the form's own title, not the address: `forms.gle/QJo1…` is a redirector, so the
 # address bar shows `docs.google.com` (Safari chrome is outside Maestro's hierarchy, so it is not

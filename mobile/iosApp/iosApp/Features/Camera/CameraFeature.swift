@@ -73,7 +73,7 @@ final class CameraViewModel: ObservableObject {
     /// store, a session or a network.
     private let premiumGate: any PremiumGateProviding
     /// Presentation seam for the paywall, owned by the app root (one presenter, no event bus).
-    private let onPremiumRequired: (Bool) -> Void
+    private let onPremiumRequired: () -> Void
     private var timeoutTask: Task<Void, Never>?
     private var statusClearTask: Task<Void, Never>?
     private var timerMachine = CameraTimerMachine()
@@ -117,7 +117,7 @@ final class CameraViewModel: ObservableObject {
         settingsStore: any CameraSettingsStore = DeferredCameraSettingsStore(),
         saveDebounceNanoseconds: UInt64 = 300_000_000,
         premiumGate: any PremiumGateProviding = PremiumGateModel(),
-        onPremiumRequired: @escaping (Bool) -> Void = { _ in }
+        onPremiumRequired: @escaping () -> Void = {}
     ) {
         self.premiumGate = premiumGate
         self.onPremiumRequired = onPremiumRequired
@@ -205,8 +205,8 @@ final class CameraViewModel: ObservableObject {
         // The paid-action gate is still the first thing a press meets, before the timer: an unentitled
         // press opens the paywall and no countdown starts.
         switch premiumGate.captureOutcome(cameraReady: coordinator.state.captureEnabled) {
-        case .paywall(let signIn):
-            onPremiumRequired(signIn)
+        case .paywall:
+            onPremiumRequired()
             return
         case .unchanged:
             return
@@ -1078,7 +1078,7 @@ struct CameraScreen: View {
         onClose: @escaping () -> Void = {},
         onOpenGallery: @escaping () -> Void = {},
         premiumGate: any PremiumGateProviding = PremiumGateModel(),
-        onPremiumRequired: @escaping (Bool) -> Void = { _ in },
+        onPremiumRequired: @escaping () -> Void = {},
         savedPoses: any CameraSavedPosesProviding = CatalogueSavedPosesService(),
         model: @autoclosure @escaping () -> CameraViewModel? = nil,
         preview: AnyView? = nil,

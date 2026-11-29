@@ -1,10 +1,12 @@
-# TC-PAY-004 a signed-in account buys a plan through the Test Store and Premium un-gates capture
+# TC-PAY-004 a guest buys a plan through the Test Store and Premium un-gates capture
+#
+# No account: a clean install is a brand-new anonymous customer, so the gated start is deterministic on every
+# run (an E2E account keeps its Test Store subscription between runs and would skip the paywall).
 appId: ${APP_ID}
-tags: [TC-PAY-004, p1, e2e]
+tags: [TC-PAY-004, p1]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/pay-sign-in.yaml
-# Negative control: a signed-in account with no entitlement is gated and the offering really loaded
+# Negative control: a customer with no entitlement is gated and the offering really loaded
 # (both package cards present). Without this the "no paywall after the purchase" check at the end
 # could pass vacuously.
 - runFlow: ../subflows/open-camera.yaml

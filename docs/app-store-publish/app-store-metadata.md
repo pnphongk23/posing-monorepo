@@ -73,7 +73,9 @@ Your captures are stored on your device, grouped by day, ready to browse in grid
 A DESIGN YOU'LL ENJOY
 A playful, high-contrast interface with clear feedback for every action. No clutter, no dark patterns — just a focused tool for your next great shot.
 
-All features are free. No account or sign-in is required to browse poses, create pose guides, or use the camera and gallery.
+Browsing the pose library is free. No account is needed to browse, subscribe or restore. Optionally create an account or sign in (Sign in with Apple, Google or email) to use your Premium subscription on your other devices. Taking photos with the pose camera requires Premium, an auto-renewing subscription offered monthly or yearly; the price for each plan is shown in the app before you subscribe. Payment is charged to your Apple ID, and the subscription renews automatically until you cancel it in your Apple ID settings at least 24 hours before the end of the current period. You can restore a previous purchase in the app.
+
+Terms of Use: https://sites.google.com/view/posingapp/terms-of-service
 
 Privacy Policy: https://sites.google.com/view/posingapp/privacy-policy
 
@@ -96,8 +98,8 @@ awk '/^## 5\. Description/{f=1} f&&/^```$/{n++; next} f&&n==1' \
 - ⚠️ **KHÔNG claim**: live pose overlay trong camera ("Try Pose overlay" chưa transfer —
   README limitation). Copy dùng "keep your favorites close at hand" thay cho overlay.
 - ⚠️ **KHÔNG claim**: UGC community (chưa bật — privacy-ugc-compliance Giai đoạn 1).
-- ✅ Submission copy states that every feature is free and sign-in is not required.
-- ✅ No subscription, in-app purchase, or demo-account claim is included for this release.
+- ✅ Submission copy states that an account is optional, that browsing is free, and that the pose camera needs the auto-renewing Premium subscription (period, renewal, cancellation, Restore, Terms link).
+- ✅ No price or free-trial claim is written into the copy: the price is read from the store in the app. No demo-account credentials are stored in this repo.
 
 ## 6. What's New — version 1.0 (≤4.000 ký tự)
 
@@ -126,7 +128,7 @@ New poses drop regularly. Follow your favorites and turn any photo into a posing
 ```
 posing là máy ảnh chụp tư thế (pose-reference camera) dành cho iPhone. Tìm một tư thế bạn thích, biến bất kỳ bức ảnh nào thành hướng dẫn pose rõ ràng nhờ AI, và chụp phiên bản đẹp nhất của riêng bạn — tất cả trong một ứng dụng.
 
-Mọi tính năng đều miễn phí. Bạn không cần tài khoản hoặc đăng nhập để sử dụng ứng dụng.
+Duyệt thư viện tư thế là miễn phí. posing yêu cầu tạo tài khoản hoặc đăng nhập (Sign in with Apple, Google hoặc email) để gói Premium và các tư thế đã lưu đi cùng bạn. Chụp ảnh bằng máy ảnh tư thế cần Premium, gói đăng ký tự động gia hạn theo tháng hoặc theo năm; giá từng gói hiển thị trong ứng dụng trước khi bạn đăng ký. Thanh toán qua Apple ID, tự gia hạn cho đến khi bạn hủy trong cài đặt Apple ID ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Bạn có thể khôi phục giao dịch đã mua trong ứng dụng.
 
 CỘNG ĐỒNG TƯ THẾ
 Duyệt thư viện tư thế đang phát triển: từ đứng, đi bộ đến nhảy, khiêu vũ và giơ tay. Tìm kiếm theo tên và mở chi tiết từng pose. Nội dung mới được đội ngũ cập nhật thường xuyên.
@@ -157,7 +159,7 @@ Chào mừng đến với posing! Phiên bản đầu tiên mang trọn quy trì
 
 ## 9. Terms of Use and Privacy Policy
 
-Privacy Policy URL is required. Keep the public Terms and Privacy URLs accurate wherever they are shown; no subscription disclosure is applicable to this free release.
+Privacy Policy URL is required. Keep the public Terms and Privacy URLs accurate wherever they are shown; the Description carries the auto-renewing subscription disclosure (period, renewal, cancellation) and the Terms link.
 
 **Tùy chọn cấu hình Terms:**
 
@@ -180,8 +182,8 @@ done
 - [x] Legal URLs đã xuất bản công khai (`https://sites.google.com/view/posingapp/terms-of-service` và `/privacy-policy`).
 - [ ] Cả 2 link mở được trong trình duyệt không cần đăng nhập và trả `200`.
 - [ ] Privacy Policy URL in ASC is public and opens without sign-in.
-- [ ] Confirm the Description says all features are free and no sign-in is required.
-- [ ] Confirm the submitted build contains no purchase flow or paid feature gate.
+- [ ] Confirm the Description says an account is optional and carries the subscription disclosure and the Terms link.
+- [ ] Confirm the submitted build matches: opens straight on Poses, paywall with purchase and Restore purchases without an account, optional sign-in, Delete account under Settings > Account.
 
 ---
 
@@ -189,4 +191,4 @@ done
 
 - `README.md` — mô tả sản phẩm & limitations.
 - `docs/harness/features/` — FEAT-001..FEAT-011.
-- `docs/app-store-publish/app-review-notes.md` — App Review Information and review notes (no demo account).
+- `docs/app-store-publish/app-review-notes.md` — App Review Information and review notes (sign-in not required; no demo account).

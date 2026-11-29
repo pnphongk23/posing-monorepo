@@ -1,6 +1,7 @@
 # Buys the Monthly plan from an open paywall through the RevenueCat Test Store dialog. Preconditions:
-# paywall on screen, signed in, offering loaded. Ends on the camera: a confirmed entitlement closes the cover by
-# itself (PremiumGate.swift), so the confirmation banner is deliberately NOT asserted here.
+# paywall on screen (signed in or not: a guest buys on the anonymous customer), offering loaded. Ends on the camera: a confirmed entitlement closes the cover by
+# itself (PremiumGate.swift), so the confirmation banner is deliberately NOT asserted here. A guest's first
+# purchase also shows the one-time account invitation, which this flow answers with "Not now".
 #
 # Build 21 removed the selected-plan summary line above the CTA (the cards state their own billed amount and
 # period), so the selection is proven where it now lives: on the card's own selected state. The card is an
@@ -52,6 +53,15 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     notVisible: "Test valid purchase"
     timeout: 60000
+# A guest's first purchase ends in the one-time account invitation, which holds the cover open until it is
+# answered: answer it with "Not now", the same as a customer who only wanted to buy.
+- runFlow:
+    when:
+      visible:
+        id: "postpurchase.invite"
+    commands:
+      - tapOn:
+          id: "postpurchase.invite.notnow"
 # Belt and braces: if the cover is still up (a slower answer than this step), close it so every caller
 # continues from the camera.
 - runFlow:

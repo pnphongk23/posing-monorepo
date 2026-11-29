@@ -1,0 +1,29 @@
+# TC-PAY-023 sign out stays in the app, and the paywall can still buy
+#
+# Signing out ends the account session and the RevenueCat customer becomes a new anonymous one, so Premium
+# is gone until Restore. The app itself never closes: Poses stay reachable and the next capture opens a
+# paywall whose purchase works for a guest.
+appId: ${APP_ID}
+tags: [TC-PAY-023, p0, e2e]
+---
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/sign-out.yaml
+- assertVisible:
+    id: "poses.open-search"
+- assertNotVisible:
+    id: "gate.root"
+# A new anonymous customer holds no Premium: the shutter opens the paywall, with the optional sign-in link.
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.cta"
+    timeout: 30000
+- assertVisible:
+    id: "paywall.account.signin"
+- assertVisible:
+    id: "paywall.restore"
+# And it buys as a guest: the camera is ungated afterwards.
+- runFlow: ../subflows/pay-buy-monthly.yaml

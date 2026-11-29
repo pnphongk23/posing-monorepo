@@ -36,11 +36,10 @@ enum AccountPremiumStatus: Equatable {
     case unknown
 
     static func resolve(entitlement: PurchaseGatewayState, isSignedIn: Bool) -> AccountPremiumStatus {
-        if entitlement == .entitled {
-            // Access belongs to an Account: an entitled snapshot with no session is not this
-            // user's subscription.
-            return isSignedIn ? .active : .notSubscribed
-        }
+        // A guest holds Premium on the store's anonymous customer, so an entitled snapshot is the
+        // current customer's subscription whether or not there is a session. A previous Account's
+        // access never lingers: the gate drops it in the same turn the session ends.
+        if entitlement == .entitled { return .active }
         if !isSignedIn { return .notSubscribed }
         // A build that cannot sell (`unconfigured`) cannot hold an entitlement, so "not subscribed"
         // is a fact there rather than a guess.
@@ -63,6 +62,14 @@ enum AccountPremiumStatus: Equatable {
 
     /// The Settings hub badge (`Active`), and `nil` for every state that must not claim access.
     var badge: String? { self == .active ? "Active" : nil }
+}
+
+/// The words of the dialog the "Delete account" button raises before the request form opens.
+enum AccountDeletionCopy {
+    static let title = "Delete your account?"
+    static let message = "You'll fill in a short request form. Within 7 days we delete your account, your saved poses and uploaded photos, and your Sign in with Apple link. A Premium subscription bought through Apple is managed in your Apple ID settings — cancel it there to stop renewal."
+    static let continueTitle = "Continue to form"
+    static let cancelTitle = "Cancel"
 }
 
 /// Account surface: the identity a valid session projects, the plan it holds, and the two session
@@ -295,28 +302,49 @@ struct AccountScreen: View {
         }
     }
 
-    /// Opens the deletion **request** form in the browser; an admin deletes the account, the app never
-    /// sends a delete of its own. Offline the row is drawn disabled with its reason, because the form
-    /// cannot be filled in without a connection.
+    /// Asks for confirmation, then opens the deletion **request** form in the browser; an admin deletes the account, the app never
+    /// sends a delete of its own. It is a small secondary control, not a row beside Sign out: it is
+    /// rarely used and must not read as an equal choice. Offline it is drawn disabled with its
+    /// reason, because the form cannot be filled in without a connection.
     private var deleteRow: some View {
         let disabledReason = model.accountDeletionUnavailableReason
-        return Button {
-            model.openAccountDeletionRequest { openURL($0) }
-        } label: {
-            AccountActionRow(
-                systemImage: "trash",
-                title: "Delete account",
-                subtitle: disabledReason,
-                subtitleIdentifier: disabledReason == nil ? nil : "account.delete.reason",
-                tint: disabledReason == nil ? AP.Color.error : AP.Color.disabled,
-                isEnabled: disabledReason == nil,
-                trailing: .none
-            )
+        return VStack(spacing: AP.Space.space4) {
+            Button {
+                model.requestAccountDeletion()
+            } label: {
+                Text("Delete account")
+                    .font(AP.Font.supporting)
+                    .foregroundStyle(disabledReason == nil ? AP.Color.error : AP.Color.disabled)
+                    .padding(.horizontal, AP.Space.space16)
+                    .frame(minHeight: AP.HitTarget.minimum)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(disabledReason != nil)
+            .accessibilityLabel(disabledReason.map { "Delete account. \($0)" } ?? "Delete account")
+            .accessibilityIdentifier("account.delete")
+            .alert(AccountDeletionCopy.title, isPresented: $model.isDeleteConfirmationPresented) {
+                Button(AccountDeletionCopy.continueTitle) {
+                    model.continueAccountDeletion { openURL($0) }
+                }
+                .accessibilityIdentifier("account.delete.continue")
+                Button(AccountDeletionCopy.cancelTitle, role: .cancel) {
+                    model.cancelAccountDeletion()
+                }
+                .accessibilityIdentifier("account.delete.cancel")
+            } message: {
+                Text(AccountDeletionCopy.message)
+            }
+            if let disabledReason {
+                Text(disabledReason)
+                    .font(AP.Font.caption)
+                    .foregroundStyle(AP.Color.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("account.delete.reason")
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(disabledReason != nil)
-        .accessibilityLabel(disabledReason.map { "Delete account. \($0)" } ?? "Delete account")
-        .accessibilityIdentifier("account.delete")
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Loading (board 10-07)
@@ -533,8 +561,6 @@ private struct AccountActionRow: View {
     let systemImage: String
     let title: String
     var subtitle: String? = nil
-    /// Identifier for the second line, when QA has to read it (`account.delete.reason`).
-    var subtitleIdentifier: String? = nil
     let tint: Color
     var isEnabled: Bool = true
     var trailing: AccountRowTrailing = .chevron
@@ -560,7 +586,6 @@ private struct AccountActionRow: View {
                         .font(AP.Font.caption)
                         .foregroundStyle(AP.Color.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
-                        .apIdentifier(subtitleIdentifier)
                 }
             }
             Spacer(minLength: AP.Space.space8)

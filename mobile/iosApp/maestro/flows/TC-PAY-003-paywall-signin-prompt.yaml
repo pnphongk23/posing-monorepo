@@ -1,16 +1,16 @@
-# TC-PAY-003 the paywall shown to a signed-out user asks them to sign in
+# TC-PAY-003 the paywall shown without an account buys and restores for real, and offers the account as an option
 #
-# Paywall C shows the real prices before sign-in (the offering is read before the session) and the line above the
-# CTA asks for the account — "Sign in first so Premium follows you." — because a purchase is Account-bound. The
-# CTA answers "Sign in to subscribe" and opens the full-height sign-in sheet; there is no guest path.
-# Never tap this CTA on a prod-config build: there it is a live purchase path.
+# App Review 5.1.1(v): the app must not force an account before an in-app purchase. Without a session the paywall
+# therefore shows the real prices, the purchase CTA ("Unlock the pose camera"), Restore purchases, and — beneath
+# the CTA — an "Already Premium? Sign in" link that opens the sign-in sheet (Apple, Google, email). The file
+# keeps its original name so the traceability table and README rows stay valid; the case id is what matters.
+#
+# Runs on the Dev build, whose RevenueCat key is the Test Store key: the purchase at the end is the SDK's own
+# in-process dialog, not a charge. Never run this on a prod-config build.
 appId: ${APP_ID}
 tags: [TC-PAY-003, p1]
 ---
-- runFlow:
-    file: ../subflows/launch-paywall.yaml
-    env:
-      PAYWALL: "YES"
+- runFlow: ../subflows/pay-launch.yaml
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"
@@ -18,27 +18,39 @@ tags: [TC-PAY-003, p1]
     visible:
       id: "paywall.plan.annual"
     timeout: 30000
-# Signed out, both cards render. A real price, or "Price unavailable" if the offering has not landed yet —
-# the structure is what this case asserts; the values are a TestFlight case (TC-PAY-018/019).
 - assertVisible:
     id: "paywall.plan.monthly"
+# A real purchase action and Restore, with no account.
 - assertVisible:
-    id: "paywall.account.status"
-    text: '.*Sign in first so Premium follows you.*'
-- extendedWaitUntil:
-    visible:
-      id: "paywall.cta"
-    timeout: 20000
-- assertVisible: "Sign in to subscribe"
-- tapOn:
     id: "paywall.cta"
+    text: '.*Unlock the pose camera.*'
+    enabled: true
+- assertVisible:
+    id: "paywall.restore"
+- assertVisible:
+    id: "paywall.account.signin"
+    text: '.*Already Premium\? Sign in.*'
+# The optional link opens the sign-in sheet...
+- tapOn:
+    id: "paywall.account.signin"
 - extendedWaitUntil:
     visible:
       id: "paywall.signin.sheet"
     timeout: 20000
 - assertVisible:
     id: "paywall.signin.apple"
+# ...and closing it leaves the purchase exactly as available as before.
 - tapOn:
     id: "paywall.signin.close"
 - assertNotVisible:
     id: "paywall.signin.sheet"
+- assertVisible:
+    id: "paywall.cta"
+    enabled: true
+# Buy without ever signing in: the Test Store dialog confirms, the entitlement lands on the anonymous customer
+# and the cover closes by itself.
+- runFlow: ../subflows/pay-buy-monthly.yaml
+- tapOn:
+    id: "camera.shutter"
+- assertNotVisible:
+    id: "paywall.close"

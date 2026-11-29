@@ -7,15 +7,14 @@ tags: [TC-PAY-009, p1]
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"
-# The options are not on the paywall body: the signed-out CTA ("Sign in to subscribe") opens the sign-in
-# sheet, and only then is there an order to check. Tapping it is part of the case, not setup.
+# The options are not on the paywall body: the optional "Already Premium? Sign in" link opens the sign-in
+# sheet, and only then is there an order to check. The CTA stays the purchase.
 - extendedWaitUntil:
     visible:
-      id: "paywall.cta"
+      id: "paywall.account.signin"
     timeout: 20000
-- assertVisible: "Sign in to subscribe"
 - tapOn:
-    id: "paywall.cta"
+    id: "paywall.account.signin"
 - extendedWaitUntil:
     visible:
       id: "paywall.signin.sheet"

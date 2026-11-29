@@ -5,9 +5,9 @@
 #   xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large     # AX5
 #   … run … then: appearance light, content_size large
 #
-# Signed OUT on purpose. The subject of this case is the layout at AX5, and every assertion below is a layout
-# fact: the purchase region (account line + CTA) and the X stay pinned, while the steps, the plan cards, the
-# auto-renew sentence and the legal row all leave the dock and must stay reachable by scrolling.
+# Without an account on purpose. The subject of this case is the layout at AX5, and every assertion below is a layout
+# fact: the purchase CTA and the X stay pinned, while the steps, the plan cards, the
+# auto-renew sentence, the "Already Premium? Sign in" link, and the legal row all leave the dock and must stay reachable by scrolling.
 #
 # The sign-in was dropped from this case after dev21: typing into the sign-in sheet at AX5 does not land in the
 # right fields (the run's screenshot shows the EMAIL field holding digits with the app's own invalid-email
@@ -31,14 +31,16 @@ tags: [TC-PAY-017, p2]
     id: "paywall.close"
 - assertVisible:
     id: "paywall.cta"
-- assertVisible: "Sign in to subscribe"
 - assertVisible:
-    id: "paywall.account.status"
+    id: "paywall.cta"
+    text: '.*Unlock the pose camera.*'
 # Everything above the region is reachable by scrolling at AX5 — that is the requirement, not first-frame.
+# The three steps are taller than the viewport at AX5, so they can never be 100% on screen at once.
 - scrollUntilVisible:
     element:
       id: "paywall.steps"
     direction: DOWN
+    visibilityPercentage: 20
     timeout: 25000
 - scrollUntilVisible:
     element:
@@ -52,6 +54,15 @@ tags: [TC-PAY-017, p2]
       id: "paywall.disclosure.autoRenew"
     direction: DOWN
     timeout: 25000
+# The "Already Premium? Sign in" link left the dock too: pinned at AX5 it left the scroll area a sliver.
+- scrollUntilVisible:
+    element:
+      id: "paywall.account.signin"
+    direction: DOWN
+    timeout: 25000
+- assertVisible:
+    id: "paywall.account.signin"
+    text: '.*Already Premium\? Sign in.*'
 # The legal row left the dock for the scroll content at AX sizes: still reachable, never truncated.
 - scrollUntilVisible:
     element:

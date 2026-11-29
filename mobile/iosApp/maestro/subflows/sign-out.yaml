@@ -1,0 +1,27 @@
+# Sign out from Settings > Account and stay in the app. Starts on Home (signed in). Ends on the signed-out
+# Account screen, where the sign-in entry is back; callers go Back to Settings and Home from there.
+appId: ${APP_ID}
+---
+- runFlow: open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.account.row"
+    timeout: 15000
+- tapOn:
+    id: "settings.account.row"
+- extendedWaitUntil:
+    visible:
+      id: "account.signout"
+    timeout: 20000
+- tapOn:
+    id: "account.signout"
+- extendedWaitUntil:
+    visible:
+      id: "signin.emailEntry"
+    timeout: 30000
+- tapOn: "Back"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000

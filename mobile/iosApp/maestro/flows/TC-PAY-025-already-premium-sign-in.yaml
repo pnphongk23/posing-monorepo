@@ -1,0 +1,69 @@
+# TC-PAY-025 "Already Premium? Sign in" on the paywall applies the account's Premium
+#
+# A guest opens the paywall, the optional link opens the sign-in sheet, and signing in with account A (which
+# holds Premium) closes the paywall's need: the shutter is no longer gated.
+appId: ${APP_ID}
+tags: [TC-PAY-025, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - this flow needs account A"
+- runFlow: ../subflows/pay-launch.yaml
+# Make sure account A holds Premium (Test Store subscriptions expire): sign in from Settings, buy only if the
+# shutter is gated, then sign out so the case itself starts as a guest.
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- runFlow:
+    when:
+      visible:
+        id: "paywall.cta"
+    commands:
+      - runFlow: ../subflows/pay-buy-monthly.yaml
+- tapOn:
+    id: "camera.close"
+- runFlow: ../subflows/sign-out.yaml
+- runFlow: ../subflows/open-camera.yaml
+- tapOn:
+    id: "camera.shutter"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.account.signin"
+    timeout: 30000
+- tapOn:
+    id: "paywall.account.signin"
+- extendedWaitUntil:
+    visible:
+      id: "signin.emailEntry"
+    timeout: 20000
+- tapOn:
+    id: "signin.emailEntry"
+- extendedWaitUntil:
+    visible:
+      id: "signin.email"
+    timeout: 10000
+- tapOn:
+    id: "signin.email"
+- inputText: ${E2E_EMAIL}
+- scrollUntilVisible:
+    element:
+      id: "signin.password"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "signin.password"
+- inputText: ${E2E_PASSWORD}
+- tapOn:
+    id: "signin.submit"
+# Account A is entitled: the paywall closes by itself and the camera is usable.
+- extendedWaitUntil:
+    notVisible:
+      id: "paywall.cta"
+    timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: "camera.shutter"
+    timeout: 20000
+- assertNotVisible:
+    id: "paywall.cta"

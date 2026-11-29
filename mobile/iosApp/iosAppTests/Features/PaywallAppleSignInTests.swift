@@ -10,7 +10,7 @@ import XCTest
 final class PaywallAppleSignInTests: XCTestCase {
     // MARK: - Ordering and identifiers
 
-    func testSignInRequiredPaywallOffersAppleBeforeGoogle() {
+    func testPaywallSignInSheetOffersAppleBeforeGoogle() {
         XCTAssertEqual(
             PaywallSignInOption.allCases,
             [.apple, .google, .email],
@@ -52,6 +52,7 @@ final class PaywallAppleSignInTests: XCTestCase {
             PaywallAccessibilityID.autoRenewDisclosure,
             PaywallAccessibilityID.selectedPlanLine,
             PaywallAccessibilityID.accountStatus,
+            PaywallAccessibilityID.accountSignIn,
             PaywallAccessibilityID.offerRetry,
             PaywallAccessibilityID.steps,
             PaywallAccessibilityID.planAnnualPerMonth,
@@ -110,7 +111,7 @@ final class PaywallAppleSignInTests: XCTestCase {
         )
 
         model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
+        await waitUntil("ready") { model.phase == .ready }
 
         await model.signInWithApple()
 
@@ -137,18 +138,18 @@ final class PaywallAppleSignInTests: XCTestCase {
         )
 
         model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
+        await waitUntil("ready") { model.phase == .ready }
         await waitUntil("prices read") { gateway.loadCount == 1 }
 
         await model.signInWithApple()
 
         XCTAssertNil(model.authError, "cancelling is not an error the user has to dismiss")
-        XCTAssertEqual(model.phase, .signInRequired)
+        XCTAssertEqual(model.phase, .ready)
         XCTAssertEqual(gateway.loadCount, 1, "a cancelled handoff reads nothing new")
         XCTAssertFalse(model.isAuthenticating)
     }
 
-    func testFailedAppleSignInShowsTheTruthfulErrorAndStaysOnSignIn() async {
+    func testFailedAppleSignInShowsTheTruthfulErrorAndLeavesThePurchaseAvailable() async {
         let gateway = FakePaywallGateway(nextLoad: offering)
         let model = makeModel(
             gateway: gateway,
@@ -158,13 +159,13 @@ final class PaywallAppleSignInTests: XCTestCase {
         )
 
         model.start()
-        await waitUntil("sign in required") { model.phase == .signInRequired }
+        await waitUntil("ready") { model.phase == .ready }
         await waitUntil("prices read") { gateway.loadCount == 1 }
 
         await model.signInWithApple()
 
         XCTAssertEqual(model.authError, PaywallAppleTestError.backendText)
-        XCTAssertEqual(model.phase, .signInRequired)
+        XCTAssertEqual(model.phase, .ready)
         XCTAssertEqual(gateway.loadCount, 1, "a failed handoff never loads plans")
         XCTAssertFalse(model.isAuthenticating)
     }
@@ -181,7 +182,8 @@ final class PaywallAppleSignInTests: XCTestCase {
             gateway: gateway,
             boundary: SessionBoundary(tokenStorage: storage),
             signInAction: SignInAction(start: {}),
-            appleSignInAction: AppleSignInAction(provider: appleProvider, signIn: appleSignIn)
+            appleSignInAction: AppleSignInAction(provider: appleProvider, signIn: appleSignIn),
+            accountsAvailable: { true }
         )
     }
 

@@ -75,6 +75,6 @@ Quy ước: ✅ READY (đã có/sẵn sàng) · ⏳ Cần kiểm tra/duyệt · 
 ## F. Checklist các điều kiện bắt buộc
 
 1. **Privacy Policy URL** is public and opens without sign-in; Terms URL is optional for this free release.
-2. **Sign-in required = No**; mọi tính năng đều miễn phí và có thể kiểm tra không cần tài khoản.
+2. **Sign-in required = No**; mua và Restore không cần tài khoản, đăng nhập là tuỳ chọn để dùng Premium trên thiết bị khác.
 3. **iPad screenshots** đầy đủ kích thước 13" (app hỗ trợ iPad family).
 4. **App Privacy nutrition labels** khớp đúng các dịch vụ dữ liệu thật; không khai Purchase History hoặc account identifiers nếu build 1.0 không thu thập chúng.

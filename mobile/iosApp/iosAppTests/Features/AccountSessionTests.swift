@@ -536,27 +536,27 @@ final class AccountSupportSurfaceTests: XCTestCase {
 
     func testPlanIsClaimedOnlyFromAConfirmedEntitlement() {
         XCTAssertEqual(AccountPremiumStatus.resolve(entitlement: .entitled, isSignedIn: true), .active)
-        XCTAssertEqual(AccountPremiumStatus.resolve(entitlement: .entitled, isSignedIn: false), .notSubscribed,
-                       "an entitlement with no session is not this user's plan")
+        XCTAssertEqual(AccountPremiumStatus.resolve(entitlement: .entitled, isSignedIn: false), .active,
+                       "a guest who bought Premium holds it on the anonymous customer")
 
         for state in [PurchaseGatewayState.notEntitled, .billingRetry, .expired, .revoked, .unconfigured] {
             XCTAssertEqual(AccountPremiumStatus.resolve(entitlement: state, isSignedIn: true), .notSubscribed,
                            "\(state.rawValue) is a confirmed negative")
         }
         for state in [PurchaseGatewayState.loading, .noOffering, .purchasePending, .purchaseCancelled,
-                      .purchaseFailed, .signInRequired] {
+                      .purchaseFailed] {
             XCTAssertEqual(AccountPremiumStatus.resolve(entitlement: state, isSignedIn: true), .unknown,
                            "\(state.rawValue) proves nothing about access, so no plan is shown")
         }
         let everyState: [PurchaseGatewayState] = [
-            .loading, .unconfigured, .noOffering, .notEntitled, .entitled, .purchasePending,
-            .purchaseCancelled, .purchaseFailed, .billingRetry, .expired, .revoked, .signInRequired
+            .loading, .unconfigured, .noOffering, .notEntitled, .purchasePending,
+            .purchaseCancelled, .purchaseFailed, .billingRetry, .expired, .revoked
         ]
         for state in everyState {
             XCTAssertEqual(
                 AccountPremiumStatus.resolve(entitlement: state, isSignedIn: false),
                 .notSubscribed,
-                "signed out, \(state.rawValue) is never a plan"
+                "signed out, \(state.rawValue) is never a plan (only a held entitlement is)"
             )
         }
     }

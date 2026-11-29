@@ -96,38 +96,25 @@ final class CameraFeatureTests: XCTestCase {
     /// all (`captureEnabled == false`), so the press can never be answered by the readiness /
     /// `captureError` path first — which is also what makes the flow verifiable on a simulator.
     func testShutterOpensPaywallBeforeCameraReadiness() {
-        let gate = StubPremiumGate(.paywall(signIn: false))
-        var prompts: [Bool] = []
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts.append($0) })
+        let gate = StubPremiumGate(.paywall)
+        var prompts = 0
+        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
         model.coordinator.onPermissionResult(.denied)
         XCTAssertFalse(model.coordinator.state.captureEnabled)
 
         model.capture()
 
-        XCTAssertEqual(prompts, [false], "exactly one paywall request")
+        XCTAssertEqual(prompts, 1, "exactly one paywall request")
         XCTAssertEqual(gate.cameraReadyInputs, [false], "the gate sees the real readiness, it just decides first")
         XCTAssertEqual(model.coordinator.state.phase, .permissionRequired, "the capture path was never entered")
         XCTAssertNil(model.coordinator.state.lastFailure, "so no captureError was produced")
         XCTAssertFalse(model.coordinator.state.isCaptureInFlight)
     }
 
-    /// M2: a signed-out press opens the paywall in its sign-in state.
-    func testShutterAsksForSignInWhenTheUserIsSignedOut() {
-        let gate = StubPremiumGate(.paywall(signIn: true))
-        var prompts: [Bool] = []
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts.append($0) })
-        model.coordinator.onPermissionResult(.authorized)
-
-        model.capture()
-
-        XCTAssertEqual(prompts, [true])
-        XCTAssertFalse(model.coordinator.state.isCaptureInFlight)
-    }
-
     func testShutterCapturesWhenTheGateAllowsIt() {
         let gate = StubPremiumGate(.capture)
         var prompts = 0
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { _ in prompts += 1 })
+        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
         model.coordinator.onPermissionResult(.authorized)
 
         model.capture()
@@ -140,7 +127,7 @@ final class CameraFeatureTests: XCTestCase {
     func testShutterWithAnAllowedButUnreadyCameraDoesNothing() {
         let gate = StubPremiumGate(.unchanged)
         var prompts = 0
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { _ in prompts += 1 })
+        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
         model.coordinator.onPermissionResult(.denied)
 
         model.capture()
@@ -155,7 +142,7 @@ final class CameraFeatureTests: XCTestCase {
     /// The control has to be pressable for a paywall answer even when the camera is not ready — the
     /// case where the paywall used to be unreachable at all (no permission, no hardware, simulator).
     func testShutterIsTappableForThePaywallWhenTheCameraIsNotReady() {
-        let gate = StubPremiumGate(.paywall(signIn: false))
+        let gate = StubPremiumGate(.paywall)
         let model = CameraViewModel(premiumGate: gate)
         model.coordinator.onPermissionResult(.denied)
         XCTAssertFalse(model.coordinator.state.captureEnabled, "the camera really is not ready")
@@ -163,11 +150,11 @@ final class CameraFeatureTests: XCTestCase {
         XCTAssertTrue(model.isShutterEnabled, "readiness must not hide the gate behind a dead button")
 
         // And the press it accepts is the paywall, never a capture attempt.
-        var prompts: [Bool] = []
-        let prompted = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts.append($0) })
+        var prompts = 0
+        let prompted = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
         prompted.coordinator.onPermissionResult(.denied)
         prompted.capture()
-        XCTAssertEqual(prompts, [false])
+        XCTAssertEqual(prompts, 1)
         XCTAssertEqual(prompted.coordinator.state.phase, .permissionRequired)
     }
 
@@ -201,7 +188,7 @@ final class CameraFeatureTests: XCTestCase {
 
     /// The shutter's enabled state reads the gate, so a gate move has to invalidate the camera view.
     func testGateMovesInvalidateTheCameraView() {
-        let gate = StubPremiumGate(.paywall(signIn: false))
+        let gate = StubPremiumGate(.paywall)
         let model = CameraViewModel(premiumGate: gate)
         var invalidations = 0
         let cancellable = model.objectWillChange.sink { _ in invalidations += 1 }
@@ -2509,15 +2496,15 @@ final class CameraTimerModelTests: XCTestCase {
     }
 
     func testThePaywallStillWinsOverTheTimer() {
-        let gate = StubPremiumGate(.paywall(signIn: false))
-        var prompts: [Bool] = []
-        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts.append($0) })
+        let gate = StubPremiumGate(.paywall)
+        var prompts = 0
+        let model = CameraViewModel(premiumGate: gate, onPremiumRequired: { prompts += 1 })
         model.coordinator.onPermissionResult(.authorized)
         model.setTimerSetting(.threeSeconds)
 
         model.capture()
 
-        XCTAssertEqual(prompts, [false], "the gate is still the first thing a press meets")
+        XCTAssertEqual(prompts, 1, "the gate is still the first thing a press meets")
         XCTAssertNil(model.timerCountdown, "no countdown starts for a gated press")
     }
 

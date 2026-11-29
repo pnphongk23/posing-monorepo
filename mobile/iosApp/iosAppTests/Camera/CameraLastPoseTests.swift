@@ -622,8 +622,8 @@ final class CameraLastPoseTests: XCTestCase {
             guide: guide,
             camera: camera,
             photoMetadata: InMemoryCapturePhotoMetadata(),
-            premiumGate: StubPaywallGate(.paywall(signIn: false)),
-            onPremiumRequired: { _ in paywallRequests += 1 }
+            premiumGate: StubPaywallGate(.paywall),
+            onPremiumRequired: { paywallRequests += 1 }
         )
 
         model.capture()

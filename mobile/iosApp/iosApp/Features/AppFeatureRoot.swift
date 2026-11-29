@@ -88,6 +88,9 @@ struct AppFeatureRoot: View {
     /// state is a small pure model (`PaywallPresentation`), so "one sheet, dismissed once" is tested
     /// without a sheet.
     @State private var paywall = PaywallPresentation()
+    /// A guest's first purchase ends in a one-time invitation that lives on the paywall: the cover stays
+    /// up while it can still appear, and the paywall closes it once it is answered.
+    @ObservedObject private var postPurchaseInvite = PostPurchaseInvite.shared
     /// BUG-261029-04: the pose the camera falls back to when the entry point chose none. Session-scoped,
     /// so an Account switch drops the previous Account's reference instead of opening the next
     /// Account's camera on someone else's pose.
@@ -137,6 +140,7 @@ struct AppFeatureRoot: View {
             // press that opened it is never re-fired: the user is back on the camera, nothing more.
             .onChange(of: premiumGate.entitlement) { _ in settlePaywall() }
             .onChange(of: premiumGate.isSignedIn) { _ in settlePaywall() }
+            .onChange(of: postPurchaseInvite.holdsPaywallOpen) { _ in settlePaywall() }
             .preferredColorScheme(appearance.appearance.colorScheme)
             .onChange(of: tab) { newTab in
                 if newTab != .camera {
@@ -206,12 +210,9 @@ struct AppFeatureRoot: View {
                         tab = .gallery
                     },
                     // The shutter's paid-action gate (`PremiumGate`): the decision itself lives in
-                    // `CameraViewModel.capture()`, ahead of camera readiness. `signIn` is the gate's
-                    // answer to "must this user also sign in to buy?" (M2); the paywall derives the
-                    // visible sign-in state from the session boundary itself, which is why the sheet
-                    // does not need it.
+                    // `CameraViewModel.capture()`, ahead of camera readiness.
                     premiumGate: premiumGate,
-                    onPremiumRequired: { _ in paywall.send(.shutterRequested) }
+                    onPremiumRequired: { paywall.send(.shutterRequested) }
                 )
                 // Reads the remembered pose while the screen comes up, and revalidates it on every
                 // Home entry (deleted / unsaved since it was used): a dock entry opened before the
@@ -304,10 +305,9 @@ struct AppFeatureRoot: View {
     }
 
     private func settlePaywall() {
-        paywall.send(.gateSettled(
-            entitlement: premiumGate.entitlement,
-            signedIn: premiumGate.isSignedIn
-        ))
+        // Premium arriving is not the end of a guest's first purchase while the invitation is pending.
+        guard !postPurchaseInvite.holdsPaywallOpen else { return }
+        paywall.send(.gateSettled(entitlement: premiumGate.entitlement))
     }
 }
 

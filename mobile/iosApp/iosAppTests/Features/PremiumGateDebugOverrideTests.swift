@@ -86,7 +86,6 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
             gateway: UnconfiguredReader(),
             boundary: boundary,
             paywallEnabled: { true },
-            accountsAvailable: { true },
             purchasesConfiguredOverride: purchasesConfigured
         )
     }
@@ -114,19 +113,18 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
         XCTAssertEqual(model.captureOutcome(cameraReady: true), .capture)
     }
 
-    /// TC-PAY-001/003: signed out + paywall on → the paywall opens on its sign-in state, on a build
+    /// TC-PAY-001/003: guest + paywall on → the paywall opens (no sign-in first), on a build
     /// whose RevenueCat key is a placeholder.
     ///
-    /// Signed out is a **local** fact, so this holds whatever the provider says (or fails to say):
-    /// nothing about the answer, the link or the session confirmation may change it.
-    func testForcedConfiguredPutsASignedOutUserOnTheSignInPaywall() async {
-        for providerState: PurchaseGatewayState in [.unconfigured, .loading, .entitled, .noOffering] {
+    /// On such a build the provider has no answer at all (`unconfigured`) and the override reads it as
+    /// "configured, and nobody holds access": the press must reach the paywall, whatever the session.
+    func testForcedConfiguredPutsAGuestOnThePaywall() async {
+        for providerState: PurchaseGatewayState in [.unconfigured, .notEntitled] {
             let boundary = SessionBoundary(tokenStorage: OverrideTokenStorage())
             let model = PremiumGateModel(
                 gateway: UnconfiguredReader(providerState),
                 boundary: boundary,
                 paywallEnabled: { true },
-                accountsAvailable: { true },
                 purchasesConfiguredOverride: { true }
             )
             model.start()
@@ -136,8 +134,8 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
             XCTAssertFalse(model.isSignedIn)
             XCTAssertEqual(
                 model.captureOutcome(cameraReady: false),
-                .paywall(signIn: true),
-                "signed out must reach the sign-in paywall with provider state \(providerState)"
+                .paywall,
+                "a guest must reach the paywall with provider state \(providerState)"
             )
             XCTAssertTrue(
                 PremiumGate.shutterAcceptsPress(
@@ -149,6 +147,28 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
         }
     }
 
+    /// The override states a precondition only. A guest that really holds Premium captures, and an
+    /// unresolved or failed answer fails open, exactly as without the override.
+    func testForcedConfiguredStillHonoursARealAnswer() async {
+        for providerState: PurchaseGatewayState in [.entitled, .loading, .noOffering] {
+            let boundary = SessionBoundary(tokenStorage: OverrideTokenStorage())
+            let model = PremiumGateModel(
+                gateway: UnconfiguredReader(providerState),
+                boundary: boundary,
+                paywallEnabled: { true },
+                purchasesConfiguredOverride: { true }
+            )
+            model.start()
+            await waitForSubscription(boundary)
+
+            XCTAssertEqual(
+                model.captureOutcome(cameraReady: true),
+                .capture,
+                "provider state \(providerState) is access or unknown, never a paywall"
+            )
+        }
+    }
+
     /// Signed in without an entitlement → the paywall, not a capture and not a silent pass.
     func testForcedConfiguredPutsASignedInUnentitledUserOnThePaywall() async {
         let boundary = SessionBoundary(tokenStorage: OverrideTokenStorage(credentials: overrideSession))
@@ -156,7 +176,7 @@ final class PremiumGateDebugOverrideTests: XCTestCase {
         model.start()
         await waitUntil("the session probe finished") { model.isSignedIn }
 
-        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall(signIn: false))
+        XCTAssertEqual(model.captureOutcome(cameraReady: true), .paywall)
     }
 
     /// The override states a precondition; it never becomes access. Only a real entitlement does.

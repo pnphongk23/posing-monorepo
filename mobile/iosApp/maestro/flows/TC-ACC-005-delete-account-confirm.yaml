@@ -1,0 +1,45 @@
+# TC-ACC-005 Delete account asks first: Cancel opens nothing, Continue opens the request form
+# e2e: signs in with the run-time QA account (E2E_EMAIL / E2E_PASSWORD). The form is never submitted.
+appId: ${APP_ID}
+tags: [TC-ACC-005, p1, e2e]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.account.row"
+- extendedWaitUntil:
+    visible:
+      id: "account.delete"
+    timeout: 20000
+- tapOn:
+    id: "account.delete"
+- extendedWaitUntil:
+    visible: "Delete your account?"
+    timeout: 10000
+- assertVisible: ".*Within 7 days.*"
+- assertVisible:
+    id: "account.delete.continue"
+- takeScreenshot: TC-ACC-005-confirm
+# Cancel: the dialog goes away, the app stays on Account and no form opens.
+- tapOn:
+    id: "account.delete.cancel"
+- assertNotVisible: "Delete your account?"
+- assertVisible:
+    id: "account.delete"
+- assertVisible:
+    id: "account.title"
+# Continue: the request form opens in Safari (its own title proves the right destination).
+- tapOn:
+    id: "account.delete"
+- tapOn:
+    id: "account.delete.continue"
+- extendedWaitUntil:
+    visible: "posing.*Delete account request"
+    timeout: 40000
+# Back in the app the session is untouched.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 40000

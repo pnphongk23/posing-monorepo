@@ -70,11 +70,13 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     private let boundary: SessionBoundary
     private let scope: SessionScope
     private let paywallEnabled: () -> Bool
-    private let accountsAvailable: () -> Bool
     private let purchasesConfiguredOverride: () -> Bool?
     /// Set once the provider context was seen empty since the last session change, so the link that
     /// follows can be attributed to the new session (see `purchasesLinked`). True at launch.
     private var hasObservedEmptyLinkSinceSessionChange = true
+    /// False until the stored session was read once (or a session event told us). Until then
+    /// "signed out" is only the default, so a guest's answer cannot be told from a subscriber's.
+    private(set) var isSessionResolved = false
     private var cancellable: AnyCancellable?
     private var startTask: Task<Void, Never>?
 
@@ -82,7 +84,6 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         gateway: any PurchaseSnapshotReading = RevenueCatAdapter.shared,
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
         paywallEnabled: @escaping () -> Bool = { AppConfig.shared.isPaywallEnabled },
-        accountsAvailable: @escaping () -> Bool = { AppConfig.shared.isAccountFeatureEnabled },
         purchasesConfiguredOverride: @escaping () -> Bool?
             = { PremiumGateDebugOverride.purchasesConfigured }
     ) {
@@ -90,7 +91,6 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         self.boundary = boundary
         self.scope = SessionScope.of(boundary)
         self.paywallEnabled = paywallEnabled
-        self.accountsAvailable = accountsAvailable
         self.purchasesConfiguredOverride = purchasesConfiguredOverride
     }
 
@@ -110,7 +110,10 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
             guard let self else { return }
             let signedIn = await self.boundary.hasStoredSession()
             guard !Task.isCancelled else { return }
+            // A session event that landed while the keychain was read is newer than this answer.
+            guard !self.isSessionResolved else { return }
             self.isSignedIn = signedIn
+            self.isSessionResolved = true
         }
     }
 
@@ -135,8 +138,14 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     /// With the QA override forcing `configured`, a placeholder-key build never links at all, so the
     /// forced value also stands in for the link — otherwise the override would pass G3 and then fail
     /// open at G6. The real link rule is kept whenever the override is absent or `NO`.
+    ///
+    /// A guest has no Account to link: its answer comes from the provider's anonymous customer, so it
+    /// is confirmed exactly while the adapter has no Account bound (a bound Account here is the
+    /// previous session's, whose answer must not be read as the guest's).
     private var purchasesLinked: Bool {
         if purchasesConfiguredOverride() == true { return true }
+        guard isSessionResolved else { return false }
+        if !isSignedIn { return gateway.linkedAccountID == nil }
         return gateway.linkedAccountID != nil && hasObservedEmptyLinkSinceSessionChange
     }
 
@@ -183,10 +192,8 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         return PremiumGateInputs(
             paywallEnabled: paywallEnabled(),
             purchasesConfigured: purchasesConfigured,
-            accountsAvailable: accountsAvailable(),
             purchasesLinked: purchasesLinked,
-            entitlement: gateEntitlement,
-            signedIn: isSignedIn
+            entitlement: gateEntitlement
         )
     }
 
@@ -213,6 +220,7 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     /// exactly what rule G3 exists to prevent.
     func resetForSessionChange(_ event: SessionEvent) {
         isSignedIn = (event == .signedIn)
+        isSessionResolved = true
         // UNKNOWN, never a confirmed "no" (P1): the next Account's answer has not arrived, and holding
         // `.notEntitled` here is what paywalled a subscriber who switched accounts.
         if entitlement != .unconfigured {

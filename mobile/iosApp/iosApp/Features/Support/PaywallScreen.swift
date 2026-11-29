@@ -24,6 +24,10 @@ enum PaywallAccessibilityID {
     static let notice = "paywall.notice"
     static let signInSheet = "paywall.signin.sheet"
     static let signInClose = "paywall.signin.close"
+    /// The one-time invitation after a guest's first purchase, and its two answers.
+    static let invite = "postpurchase.invite"
+    static let inviteCreate = "postpurchase.invite.create"
+    static let inviteNotNow = "postpurchase.invite.notnow"
 
     /// The 3.1.2 links and the auto-renew disclosure each get their own id, so a flow asserts the
     /// destination instead of matching a label (the handoff and TC-PAY-015 both ask for this).
@@ -34,9 +38,12 @@ enum PaywallAccessibilityID {
     /// The line above the CTA when it is about the purchase (the selected plan and today's charge,
     /// or why it cannot be bought yet).
     static let selectedPlanLine = "paywall.disclosure.selection"
-    /// The line above the CTA when it is about the account ("Signed in…" / "Sign in first…").
-    /// It carries no email: the account payload has none and the paywall never prints one.
+    /// The line above the CTA when it is about the account ("Signed in…"). It carries no email: the
+    /// account payload has none and the paywall never prints one.
     static let accountStatus = "paywall.account.status"
+    /// The "Already Premium? Sign in" link a guest sees under the CTA. It opens the sign-in sheet and
+    /// never stands between the user and the purchase.
+    static let accountSignIn = "paywall.account.signin"
     /// The retry control of an offering that could not be read, distinct from the purchase retry.
     static let offerRetry = "paywall.offer.retry"
     /// The how-it-works block, and the paid step in it (which keeps the old benefit id).
@@ -92,6 +99,7 @@ struct PaywallScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var model: PaywallModel
+    @ObservedObject private var invite: PostPurchaseInvite
     /// The email attempt lives on the screen, not in the sheet content (S4).
     @StateObject private var emailSignIn = EmailSignInModel()
     @State private var showsSignInSheet = false
@@ -116,9 +124,11 @@ struct PaywallScreen: View {
         // The app passes the shared holder: its launch prefetch is what fills the cards before the wall is
         // shown. Tests build `PaywallModel` themselves and get a holder of their own.
         model: @autoclosure @escaping () -> PaywallModel = PaywallModel(offerings: .shared),
-        trigger: PaywallTrigger = .shutter
+        trigger: PaywallTrigger = .shutter,
+        invite: PostPurchaseInvite = .shared
     ) {
         _model = StateObject(wrappedValue: model())
+        _invite = ObservedObject(wrappedValue: invite)
         self.trigger = trigger
     }
 
@@ -127,7 +137,11 @@ struct PaywallScreen: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        PaywallCHero(height: PaywallHeroMetrics.height(for: proxy.size.height))
+                        PaywallCHero(height: PaywallHeroMetrics.height(
+                            for: proxy.size.height,
+                            dockExtra: model.offersOptionalSignIn && PaywallScreen.pinsOptionalSignIn(at: dynamicTypeSize)
+                                ? PaywallHeroMetrics.optionalLinkExtra : 0
+                        ))
                         VStack(alignment: .leading, spacing: AP.Space.space12) {
                             headline
                             stepsBlock
@@ -150,6 +164,9 @@ struct PaywallScreen: View {
                                 .accessibilityIdentifier(PaywallAccessibilityID.notice)
                             }
                             autoRenewCaption
+                            if model.offersOptionalSignIn, !PaywallScreen.pinsOptionalSignIn(at: dynamicTypeSize) {
+                                optionalSignInButton
+                            }
                             if !PaywallScreen.pinsLegalRow(at: dynamicTypeSize) {
                                 legalRow
                             }
@@ -176,6 +193,7 @@ struct PaywallScreen: View {
             // home indicator, so a colour that stopped at the safe area would show through as a band.
             .background(AP.Color.background.ignoresSafeArea())
             .overlay(alignment: .topTrailing) { closeButton }
+            .overlay { if invite.isOffered { inviteOverlay } }
         }
         .task {
             model.trigger = trigger
@@ -186,9 +204,16 @@ struct PaywallScreen: View {
         .emailSignInSheet(
             model: emailSignIn,
             isPresented: $showsEmailSignIn,
-            intentLine: "Your purchase is tied to your account. Sign in to continue."
+            intentLine: "Sign in to use Premium on your other devices."
         ) {
             Task { await model.resumeAfterEmailSignIn() }
+        }
+        // A sign-in that lands (Apple, Google) has done its job: the sheet does not wait to be closed.
+        .onChange(of: model.isSignedIn) { signedIn in
+            guard signedIn else { return }
+            showsSignInSheet = false
+            // An account that was just created from the invite has answered it.
+            if invite.isOffered { finishInvite() }
         }
         .sheet(isPresented: $showsSignInSheet) {
             if #available(iOS 16.0, *) {
@@ -408,6 +433,9 @@ struct PaywallScreen: View {
             .disabled(!model.isCTAEnabled)
             .accessibilityLabel(model.ctaTitle)
             .accessibilityIdentifier(PaywallAccessibilityID.cta)
+            if model.offersOptionalSignIn, PaywallScreen.pinsOptionalSignIn(at: dynamicTypeSize) {
+                optionalSignInButton
+            }
             if PaywallScreen.pinsLegalRow(at: dynamicTypeSize) {
                 legalRow
             }
@@ -419,8 +447,25 @@ struct PaywallScreen: View {
         .background(AP.Color.background)
     }
 
-    /// The one line above the CTA, and the id that says what it is about: the account, or the blocker
-    /// that stops the purchase (offline, plans still loading).
+    /// The optional account step, drawn as a link under the CTA so the purchase stays the one primary
+    /// action. It reads as a choice: nothing on the paywall waits for it.
+    private var optionalSignInButton: some View {
+        Button(action: openSignIn) {
+            Text(PaywallModel.optionalSignInTitle)
+                .font(AP.Font.caption.weight(.semibold))
+                .foregroundStyle(AP.Color.accentText)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: AP.HitTarget.minimum)
+        }
+        .buttonStyle(.plain)
+        .disabled(model.isBusy)
+        .accessibilityLabel(PaywallModel.optionalSignInTitle)
+        .accessibilityIdentifier(PaywallAccessibilityID.accountSignIn)
+    }
+
+    /// The one line above the CTA, and the id that says what it is about: the account (a guest's is an
+    /// optional offer, never a requirement), or the blocker that stops the purchase (offline, plans
+    /// still loading).
     ///
     /// It is not a price line. The selected plan and today's charge were removed from the dock by the
     /// build-21 CRO pass: the amount and the period have to sit on the plan cards themselves (App
@@ -430,18 +475,22 @@ struct PaywallScreen: View {
             return (helper, PaywallAccessibilityID.selectedPlanLine)
         }
         if let helper = model.ctaHelper {
-            let id = model.phase == .signInRequired
-                ? PaywallAccessibilityID.accountStatus
-                : PaywallAccessibilityID.selectedPlanLine
-            return (helper, id)
+            return (helper, PaywallAccessibilityID.selectedPlanLine)
         }
-        return model.isSignedIn ? (PaywallModel.signedInLine, PaywallAccessibilityID.accountStatus) : nil
+        return model.accountLine.map { ($0, PaywallAccessibilityID.accountStatus) }
     }
 
     /// The 3.1.2 links live in the pinned dock below the Accessibility sizes and move into the scroll
     /// content at them (today's behaviour, and the plan's recorded deviation): they are always
     /// reachable, and never truncated or painted over.
     static func pinsLegalRow(at size: DynamicTypeSize) -> Bool {
+        !size.isAccessibilitySize
+    }
+
+    /// The optional account offer (line + link) follows the legal row into the scroll content at the
+    /// Accessibility sizes: pinned, the line, the CTA and the link left the scroll area a sliver at AX5,
+    /// and the plans were effectively out of reach. Only the purchase stays pinned there.
+    static func pinsOptionalSignIn(at size: DynamicTypeSize) -> Bool {
         !size.isAccessibilitySize
     }
 
@@ -506,13 +555,23 @@ struct PaywallScreen: View {
     // MARK: - Actions
 
     private func primaryAction() {
-        // The outcome is decided in the model (and is therefore testable): signed out the CTA opens
-        // the sign-in sheet and never starts a guest purchase, which is the build-18 regression.
+        // The outcome is decided in the model (and is therefore testable): an enabled CTA buys, for a
+        // guest and for an Account alike.
         switch model.tapPrimary() {
-        case .signIn: showsSignInSheet = true
         case .purchase: Task { await model.purchase() }
         case .blocked: break
         }
+    }
+
+    private func finishInvite() {
+        invite.resolve()
+        model.noteDismissed()
+        dismiss()
+    }
+
+    private func openSignIn() {
+        model.prepareSignIn()
+        showsSignInSheet = true
     }
 
     private func performNoticeAction(_ action: SupportNotice.Action) {
@@ -524,10 +583,60 @@ struct PaywallScreen: View {
         }
     }
 
+    // MARK: - Post-purchase invite
+
+    /// Shown over the paywall once, after a guest's first purchase. It is a card, not a sheet: the sign-in
+    /// sheet it leads to is a sheet of this same screen, and two sheets cannot be shown in turn here.
+    /// Tapping outside the card or "Not now" closes it and the paywall, exactly like the old automatic close.
+    private var inviteOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+                .onTapGesture { finishInvite() }
+                .accessibilityHidden(true)
+            VStack(spacing: AP.Space.space16) {
+                Text(PostPurchaseInvite.title)
+                    .font(AP.Font.heading)
+                    .foregroundStyle(AP.Color.primaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(PostPurchaseInvite.message)
+                    .font(AP.Font.body)
+                    .foregroundStyle(AP.Color.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(action: openSignIn) {
+                    Text(PostPurchaseInvite.createTitle)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
+                }
+                .buttonStyle(APPrimaryButtonStyle(minimumHeight: 48))
+                .accessibilityIdentifier(PaywallAccessibilityID.inviteCreate)
+                Button(action: finishInvite) {
+                    Text(PostPurchaseInvite.notNowTitle)
+                        .font(AP.Font.supporting.weight(.semibold))
+                        .foregroundStyle(AP.Color.accentText)
+                        .frame(maxWidth: .infinity, minHeight: AP.HitTarget.minimum)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(PaywallAccessibilityID.inviteNotNow)
+            }
+            .padding(AP.Space.space24)
+            .background(
+                RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous)
+                    .fill(AP.Color.surface)
+            )
+            .padding(.horizontal, AP.Space.space24)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(PaywallAccessibilityID.invite)
+        }
+    }
+
     // MARK: - Sign-in sheet (boards 11-12 … 11-15)
 
-    /// Sign-in is required to buy, so it is its own sheet over the paywall: one method per row, Apple
-    /// first, and the consent line under them.
+    /// Sign-in is optional, so it is its own sheet over the paywall: one method per row, Apple first,
+    /// and the consent line under them.
     private var signInSheet: some View {
         PaywallSignInSheet(
             model: model,
@@ -574,10 +683,17 @@ enum PaywallHeroMetrics {
     /// The hero fades into the page background over its bottom half, so the headline can start on it.
     static let fadeRatio: CGFloat = 0.55
 
-    static func height(for containerHeight: CGFloat) -> CGFloat {
+    /// What the optional account link adds to the dock: its 44 pt hit target, the stack spacing and the room the dock keeps free around it.
+    static let optionalLinkExtra: CGFloat = 72
+    /// The hero floor when that link is present. The hero is decoration; the purchase region is not,
+    /// and the status-bar band (0–57 pt) that holds the full scrim is still inside it.
+    static let minHeightWithOptionalLink: CGFloat = 68
+
+    static func height(for containerHeight: CGFloat, dockExtra: CGFloat = 0) -> CGFloat {
         let design = containerHeight * heightRatio
-        let spareAfterThePurchaseRegion = containerHeight - purchaseRegionFloor
-        return min(max(min(design, spareAfterThePurchaseRegion), minHeight), maxHeight)
+        let spareAfterThePurchaseRegion = containerHeight - purchaseRegionFloor - dockExtra
+        let floor = dockExtra > 0 ? minHeightWithOptionalLink : minHeight
+        return min(max(min(design, spareAfterThePurchaseRegion), floor), maxHeight)
     }
 }
 
@@ -733,8 +849,8 @@ struct PaywallPlanRow: View {
     }
 }
 
-/// Board 11-12 … 11-15: "Sign in to subscribe". One method per row, Apple first, the provider error
-/// card above them, and the consent line under them.
+/// Board 11-12 … 11-15: "Sign in". One method per row, Apple first, the provider error card above
+/// them, and the consent line under them.
 struct PaywallSignInSheet: View {
     @ObservedObject var model: PaywallModel
     let onApple: () async -> Void
@@ -745,7 +861,7 @@ struct PaywallSignInSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AP.Space.space16) {
             HStack(alignment: .top, spacing: AP.Space.space12) {
-                Text("Sign in to subscribe")
+                Text("Sign in")
                     .font(AP.Font.title)
                     .foregroundStyle(AP.Color.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -765,11 +881,11 @@ struct PaywallSignInSheet: View {
                 .accessibilityLabel("Close sign-in")
                 .accessibilityIdentifier(PaywallAccessibilityID.signInClose)
             }
-            Text("Create an account or sign in. Your Premium stays with your account.")
+            Text("Create an account or sign in to use Premium on your other devices.")
                 .font(AP.Font.supporting)
                 .foregroundStyle(AP.Color.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            if let notice = model.notice, model.authError != nil {
+            if let notice = model.authNotice {
                 SupportNoticeCard(notice: notice) { action in
                     guard action == .retryGoogle else { return }
                     Task { await onGoogle() }

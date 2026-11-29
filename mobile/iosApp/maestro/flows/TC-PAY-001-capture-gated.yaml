@@ -1,8 +1,8 @@
-# TC-PAY-001 capture with the paywall on and signed out opens the paywall
+# TC-PAY-001 capture with the paywall on and no account opens the paywall
 #
 # Build 21 compacted the surface: hero, X, headline, the three one-line steps, BOTH plan cards, the auto-renew
 # sentence and the dock (account line → CTA → legal row) fit one screen, and the selected-plan summary line was
-# removed. So what this case asserts is the structure of the signed-out surface, with the paid step reached by
+# removed. So what this case asserts is the structure of the guest surface (no account needed to buy), with the paid step reached by
 # scrolling when the device is shorter than the layout assumes — never assumed to be on screen.
 appId: ${APP_ID}
 tags: [TC-PAY-001, p0]
@@ -34,10 +34,13 @@ tags: [TC-PAY-001, p0]
 - assertVisible:
     id: "paywall.disclosure.autoRenew"
     text: '.*Renews automatically until you cancel in Apple ID settings.*'
-# Signed out, the line above the CTA is about the account (build 21 removed the selected-plan summary).
+# Without an account the only account control is the "Already Premium? Sign in" link under the CTA; the
+# purchase never waits for it (App Review 5.1.1(v)).
 - assertVisible:
-    id: "paywall.account.status"
-    text: '.*Sign in first so Premium follows you.*'
+    id: "paywall.account.signin"
+    text: '.*Already Premium\? Sign in.*'
+- assertNotVisible: '.*Sign in to (subscribe|purchase).*'
+- assertNotVisible: '.*Sign in first.*'
 # The legal row travels in the dock with the purchase region.
 - assertVisible:
     id: "paywall.restore"
@@ -45,4 +48,7 @@ tags: [TC-PAY-001, p0]
     id: "paywall.terms"
 - assertVisible:
     id: "paywall.privacy"
-- assertVisible: "Sign in to subscribe"
+# The CTA is the purchase itself, not a sign-in step.
+- assertVisible:
+    id: "paywall.cta"
+    text: '.*Unlock the pose camera.*'

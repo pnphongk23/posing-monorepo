@@ -101,7 +101,8 @@ final class PaywallAnalyticsTests: XCTestCase {
             boundary: SessionBoundary(tokenStorage: storage),
             signInAction: SignInAction(start: signIn),
             connectivity: connectivity,
-            analytics: recorder.sink
+            analytics: recorder.sink,
+            accountsAvailable: { true }
         )
         model.trigger = trigger
         return model
@@ -136,7 +137,7 @@ final class PaywallAnalyticsTests: XCTestCase {
         XCTAssertEqual(recorder.named(PaywallEvent.view).count, 2)
     }
 
-    func testSignedOutViewReportsSigninAndTheSettingsTrigger() async {
+    func testGuestViewReportsReadyPlansAndTheSettingsTrigger() async {
         let recorder = Recorder()
         let model = makeModel(
             gateway: FakeGateway(nextLoad: readyOffering),
@@ -151,7 +152,7 @@ final class PaywallAnalyticsTests: XCTestCase {
         let parameters = recorder.only(PaywallEvent.view)
         XCTAssertEqual(parameters?["signed_in"], "false")
         XCTAssertEqual(parameters?["trigger"], "settings", "Settings → Premium is its own trigger")
-        XCTAssertEqual(parameters?["plans_state"], "signin")
+        XCTAssertEqual(parameters?["plans_state"], "ready", "a guest sees the same plans, not a sign-in step")
     }
 
     func testUnavailableOfferingReportsUnavailable() async {
@@ -201,13 +202,10 @@ final class PaywallAnalyticsTests: XCTestCase {
         let signedOutGateway = FakeGateway(nextLoad: readyOffering)
         let signedOut = makeModel(gateway: signedOutGateway, recorder: recorder2, signedIn: false)
         signedOut.start()
-        await waitUntil("prices") { signedOut.selectedProductID != nil }
-        XCTAssertEqual(signedOut.tapPrimary(), .signIn)
-        XCTAssertEqual(recorder2.only(PaywallEvent.ctaTap)?["action"], "sign_in")
-        XCTAssertTrue(
-            signedOutGateway.purchasedPackageIDs.isEmpty,
-            "the signed-out CTA never starts a guest purchase (the build-18 regression)"
-        )
+        await waitUntil("ready") { signedOut.phase == .ready }
+        XCTAssertEqual(signedOut.tapPrimary(), .purchase, "a guest's CTA is the purchase, not a sign-in")
+        XCTAssertEqual(recorder2.only(PaywallEvent.ctaTap)?["action"], "purchase")
+        XCTAssertEqual(recorder2.only(PaywallEvent.ctaTap)?["signed_in"], "false")
     }
 
     func testCTATapEmitsNothingWhenDisabled() async {
@@ -297,8 +295,8 @@ final class PaywallAnalyticsTests: XCTestCase {
 
         let allowedKeys: Set<String> = ["trigger", "signed_in", "plans_state", "plan", "action", "entitled"]
         let allowedValues: Set<String> = [
-            "shutter", "settings", "true", "false", "ready", "signin", "loading", "unavailable", "offline",
-            "annual", "monthly", "none", "purchase", "sign_in",
+            "shutter", "settings", "true", "false", "ready", "loading", "unavailable", "offline",
+            "annual", "monthly", "none", "purchase",
         ]
         XCTAssertFalse(recorder.events.isEmpty, "the run has to emit something for this test to mean anything")
         for event in recorder.events {
