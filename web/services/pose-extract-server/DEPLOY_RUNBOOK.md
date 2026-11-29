@@ -368,11 +368,21 @@ The backend exchanges the Apple identity token through `POST {SUPABASE_URL}/auth
 
 | Field | Value |
 | --- | --- |
-| Provider | Apple, enabled for project `jqvqsxzcbstscvkhizkw` |
-| Authorized Client ID | `posing.camera.app` (the iOS `PRODUCT_BUNDLE_IDENTIFIER` in `mobile/iosApp/project.yml`) |
-| Absent today? | Yes — not configured, and not verifiable from this repository. |
+| Provider | Apple, enabled for project `ugrhcbdlidfxkqewzuut` (prod). `jqvqsxzcbstscvkhizkw` is the old project, now paused. |
+| Authorized Client ID | `camerapose.app,posing.camera.app` (`posing.camera.app` is the iOS `PRODUCT_BUNDLE_IDENTIFIER` in `mobile/iosApp/project.yml`) |
+| Absent today? | Configured 2026-11-11 (AP-004). |
 
 The `id_token` grant is marked **experimental** in the Supabase Auth OpenAPI. The nonce contract is the known trap: Apple signs the **SHA-256 hex** of the nonce into the identity token while Supabase expects the **raw** nonce. The client sends the hex form to Apple and the raw form to us; the server forwards the raw value unmodified. Sending the hashed form produces a `Nonces mismatch` rejection (supabase/auth issue #2378).
+
+**Reading `apple_signin_failed`:** every failure of `POST /api/auth/apple/signin` logs one line with a `stage`, and the client gets `401 UNAUTHORIZED` with the same `stage` as `reason`. The line never carries the identity token, nonce, session tokens, email or name.
+
+| `stage` | Meaning |
+| --- | --- |
+| `supabase_exchange` | Supabase rejected the `id_token` grant. `status` is its HTTP code and `supabaseError` its `error_code: msg` (max 200 chars, `unparseable` if the body was not JSON). `Unacceptable audience in id_token: [...]` means the bundle id is missing from Authorized Client IDs above; `Nonces mismatch` means the hashed nonce was sent instead of the raw one. |
+| `token_missing` | Supabase answered 200 without both an access and a refresh token. |
+| `jwt_verify` | The access token failed local verification (key id, issuer or expiry). |
+| `account_upsert` | The account store write failed. |
+| `unexpected` | The request to Supabase threw (network, timeout) or its body could not be read. |
 
 ### 6c. Apple Developer / App Store Connect
 

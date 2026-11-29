@@ -7,6 +7,7 @@ import type { AccountStore } from "../db/accountStore";
 import { verifyJwt } from "../middleware/accountAuth";
 import { createAuthRateLimitMiddleware } from "../middleware/authRateLimit";
 import { PendingAuthStore } from "../services/pendingAuthStore";
+import { logger } from "../utils/logger";
 
 const GOOGLE_PROVIDER = "google";
 const PENDING_VALIDATION = { error: { code: "AUTH_PENDING_VALIDATION", message: "OAuth exchange is pending runtime validation" } };
@@ -15,6 +16,9 @@ const EMAIL_NOT_CONFIRMED = { error: { code: "EMAIL_NOT_CONFIRMED", message: "Co
 const RATE_LIMITED = { error: { code: "RATE_LIMITED", message: "Too many sign-in attempts" } };
 const SIGNIN_UNAVAILABLE = { error: { code: "AUTH_PENDING_VALIDATION", message: "Sign-in is temporarily unavailable" } };
 const UNAUTHORIZED = { error: { code: "UNAUTHORIZED", message: "Unauthorized" } };
+const SUPABASE_ERROR_MAX_LENGTH = 200;
+
+type AppleSignInStage = "supabase_exchange" | "token_missing" | "jwt_verify" | "account_upsert" | "unexpected";
 
 const signInSchema = z.object({
   email: z.string().trim().email(),
@@ -49,6 +53,29 @@ interface SupabaseTokenResponse {
   error_code?: unknown;
   msg?: unknown;
   code?: unknown;
+}
+
+function appleSignInFailed(res: Response, stage: AppleSignInStage, extra: Record<string, unknown> = {}): void {
+  logger.warn({ stage, ...extra }, "apple_signin_failed");
+  res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Apple sign-in could not be completed", reason: stage } });
+}
+
+const JWT_PATTERN = /eyJ[\w-]+\.[\w-]+\.[\w-]*/g;
+const EMAIL_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+
+async function supabaseErrorText(response: globalThis.Response, secrets: string[]): Promise<string> {
+  try {
+    const payload = await response.json() as SupabaseTokenResponse;
+    const parts = [payload.error_code, payload.error, payload.msg]
+      .filter((value): value is string => typeof value === "string" && value.length > 0);
+    if (parts.length === 0) return "unparseable";
+    let text = parts.join(": ");
+    for (const secret of secrets) text = text.split(secret).join("[redacted]");
+    text = text.replace(JWT_PATTERN, "[redacted]").replace(EMAIL_PATTERN, "[redacted]");
+    return text.slice(0, SUPABASE_ERROR_MAX_LENGTH);
+  } catch {
+    return "unparseable";
+  }
 }
 
 function unavailable(res: { status: (code: number) => { json: (body: unknown) => void } }): void {
@@ -223,6 +250,7 @@ export function createAccountAuthRoutes(options: AccountAuthRoutesOptions): Rout
       return;
     }
 
+    let stage: AppleSignInStage = "unexpected";
     try {
       const response = await fetchImpl(`${supabaseUrl}/auth/v1/token?grant_type=id_token`, {
         method: "POST",
@@ -230,27 +258,30 @@ export function createAccountAuthRoutes(options: AccountAuthRoutesOptions): Rout
         body: JSON.stringify({ provider: "apple", id_token: parsed.data.identityToken, nonce: parsed.data.nonce })
       });
       if (!response.ok) {
-        res.status(401).json(UNAUTHORIZED);
+        const supabaseError = await supabaseErrorText(response, [parsed.data.identityToken, parsed.data.nonce]);
+        appleSignInFailed(res, "supabase_exchange", { status: response.status, supabaseError });
         return;
       }
       const payload = await response.json() as SupabaseTokenResponse;
       if (typeof payload.access_token !== "string" || !payload.access_token || typeof payload.refresh_token !== "string" || !payload.refresh_token) {
-        res.status(401).json(UNAUTHORIZED);
+        appleSignInFailed(res, "token_missing");
         return;
       }
+      stage = "jwt_verify";
       const claims = await verifyJwt(payload.access_token, {
         supabaseUrl,
         keyId,
         accountStore,
         fetchJwks: options.fetchJwks
       });
+      stage = "account_upsert";
       const account = await accountStore.upsert({
         id: claims.sub as string,
         displayName: parsed.data.fullName || accountDisplayName(claims, claims.sub as string)
       });
       res.json({ accessToken: payload.access_token, refreshToken: payload.refresh_token, account });
     } catch {
-      res.status(401).json(UNAUTHORIZED);
+      appleSignInFailed(res, stage);
     }
   });
 
