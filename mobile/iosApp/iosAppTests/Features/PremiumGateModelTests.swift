@@ -461,3 +461,83 @@ final class PremiumGateModelTests: XCTestCase {
         XCTFail("timed out waiting for \(description)")
     }
 }
+
+/// A purchase the server has not seen yet: its re-read is rate limited, so the app tells it before the
+/// next submit, and a failed sync never turns into a paywall.
+@MainActor
+final class PremiumGateEntitlementSyncTests: XCTestCase {
+    private struct SyncDown: Error {}
+
+    private final class Calls: @unchecked Sendable {
+        var count = 0
+        var shouldFail = false
+    }
+
+    private func makeModel(_ reader: FakeSnapshotReader, calls: Calls) -> PremiumGateModel {
+        PremiumGateModel(
+            gateway: reader,
+            boundary: SessionBoundary(tokenStorage: GateTokenStorage(credentials: accountASession)),
+            paywallEnabled: { true },
+            entitlementSync: {
+                calls.count += 1
+                if calls.shouldFail { throw SyncDown() }
+            }
+        )
+    }
+
+    func testPurchaseSyncsOnceBeforeTheNextSubmit() async {
+        let reader = FakeSnapshotReader(.notEntitled)
+        let calls = Calls()
+        let model = makeModel(reader, calls: calls)
+        model.start()
+
+        let beforePurchase = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(beforePurchase)
+        XCTAssertEqual(calls.count, 0, "nothing was bought: no call")
+
+        reader.publish(.entitled)
+        let afterPurchase = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(afterPurchase)
+        XCTAssertEqual(calls.count, 1)
+
+        _ = await model.syncEntitlementIfNeeded()
+        XCTAssertEqual(calls.count, 1, "a landed sync is not repeated on every submit")
+    }
+
+    func testFailedSyncIsReportedAndRetriedNotPaywalled() async {
+        let reader = FakeSnapshotReader(.notEntitled)
+        let calls = Calls()
+        calls.shouldFail = true
+        let model = makeModel(reader, calls: calls)
+        model.start()
+        reader.publish(.entitled)
+
+        let failed = await model.syncEntitlementIfNeeded()
+        XCTAssertFalse(failed)
+        XCTAssertEqual(model.entitlement, .entitled, "still entitled here: the caller shows activating")
+        XCTAssertFalse(model.createPoseNeedsPaywall)
+
+        calls.shouldFail = false
+        let retried = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(retried)
+        XCTAssertEqual(calls.count, 2)
+    }
+
+    func testAnEntitledDeclineRearmsTheSync() async {
+        let reader = FakeSnapshotReader(.notEntitled)
+        let calls = Calls()
+        let model = makeModel(reader, calls: calls)
+        model.start()
+        reader.publish(.entitled)
+        _ = await model.syncEntitlementIfNeeded()
+
+        let gate = CreatePoseGate(
+            isEntitled: { model.entitlement == .entitled },
+            syncEntitlementIfNeeded: { await model.syncEntitlementIfNeeded() },
+            markEntitlementSyncPending: { model.markEntitlementSyncPending() }
+        )
+        XCTAssertEqual(gate.handleServerDeclineKind(), .activating)
+        _ = await model.syncEntitlementIfNeeded()
+        XCTAssertEqual(calls.count, 2)
+    }
+}

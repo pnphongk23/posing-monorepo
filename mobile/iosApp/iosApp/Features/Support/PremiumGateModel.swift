@@ -78,6 +78,10 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     /// "signed out" is only the default, so a guest's answer cannot be told from a subscriber's.
     private(set) var isSessionResolved = false
     private var cancellable: AnyCancellable?
+    private let entitlementSync: () async throws -> Void
+    /// A purchase, restore or sign-in made this Account entitled on the device; the server may not know
+    /// yet. Cleared by a successful sync, set again by a 402 for an entitled customer.
+    private(set) var entitlementSyncPending = false
     private var startTask: Task<Void, Never>?
 
     init(
@@ -85,8 +89,11 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
         paywallEnabled: @escaping () -> Bool = { AppConfig.shared.isPaywallEnabled },
         purchasesConfiguredOverride: @escaping () -> Bool?
-            = { PremiumGateDebugOverride.purchasesConfigured }
+            = { PremiumGateDebugOverride.purchasesConfigured },
+        entitlementSync: @escaping () async throws -> Void
+            = { try await ServiceLocator.makePoseAPIService().syncEntitlement() }
     ) {
+        self.entitlementSync = entitlementSync
         self.gateway = gateway
         self.boundary = boundary
         self.scope = SessionScope.of(boundary)
@@ -101,6 +108,9 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         cancellable = gateway.snapshots.sink { [weak self] snapshot in
             guard let self else { return }
             self.observeProviderContext()
+            if snapshot.state == .entitled, self.entitlement != .entitled {
+                self.entitlementSyncPending = true
+            }
             self.entitlement = snapshot.state
         }
         // Adoption is what subscribes the reset; the boundary itself is not replayed, so the current
@@ -232,6 +242,25 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         return createPoseNeedsPaywall
     }
 
+    /// Tells the server about a purchase it may not have seen, before the next submit. True when nothing
+    /// is pending or the sync landed; false when it failed (the pending flag stays, so the next tap
+    /// tries again and the caller shows "activating" instead of a paywall).
+    func syncEntitlementIfNeeded() async -> Bool {
+        guard entitlementSyncPending else { return true }
+        do {
+            try await entitlementSync()
+            entitlementSyncPending = false
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// The server declined an entitled customer: its view is behind, so the next tap syncs again.
+    func markEntitlementSyncPending() {
+        entitlementSyncPending = true
+    }
+
     // MARK: - Session scope
 
     /// Account-derived state dies with the session. `signedIn` is re-armed on `.signedIn` because the
@@ -246,6 +275,7 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     func resetForSessionChange(_ event: SessionEvent) {
         isSignedIn = (event == .signedIn)
         isSessionResolved = true
+        entitlementSyncPending = false
         // UNKNOWN, never a confirmed "no" (P1): the next Account's answer has not arrived, and holding
         // `.notEntitled` here is what paywalled a subscriber who switched accounts.
         if entitlement != .unconfigured {

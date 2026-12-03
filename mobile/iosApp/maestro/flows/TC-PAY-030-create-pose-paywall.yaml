@@ -42,12 +42,7 @@ tags: [TC-PAY-030, p0, e2e]
     timeout: 20000
 - tapOn:
     id: "create.choosePhoto"
-- extendedWaitUntil:
-    visible:
-      id: "addPose.photoPicker"
-    timeout: 20000
-- tapOn:
-    id: "addPose.photoPicker"
+# Signed in, the button opens the system photo picker straight away; the form follows the pick.
 - extendedWaitUntil:
     visible: 'Photo,.*'
     timeout: 25000
@@ -55,6 +50,24 @@ tags: [TC-PAY-030, p0, e2e]
 - extendedWaitUntil:
     visible: "Change photo"
     timeout: 20000
+# One guarded retry: a tap that lands while the sheet is still animating closes it without a selection.
+- runFlow:
+    when:
+      notVisible: "Change photo"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "addPose.photoPicker"
+          timeout: 15000
+      - tapOn:
+          id: "addPose.photoPicker"
+      - extendedWaitUntil:
+          visible: 'Photo,.*'
+          timeout: 25000
+      - tapOn: 'Photo,.*'
+      - extendedWaitUntil:
+          visible: "Change photo"
+          timeout: 20000
 - tapOn:
     id: "addPose.nameField"
 - inputText: "Draft kept"

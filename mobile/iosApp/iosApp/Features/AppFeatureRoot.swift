@@ -139,6 +139,8 @@ struct AppFeatureRoot: View {
                 needsPaywall: { premiumGate.createPoseNeedsPaywall },
                 needsPaywallAfterSettling: { await premiumGate.createPoseNeedsPaywallAfterSettling() },
                 isEntitled: { premiumGate.entitlement == .entitled },
+                syncEntitlementIfNeeded: { await premiumGate.syncEntitlementIfNeeded() },
+                markEntitlementSyncPending: { premiumGate.markEntitlementSyncPending() },
                 showPaywall: {
                     paywallTrigger = .createPose
                     paywall.send(.createPoseRequested)

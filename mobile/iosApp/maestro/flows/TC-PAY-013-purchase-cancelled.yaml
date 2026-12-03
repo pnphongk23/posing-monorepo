@@ -52,6 +52,8 @@ tags: [TC-PAY-013, p1, e2e]
     id: "paywall.close"
 - assertVisible:
     id: "settings.premium.row"
-- assertVisible:
+# A cancelled purchase grants nothing: the row never claims Active. (A signed-in account whose entitlement
+# is still unread shows no status text at all, so the invariant is asserted as "not Active".)
+- assertNotVisible:
     id: "settings.premium.status"
-    text: "Not subscribed"
+    text: "Active"

@@ -1002,6 +1002,12 @@ struct AddPoseScreen: View {
             // The form stays mounted under the cover, so the draft is still here when it closes.
             createPoseGate.showPaywall()
         case .upload:
+            // A purchase the server has not seen would earn a 402 (its re-read is rate limited), so it
+            // is told first; if that fails the customer is still entitled here and waits, no paywall.
+            guard await createPoseGate.syncEntitlementIfNeeded() else {
+                viewModel.setSubmitError(PremiumRequiredResponse.activatingMessage)
+                return
+            }
             _ = await viewModel.submit()
         }
     }

@@ -9,6 +9,10 @@ struct CreatePoseGate {
     /// the decision right after a sign-in is not made on "unknown".
     var needsPaywallAfterSettling: @MainActor () async -> Bool = { false }
     var isEntitled: @MainActor () -> Bool = { false }
+    /// Sends a purchase the server may not know about before the draft is submitted; false = it failed.
+    var syncEntitlementIfNeeded: @MainActor () async -> Bool = { true }
+    /// A 402 for an entitled customer: the next submit syncs first.
+    var markEntitlementSyncPending: @MainActor () -> Void = {}
     /// The client's own gate asked for it.
     var showPaywall: @MainActor () -> Void = {}
     /// The server said 402: same paywall, its own funnel source.
@@ -24,7 +28,9 @@ struct CreatePoseGate {
 
     /// The answer without the effect, for a caller that has to order the paywall after something else.
     @MainActor func handleServerDeclineKind() -> PremiumRequiredResponse {
-        PremiumRequiredResponse.resolve(isEntitled: isEntitled())
+        let response = PremiumRequiredResponse.resolve(isEntitled: isEntitled())
+        if response == .activating { markEntitlementSyncPending() }
+        return response
     }
 }
 

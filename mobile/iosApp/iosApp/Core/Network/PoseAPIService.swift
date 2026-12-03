@@ -60,6 +60,12 @@ struct PoseAPIService: Sendable {
         return try client.decode(PoseExtractionStartResponse.self, from: data)
     }
 
+    /// Forces the server to re-read RevenueCat for this Account. The server's own re-read on a 402 is
+    /// rate limited, so a purchase made right after a 402 needs this call before the next submit.
+    func syncEntitlement() async throws {
+        _ = try await client.request(path: "/api/me/entitlement/sync", method: "POST")
+    }
+
     func hideExtractJob(id: String) async throws {
         _ = try await client.request(
             path: "/api/me/extract-jobs/\(id)",
