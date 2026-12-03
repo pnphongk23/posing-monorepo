@@ -6,13 +6,13 @@ import XCTest
 @MainActor
 private final class GatedGuideSource {
     private(set) var calls = 0
-    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var waiters: [String: [CheckedContinuation<Void, Never>]] = [:]
     var failure: Error?
 
     func load(_ poseId: String) async throws -> GuidePose {
         calls += 1
         if let failure { throw failure }
-        await withCheckedContinuation { waiters.append($0) }
+        await withCheckedContinuation { waiters[poseId, default: []].append($0) }
         return GuidePose(
             poseId: poseId, ownerAccountId: nil, name: "Tree", description: "Step 1\nStep 2", tags: ["balance"],
             difficulty: nil, bodyParts: [], status: "local", originalUrl: nil,
@@ -21,10 +21,13 @@ private final class GatedGuideSource {
         )
     }
 
-    func release() {
-        let pending = waiters
-        waiters = []
-        pending.forEach { $0.resume() }
+    /// Releases the pending guide requests for `poseId`, or every pending request when nil.
+    func release(_ poseId: String? = nil) {
+        let keys = poseId.map { [$0] } ?? Array(waiters.keys)
+        for key in keys {
+            let pending = waiters.removeValue(forKey: key) ?? []
+            pending.forEach { $0.resume() }
+        }
     }
 }
 
@@ -95,17 +98,29 @@ final class JobDetailLatencyTests: XCTestCase {
         guard case .loaded? = presenter.route?.state else { return XCTFail("retry did not load") }
     }
 
-    func testCloseDuringLoadDropsTheLateGuide() async {
+    func testLateGuideOfAClosedDetailDoesNotLandInTheNextOne() async {
         let source = GatedGuideSource()
         let presenter = makePresenter(source)
+        let rowB = JobRow(jobId: "job-2", name: "Warrior", status: .succeeded, poseId: "pose-2")
 
         presenter.open(row)
         await Task.yield()
+        let first = presenter.loadTask
         presenter.close()
-        source.release()
-        await presenter.loadTask?.value
+        presenter.open(rowB)
+        await Task.yield()
 
-        XCTAssertNil(presenter.route, "a guide that lands after Back must not reopen the detail")
+        // A's guide arrives while B's detail is open and still loading.
+        source.release("pose-1")
+        await first?.value
+
+        XCTAssertEqual(presenter.route?.poseId, "pose-2")
+        XCTAssertEqual(presenter.route?.state, .loading, "A's late guide must not fill B's detail")
+
+        source.release("pose-2")
+        await presenter.loadTask?.value
+        guard case .loaded(let pose)? = presenter.route?.state else { return XCTFail("B's guide never landed") }
+        XCTAssertEqual(pose.id, "pose-2")
     }
 
     func testSignOutClosesTheOpenDetail() async {
@@ -124,9 +139,23 @@ final class JobDetailLatencyTests: XCTestCase {
         XCTAssertNil(presenter.route, "a previous Account's pose must not stay open after sign-out")
     }
 
-    func testRowThumbnailIsDownsampledToItsDrawnSize() {
-        let expected = AppImage.downsample(squarePoints: 56)
-        XCTAssertEqual(JobRowView.thumbnailProcessor.identifier, expected.identifier)
-        XCTAssertNotEqual(JobRowView.thumbnailProcessor.identifier, DefaultImageProcessor.default.identifier)
+    func testRowThumbnailDecodesDownToItsDrawnSize() throws {
+        // The skeleton asset the server serves is 2688×3584.
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 2688, height: 3584), format: {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            return format
+        }()).pngData { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2688, height: 3584))
+        }
+
+        let processed = JobRowView.thumbnailProcessor.process(
+            item: .data(source), options: KingfisherParsedOptionsInfo([.scaleFactor(3)])
+        )
+
+        let image = try XCTUnwrap(processed)
+        let longEdge = max(image.size.width, image.size.height) * image.scale
+        XCTAssertLessThanOrEqual(longEdge, 168, "a 56 pt row thumbnail at 3x needs at most 168 px, not the 3584 px source")
     }
 }
