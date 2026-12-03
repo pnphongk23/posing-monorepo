@@ -151,7 +151,7 @@ struct CreateHomeScreen: View {
     }
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: AP.Space.space16) {
+        VStack(alignment: .leading, spacing: AP.Space.space12) {
             CreateHeroIllustration()
                 .accessibilityHidden(true)
 
@@ -171,7 +171,7 @@ struct CreateHomeScreen: View {
             .buttonStyle(APPrimaryButtonStyle())
             .accessibilityIdentifier("create.choosePhoto")
         }
-        .padding(AP.Space.space16)
+        .padding(AP.Space.space12)
         .background(
             RoundedRectangle(cornerRadius: AP.Radius.radius24, style: .continuous)
                 .fill(AP.Color.surface)
@@ -407,15 +407,19 @@ struct APPremiumTag: View {
     }
 }
 
-/// Photo → pose, drawn with tokens only: the ready-made pictures in the artboard are illustration.
+/// The promise in one picture: a real photo from the catalogue ("Pose Compilation 13 - Block Side-Sit"),
+/// then the same photo with its outline, as the camera draws a guide. Both ship in the app, so the
+/// hero needs no network call.
 private struct CreateHeroIllustration: View {
+    private static let tileHeight: CGFloat = 96
+
     var body: some View {
         HStack(spacing: AP.Space.space12) {
             tile(outlined: false)
             Image(systemName: "arrow.right")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(AP.Color.accentText)
-                .frame(width: 40, height: 40)
+                .frame(width: 32, height: 32)
                 .background(Circle().fill(AP.Color.selectedBackground))
             tile(outlined: true)
         }
@@ -423,15 +427,14 @@ private struct CreateHeroIllustration: View {
     }
 
     private func tile(outlined: Bool) -> some View {
-        RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous)
-            .fill(AP.Color.controlFill)
-            .frame(height: 120)
-            .frame(maxWidth: .infinity)
-            .overlay(
-                Image(systemName: outlined ? "figure.stand" : "person.crop.rectangle")
-                    .font(.system(size: 44, weight: outlined ? .bold : .regular))
-                    .foregroundStyle(outlined ? AP.Color.accent : AP.Color.secondaryText)
-            )
+        ZStack {
+            Image("CreateHeroPhoto").resizable().scaledToFill()
+            if outlined {
+                Image("CreateHeroOutline").resizable().scaledToFill()
+            }
+        }
+        .frame(width: Self.tileHeight * 3 / 4, height: Self.tileHeight)
+        .clipShape(RoundedRectangle(cornerRadius: AP.Radius.radius8, style: .continuous))
     }
 }
 
@@ -443,42 +446,40 @@ private struct CreatedPoseCard: View {
     let onUseInCamera: () -> Void
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: AP.Space.space8) {
-                    thumbnail
-                    Text(row.name)
-                        .font(AP.Font.supporting)
-                        .foregroundStyle(AP.Color.primaryText)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(row.name)
-            .accessibilityIdentifier("create.pose.\(row.jobId)")
+        VStack(alignment: .leading, spacing: AP.Space.space8) {
+            // The camera button rides the picture's corner; the name sits under the picture, one line.
+            ZStack(alignment: .bottomTrailing) {
+                Button(action: onOpen) { thumbnail }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(row.name)
+                    .accessibilityIdentifier("create.pose.\(row.jobId)")
 
-            Button(action: onUseInCamera) {
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AP.Color.onAccent)
-                    .frame(width: AP.HitTarget.minimum, height: AP.HitTarget.minimum)
-                    .background(Circle().fill(AP.Color.accent))
+                Button(action: onUseInCamera) {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(AP.Color.onAccent)
+                        .frame(width: AP.HitTarget.minimum, height: AP.HitTarget.minimum)
+                        .background(Circle().fill(AP.Color.accent))
+                }
+                .buttonStyle(.plain)
+                .padding(AP.Space.space8)
+                .accessibilityLabel("\(CreateHomeCopy.useInCamera): \(row.name)")
+                .accessibilityIdentifier("create.useInCamera.\(row.jobId)")
             }
-            .buttonStyle(.plain)
-            .padding(AP.Space.space8)
-            .padding(.bottom, AP.Space.space32)
-            .accessibilityLabel("\(CreateHomeCopy.useInCamera): \(row.name)")
-            .accessibilityIdentifier("create.useInCamera.\(row.jobId)")
+            Text(row.name)
+                .font(AP.Font.supporting)
+                .foregroundStyle(AP.Color.primaryText)
+                .lineLimit(1)
+                .accessibilityHidden(true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(isOpening ? 0.6 : 1)
     }
 
     private var thumbnail: some View {
         RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous)
             .fill(AP.Color.controlFill)
-            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+            .aspectRatio(1, contentMode: .fit)
             .overlay(
                 Group {
                     if let url = row.thumbnailUrl.flatMap(URL.init(string:)) {

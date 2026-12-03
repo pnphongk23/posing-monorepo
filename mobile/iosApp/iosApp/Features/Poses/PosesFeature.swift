@@ -1129,7 +1129,7 @@ struct PosesScreen: View {
     }
 
     private var posesTitle: some View {
-        Text("Poses")
+        Text("Explore")
             .font(AP.Font.display)
             .foregroundStyle(AP.Color.primaryText)
             .lineLimit(nil)
