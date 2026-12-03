@@ -706,6 +706,8 @@ struct GalleryScreen: View {
     /// F10 `Add pose (+)`. The owning root supplies the Add pose route; while it is `nil` the control
     /// is hidden rather than shipped as a dead button.
     var onAddPose: (() -> Void)? = nil
+    /// `false` when a host (the Library's Shots segment) draws its own title.
+    var showsTitleBar: Bool = true
     /// Reachability for the screen's one network-bound action (`07-board11`'s banner). Injectable so a
     /// test can pin the offline branch without a network.
     @StateObject private var reachability = GalleryReachability()
@@ -756,7 +758,9 @@ struct GalleryScreen: View {
     /// Add pose, and drops the list/grid toggle along with the two layouts it switched between.
     private var galleryHeader: some View {
         VStack(spacing: 0) {
-            GalleryHeaderBar(showsAddPose: showsAddPose) { onAddPose?() }
+            if showsTitleBar {
+                GalleryHeaderBar(showsAddPose: showsAddPose) { onAddPose?() }
+            }
             GalleryFilterBar(filter: model.timeFilter) { model.timeFilter = $0 }
         }
     }

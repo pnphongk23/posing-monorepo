@@ -82,6 +82,8 @@ struct AppFeatureRoot: View {
     @State private var cameraReturn = APCameraReturn(
         launchTab: AppTabRouting.launchTab(extractEnabled: AppConfig.shared.isExtractPoseEnabled)
     )
+    /// The Library segment on screen; the camera's gallery thumbnail sets it to Shots before switching.
+    @State private var librarySegment: LibrarySegment = .saved
     /// Mirrors the remote extraction flag so the dock shows or hides Create when the config lands.
     @State private var extractEnabled = AppConfig.shared.isExtractPoseEnabled
     @State private var pendingGuide: NativePose?
@@ -195,7 +197,25 @@ struct AppFeatureRoot: View {
         case .library:
             RootNavigation {
                 tabRoot {
-                    LibraryScreen()
+                    LibraryScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        galleryStore: galleryStore,
+                        segment: $librarySegment,
+                        onTryPose: openCamera(with:),
+                        // The Shots empty state's only way out is the camera.
+                        onOpenCamera: { tab = .camera },
+                        // The photo detail's Add pose runs the Create flow.
+                        onAddPose: {
+                            addPoseRequest.ask()
+                            tab = .create
+                        },
+                        resumePose: cameraReturn.resumePose(for: .library, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() }
+                    )
                 }
             }
         case .explore:
@@ -240,7 +260,9 @@ struct AppFeatureRoot: View {
                     ),
                     poseService: poseService,
                     onClose: closeCamera,
+                    // The camera's gallery thumbnail: the photos live in the Library's Shots segment.
                     onOpenGallery: {
+                        librarySegment = .shots
                         tab = .library
                     },
                     // The shutter's paid-action gate (`PremiumGate`): the decision itself lives in

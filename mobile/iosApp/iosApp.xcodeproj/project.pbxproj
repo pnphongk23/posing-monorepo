@@ -122,6 +122,7 @@
 		AB03A2352A26D05F9DC5C3AA /* AddPoseConsentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4393A5F77FE1F93763102C53 /* AddPoseConsentSheet.swift */; };
 		AD946C480789AD138EE2B949 /* AppTabRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC5508A7893460C2FFE29C8 /* AppTabRoutingTests.swift */; };
 		AF3FFA4E4C75C074D4D5DC09 /* CameraCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0C48173DC401944D4A9DA /* CameraCoordinatorTests.swift */; };
+		B0EAB4D7A93F912D12DAFDFE /* LibrarySegmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B109D7B617865200C3226B4 /* LibrarySegmentTests.swift */; };
 		B1305BEFD07D4BBF4A47200C /* APPoseDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9A58532ACC81AA1C9079CA /* APPoseDetail.swift */; };
 		B18D5F82BD558E93E1715A47 /* EndpointPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9CF8A10FC8E52646BE4ADD /* EndpointPolicyTests.swift */; };
 		B3BAC5D35C6510DC11534F83 /* PhotosExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70C04976ADC916DD0D41A08 /* PhotosExporter.swift */; };
@@ -282,6 +283,7 @@
 		95302400E9B8AF24B57EB65E /* PremiumGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumGate.swift; sourceTree = "<group>"; };
 		980E9F66BCD9C0B1ED24789F /* JobsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobsScreen.swift; sourceTree = "<group>"; };
 		9A0206C27EFC1CCEA91C3945 /* DatabaseRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseRepositories.swift; sourceTree = "<group>"; };
+		9B109D7B617865200C3226B4 /* LibrarySegmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySegmentTests.swift; sourceTree = "<group>"; };
 		9BC94B44AEDD7B65B44E6EF4 /* AppIcon.svg */ = {isa = PBXFileReference; path = AppIcon.svg; sourceTree = "<group>"; };
 		9C3090EF9CDE788D9E4A96B5 /* APMoreMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APMoreMenu.swift; sourceTree = "<group>"; };
 		9C522CF528E426B84E7C5887 /* TokenStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorageTests.swift; sourceTree = "<group>"; };
@@ -671,6 +673,7 @@
 				8E2CC10B44F2FF3A38B280E4 /* JobsServiceSessionTests.swift */,
 				CC83325E304D6775FCFDB8BE /* JobsServiceTests.swift */,
 				8EFFAC61B95377D854D3B20D /* JobsSnapshotTests.swift */,
+				9B109D7B617865200C3226B4 /* LibrarySegmentTests.swift */,
 				C215B7599A994960E59A8FD0 /* PaywallAnalyticsTests.swift */,
 				FCBD6D5934AC5F92B2A5E06C /* PaywallAppleSignInTests.swift */,
 				FFFEB0B6B2E4DD10BBAD259C /* PaywallModelTests.swift */,
@@ -1023,6 +1026,7 @@
 				F7F6B4CC951E4B56B3C3B206 /* JobsServiceTests.swift in Sources */,
 				5B98FB97C8ECE7DD2F2497D4 /* JobsSnapshotTests.swift in Sources */,
 				6431F9D53B5E03561AB351B3 /* LegacyDatabaseCompatibilityTests.swift in Sources */,
+				B0EAB4D7A93F912D12DAFDFE /* LibrarySegmentTests.swift in Sources */,
 				C862DA62FE077F181481D5AC /* OAuthCallbackParserTests.swift in Sources */,
 				06712E8A9DE264A6196F317C /* PaywallAnalyticsTests.swift in Sources */,
 				FAAD6F97CCD22F71016239E2 /* PaywallAppleSignInTests.swift in Sources */,

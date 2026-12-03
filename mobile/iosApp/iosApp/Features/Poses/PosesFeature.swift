@@ -2183,6 +2183,8 @@ enum SavedSurfaceStage: Equatable {
 struct SavedPosesScreen: View {
     @ObservedObject var model: PosesViewModel
     var onTryPose: (CameraPoseRequest) -> Void
+    /// `false` when a host (the Library's Saved segment) draws its own title and has no back to offer.
+    var showsHeader: Bool = true
     @StateObject private var session: SessionPresenceModel
     @State private var pendingSignIn: SignInIntent?
     @Environment(\.dismiss) private var dismiss
@@ -2197,10 +2199,12 @@ struct SavedPosesScreen: View {
     init(
         model: PosesViewModel,
         onTryPose: @escaping (CameraPoseRequest) -> Void = { _ in },
+        showsHeader: Bool = true,
         boundary: SessionBoundary = ServiceLocator.sessionBoundary
     ) {
         self.model = model
         self.onTryPose = onTryPose
+        self.showsHeader = showsHeader
         _session = StateObject(wrappedValue: SessionPresenceModel(boundary: boundary))
     }
 
@@ -2211,7 +2215,7 @@ struct SavedPosesScreen: View {
     var body: some View {
         if AppConfig.shared.isAccountFeatureEnabled {
             VStack(spacing: 0) {
-                header
+                if showsHeader { header }
                 body(by: stage)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
