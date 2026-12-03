@@ -16,7 +16,7 @@ private final class GatedGuideSource {
         return GuidePose(
             poseId: poseId, ownerAccountId: nil, name: "Tree", description: "Step 1\nStep 2", tags: ["balance"],
             difficulty: nil, bodyParts: [], status: "local", originalUrl: nil,
-            skeletonUrl: "/poses/\(poseId)/skeleton.png", thumbnailUrl: nil, currentJobId: nil,
+            skeletonUrl: "/poses/\(poseId)/skeleton.png", thumbnailUrl: "/poses/\(poseId)/thumbnail.png", currentJobId: nil,
             createdAt: "2026-12-04T00:00:00Z", updatedAt: "2026-12-04T00:00:00Z"
         )
     }
