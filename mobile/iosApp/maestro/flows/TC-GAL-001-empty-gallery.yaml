@@ -3,7 +3,10 @@ appId: ${APP_ID}
 tags: [TC-GAL-001, p0]
 ---
 - runFlow: ../subflows/launch.yaml
-- tapOn: "Gallery"  # TODO(QA-261029-ID) dock.gallery
+- tapOn:
+    id: "dock.library"
+- tapOn:
+    id: "library.segment.shots"
 - assertVisible:
     id: "gallery.empty.openCamera"
 - tapOn:

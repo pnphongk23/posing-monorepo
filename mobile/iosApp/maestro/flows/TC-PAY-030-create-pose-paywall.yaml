@@ -1,0 +1,63 @@
+# TC-PAY-030 Create pose on Add pose opens the paywall for a free user and the draft survives closing it
+appId: ${APP_ID}
+tags: [TC-PAY-030, p0]
+---
+# Needs a signed-in session on the device (the keychain is kept) and a backend that answers the session:
+#   run.sh <udid> flows/TC-PAY-030-create-pose-paywall.yaml with -e API_BASE_URL=<backend>.
+# The paywall flag and "purchases configured" make the free-user gate answer; the form's draft must be
+# the same after the cover closes.
+- launchApp:
+    clearState: false
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseAPIBaseURL: ${API_BASE_URL}
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+      AIPosePaywallEnabled: "YES"
+      AIPosePurchasesConfigured: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 30000
+- tapOn:
+    id: "create.choosePhoto"
+- extendedWaitUntil:
+    visible:
+      id: "addPose.photoPicker"
+    timeout: 20000
+- tapOn:
+    id: "addPose.photoPicker"
+- extendedWaitUntil:
+    visible: 'Photo,.*'
+    timeout: 25000
+- tapOn: 'Photo,.*'
+- extendedWaitUntil:
+    visible: "Change photo"
+    timeout: 20000
+- tapOn:
+    id: "addPose.nameField"
+- inputText: "Draft kept"
+- hideKeyboard
+# The button carries the Premium tag and is the gate, not the shutter.
+- assertVisible:
+    id: "premium.tag"
+- tapOn:
+    id: "addPose.submitButton"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.close"
+    timeout: 20000
+- assertVisible:
+    id: "paywall.cta"
+- takeScreenshot: TC-PAY-030-paywall
+- tapOn:
+    id: "paywall.close"
+- extendedWaitUntil:
+    visible:
+      id: "addPose.submitButton"
+    timeout: 15000
+# Closing the paywall leaves the form exactly as it was.
+- assertVisible: "Draft kept"
+- assertVisible: "Change photo"

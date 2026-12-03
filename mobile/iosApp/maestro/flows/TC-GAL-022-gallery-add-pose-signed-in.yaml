@@ -1,4 +1,4 @@
-# TC-GAL-022 signed in, Gallery → Add pose opens the Add pose form (no sign-in prompt)
+# TC-GAL-022 signed in, Create → Choose photo opens the Add pose form (no sign-in prompt)
 appId: ${APP_ID}
 tags: [TC-GAL-022, p1, e2e]
 ---
@@ -7,14 +7,15 @@ tags: [TC-GAL-022, p1, e2e]
 # (`-e E2E_EMAIL=... -e E2E_PASSWORD=...`; the flow is e2e-tagged and needs them).
 - runFlow: ../subflows/ext-launch.yaml
 - runFlow: ../subflows/ext-sign-in.yaml
-# Gallery tab (TODO(QA-261029-ID) dock.gallery — the dock item still has a label only).
-- tapOn: "Gallery"
+# Create tab (the Gallery title row no longer carries Add pose; Create is the entry now).
+- tapOn:
+    id: "dock.create"
 - extendedWaitUntil:
     visible:
-      id: "gallery.title"
+      id: "create.choosePhoto"
     timeout: 20000
 - tapOn:
-    id: "gallery.add-pose"
+    id: "create.choosePhoto"
 # The form is the destination — not a sign-in prompt.
 - extendedWaitUntil:
     visible:

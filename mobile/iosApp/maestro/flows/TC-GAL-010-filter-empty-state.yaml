@@ -3,10 +3,13 @@ appId: ${APP_ID}
 tags: [TC-GAL-010, p0]
 ---
 - runFlow: ../subflows/launch.yaml
-- tapOn: "Gallery"  # TODO(QA-261029-ID) dock.gallery
+- tapOn:
+    id: "dock.library"
+- tapOn:
+    id: "library.segment.shots"
 - extendedWaitUntil:
     visible:
-      id: "gallery.title"
+      id: "gallery.filter.all"
     timeout: 20000
 # No photos at all: the empty panel is the recovery, and its one action opens the camera.
 - assertVisible:

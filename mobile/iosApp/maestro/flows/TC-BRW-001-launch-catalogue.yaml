@@ -9,7 +9,10 @@ tags: [TC-BRW-001, p0]
     timeout: 30000
 - assertVisible:
     id: "poses.open-search"
-- assertVisible: "Gallery"  # TODO(QA-261029-ID) dock.gallery
+- assertVisible:
+    id: "dock.library"
+- assertVisible:
+    id: "dock.explore"
 - scroll
 - assertVisible:
     id: "poses.open-search"
