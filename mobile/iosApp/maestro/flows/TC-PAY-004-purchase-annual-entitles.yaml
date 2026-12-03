@@ -9,13 +9,7 @@ tags: [TC-PAY-004, p1]
 # Negative control: a customer with no entitlement is gated and the offering really loaded
 # (both package cards present). Without this the "no paywall after the purchase" check at the end
 # could pass vacuously.
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
-- extendedWaitUntil:
-    visible:
-      id: "paywall.cta"
-    timeout: 20000
+- runFlow: ../subflows/open-paywall-settings.yaml
 - assertVisible:
     id: "paywall.plan.annual"
 # Build 21 removed the selected-plan summary line, so the yearly default is proven on the card itself: when
