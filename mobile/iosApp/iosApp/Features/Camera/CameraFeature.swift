@@ -2992,7 +2992,7 @@ private struct GuideCardPressStyle: ButtonStyle {
 // MARK: - Stick figures (prototype inline SVGs, 24x24 viewBox, 2pt round stroke)
 
 enum StickFigurePose: String, CaseIterable {
-    case standing, jumping, armsUp, dancing
+    case standing, jumping, armsUp, dancing, sitting
 
     var lines: [(CGPoint, CGPoint)] {
         switch self {
@@ -3029,6 +3029,14 @@ enum StickFigurePose: String, CaseIterable {
                 (CGPoint(x: 11, y: 15), CGPoint(x: 16, y: 17)),
                 (CGPoint(x: 16, y: 17), CGPoint(x: 19, y: 21)),
             ]
+        case .sitting:
+            return [
+                (CGPoint(x: 10, y: 9), CGPoint(x: 10, y: 16)),
+                (CGPoint(x: 10, y: 11), CGPoint(x: 15, y: 14)),
+                (CGPoint(x: 10, y: 11), CGPoint(x: 6, y: 14)),
+                (CGPoint(x: 10, y: 16), CGPoint(x: 18, y: 16)),
+                (CGPoint(x: 18, y: 16), CGPoint(x: 18, y: 22)),
+            ]
         }
     }
 
@@ -3038,6 +3046,7 @@ enum StickFigurePose: String, CaseIterable {
         case .jumping: return (CGPoint(x: 12, y: 5), 3)
         case .armsUp: return (CGPoint(x: 12, y: 8), 3)
         case .dancing: return (CGPoint(x: 12, y: 6), 3)
+        case .sitting: return (CGPoint(x: 10, y: 6), 3)
         }
     }
 
@@ -3050,11 +3059,14 @@ enum StickFigurePose: String, CaseIterable {
             return .armsUp
         }
         if haystack.contains("danc") { return .dancing }
-        if haystack.contains("stand") || haystack.contains("sitting") || haystack.contains("sit") {
-            return .standing
+        if haystack.contains("stand") { return .standing }
+        // Whole words only: "Opposite" and "Position" contain "sit" without being seated.
+        let words = haystack.split(whereSeparator: { !$0.isLetter })
+        if words.contains(where: { $0 == "sit" || $0 == "sits" || $0 == "sitting" || $0 == "seated" }) {
+            return .sitting
         }
-        let all = StickFigurePose.allCases
-        return all[((index % all.count) + all.count) % all.count]
+        let rotation: [StickFigurePose] = [.standing, .jumping, .armsUp, .dancing]
+        return rotation[((index % rotation.count) + rotation.count) % rotation.count]
     }
 }
 
@@ -3090,15 +3102,17 @@ struct StickFigureShape: Shape {
 struct StickFigureView: View {
     let kind: StickFigurePose
     var lineColor: Color = AP.Color.primaryText
+    var strokeScale: CGFloat = 1
+    var size: CGFloat = 0.78
 
     var body: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height) * 0.78
+            let side = min(proxy.size.width, proxy.size.height) * size
             ZStack {
                 StickFigureShape(kind: kind)
                     .stroke(
                         lineColor,
-                        style: StrokeStyle(lineWidth: 2 * side / 24, lineCap: .round, lineJoin: .round)
+                        style: StrokeStyle(lineWidth: 2 * strokeScale * side / 24, lineCap: .round, lineJoin: .round)
                     )
                     .frame(width: side, height: side)
             }
