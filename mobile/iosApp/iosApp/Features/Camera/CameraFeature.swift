@@ -21,6 +21,9 @@ final class CameraViewModel: ObservableObject {
     @Published var showPosePicker = false
     /// The guide-adjust sheet. A sheet, not a popover row: the reference's own controls are what it holds.
     @Published var showGuideAdjust = false
+    /// The original-photo viewer, full screen over the live camera. The session keeps running behind it, so
+    /// closing it leaves a camera that can shoot at once.
+    @Published private(set) var showReferenceViewer = false
     /// Visible countdown (`nil` when idle): the number and its Cancel above the shutter.
     @Published private(set) var timerCountdown: Int?
     /// Shutter timer setting (`Off` / `3 s` / `10 s`), persisted like the other settings.
@@ -318,6 +321,7 @@ final class CameraViewModel: ObservableObject {
 
     func openCameraTools() {
         guard cameraControlsEnabled else { return }
+        showReferenceViewer = false
         showCameraTools = true
     }
 
@@ -327,6 +331,7 @@ final class CameraViewModel: ObservableObject {
     func toggleCameraTools() {
         guard cameraControlsEnabled else { return }
         showGuideAdjust = false
+        showReferenceViewer = false
         showCameraTools.toggle()
     }
 
@@ -342,6 +347,7 @@ final class CameraViewModel: ObservableObject {
     func openPosePicker() {
         guard cameraControlsEnabled else { return }
         showGuideAdjust = false
+        showReferenceViewer = false
         showPosePicker = true
     }
 
@@ -353,7 +359,30 @@ final class CameraViewModel: ObservableObject {
     func openGuideAdjust() {
         guard cameraControlsEnabled, hasGuide else { return }
         showCameraTools = false
+        showReferenceViewer = false
         showGuideAdjust = true
+    }
+
+    // MARK: - Original photo
+
+    /// Opens the viewer for the selected pose. A pose without a source photo has nothing to show, so the
+    /// control is dead for it (and for no pose at all).
+    func openReferenceViewer(hasReferenceImage: Bool) {
+        guard hasGuide, hasReferenceImage else { return }
+        showCameraTools = false
+        showGuideAdjust = false
+        showPosePicker = false
+        showReferenceViewer = true
+    }
+
+    func closeReferenceViewer() {
+        showReferenceViewer = false
+    }
+
+    /// "Adjust skeleton" in the viewer: the viewer goes away and the guide-adjust sheet comes up.
+    func adjustSkeletonFromViewer() {
+        showReferenceViewer = false
+        openGuideAdjust()
     }
 
     func closeGuideAdjust() {
@@ -581,6 +610,8 @@ final class CameraViewModel: ObservableObject {
     /// lives.
     func guideDidChange(hasGuide: Bool) {
         self.hasGuide = hasGuide
+        // A viewer left open would show the previous pose's photo under the new pose's name.
+        showReferenceViewer = false
         guard hasGuide else {
             pendingRestoredTransform = nil
             resetPlacementForPoseChange()
