@@ -369,6 +369,8 @@ final class CameraViewModel: ObservableObject {
     /// control is dead for it (and for no pose at all).
     func openReferenceViewer(hasReferenceImage: Bool) {
         guard hasGuide, hasReferenceImage else { return }
+        // A running countdown would fire the shutter behind the viewer with no way to see or cancel it.
+        if timerMachine.isCountingDown { cancelTimer() }
         showCameraTools = false
         showGuideAdjust = false
         showPosePicker = false

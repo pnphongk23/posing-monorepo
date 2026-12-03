@@ -13,6 +13,22 @@ final class CameraReferenceMathTests: XCTestCase {
         XCTAssertEqual(tall, CGSize(width: 200, height: 800), "a tall photo is pillarboxed to the full height")
     }
 
+    func testTheSkeletonFillsThePhotosFittedBoxWhateverItsOwnRatio() {
+        let screen = CGSize(width: 393, height: 852)
+        // A 2:3 photo is 393×589.5 on screen; its 3:4 skeleton must be stretched to the same box instead
+        // of fitting itself to 393×524 and sitting ~33 pt off.
+        let portrait = CameraReferenceMath.skeletonFrame(photo: CGSize(width: 1000, height: 1500), in: screen)
+        XCTAssertEqual(portrait.width, 393, accuracy: 0.01)
+        XCTAssertEqual(portrait.height, 589.5, accuracy: 0.01)
+
+        // A landscape photo is letterboxed, and so is its skeleton.
+        let landscape = CameraReferenceMath.skeletonFrame(photo: CGSize(width: 1600, height: 900), in: screen)
+        XCTAssertEqual(landscape.width, 393, accuracy: 0.01)
+        XCTAssertEqual(landscape.height, 221.06, accuracy: 0.01)
+
+        XCTAssertEqual(CameraReferenceMath.skeletonFrame(photo: .zero, in: screen), .zero)
+    }
+
     func testDegenerateSizesFitToNothing() {
         XCTAssertEqual(CameraReferenceMath.fittedSize(image: .zero, in: screen), .zero)
         XCTAssertEqual(CameraReferenceMath.fittedSize(image: CGSize(width: 10, height: 10), in: .zero), .zero)
@@ -92,6 +108,18 @@ final class CameraReferenceViewerModelTests: XCTestCase {
         XCTAssertTrue(model.showReferenceViewer)
         model.closeReferenceViewer()
         XCTAssertFalse(model.showReferenceViewer)
+    }
+
+    func testOpeningItCancelsARunningCountdown() {
+        let model = readyModel()
+        model.setTimerSetting(.threeSeconds)
+        model.capture()
+        XCTAssertNotNil(model.timerCountdown)
+
+        model.openReferenceViewer(hasReferenceImage: true)
+
+        XCTAssertNil(model.timerCountdown, "a countdown must not fire the shutter behind the viewer")
+        XCTAssertTrue(model.showReferenceViewer)
     }
 
     func testChangingThePoseClosesIt() {

@@ -41,7 +41,8 @@ final class CameraLastPoseTests: XCTestCase {
         XCTAssertEqual(guide.name, "Soft Standing")
         XCTAssertEqual(guide.category, "Standing")
         XCTAssertEqual(guide.cameraGuideURL?.absoluteString, "https://cdn.example.com/guides/pose-1.png")
-        XCTAssertNil(guide.imageURL, "the source photo is never the camera reference")
+        XCTAssertEqual(guide.imageURL?.absoluteString, "https://cdn.example.com/photos/pose-1.jpg",
+                       "the source photo is remembered for the original-photo viewer, never drawn as the guide")
     }
 
     func testAnExplicitlyChosenPoseAlwaysWins() throws {
@@ -647,6 +648,24 @@ final class CameraLastPoseTests: XCTestCase {
             resolver: resolver,
             boundary: SessionBoundary(tokenStorage: TestTokenStorage())
         )
+    }
+
+    func testTheRememberedPhotoSurvivesTheStoredRoundTrip() throws {
+        let json = try CameraLastPose(pose: samplePose()).encodedJSON()
+
+        let decoded = try XCTUnwrap(CameraLastPose.decode(json))
+
+        XCTAssertEqual(decoded.pose?.imageURL?.absoluteString, "https://cdn.example.com/photos/pose-1.jpg")
+    }
+
+    func testARowWrittenBeforeThePhotoWasRememberedStillReads() throws {
+        let old = #"{"category":"Standing","guideURL":"https://cdn.example.com/guides/pose-1.png","isPrivate":false,"name":"Soft Standing","poseId":"pose-1"}"#
+
+        let decoded = try XCTUnwrap(CameraLastPose.decode(old))
+
+        XCTAssertEqual(decoded.poseId, "pose-1")
+        XCTAssertNil(decoded.pose?.imageURL, "no photo stored, so the viewer button stays disabled")
+        XCTAssertNotNil(decoded.pose?.guideURL)
     }
 
     private func samplePose(

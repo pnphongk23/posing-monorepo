@@ -16,6 +16,13 @@ enum CameraReferenceMath {
         return CGSize(width: image.width * scale, height: image.height * scale)
     }
 
+    /// The box the skeleton is stretched into: exactly the photo's fitted rectangle. The extracted line art
+    /// can come back in a nearby aspect ratio (a 2:3 photo yields a 3:4 skeleton), so fitting it on its own
+    /// would shift it against the photo; stretching it over the photo's extent keeps both on one grid.
+    static func skeletonFrame(photo: CGSize, in container: CGSize) -> CGSize {
+        fittedSize(image: photo, in: container)
+    }
+
     static func clampedScale(_ scale: CGFloat) -> CGFloat {
         min(max(scale, zoomRange.lowerBound), zoomRange.upperBound)
     }

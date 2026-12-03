@@ -63,6 +63,8 @@ struct CameraReferenceViewer: View {
         }
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { onClose() }
         .accessibilityIdentifier("camera.reference.viewer")
     }
 
@@ -97,8 +99,8 @@ struct CameraReferenceViewer: View {
         case .loading, .loaded:
             ZStack {
                 photo
-                if showsSkeleton, let guideURL = urls.guide, case .loaded = phase {
-                    skeleton(guideURL)
+                if showsSkeleton, let guideURL = urls.guide, case let .loaded(size) = phase {
+                    skeleton(guideURL, frame: CameraReferenceMath.skeletonFrame(photo: size, in: container))
                 }
             }
             .frame(width: container.width, height: container.height)
@@ -134,12 +136,13 @@ struct CameraReferenceViewer: View {
 
     /// The extracted line art in the same fit box as the photo, so both share one transform. A skeleton that
     /// fails to load simply is not drawn: the photo is what the viewer is for.
-    private func skeleton(_ url: URL) -> some View {
+    private func skeleton(_ url: URL, frame: CGSize) -> some View {
         KFImage(url)
             .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
             .onFailureView { Color.clear }
             .loadDiskFileSynchronously(false)
-            .contentConfigure { image, _ in image.renderingMode(.template).resizable().scaledToFit() }
+            .contentConfigure { image, _ in image.renderingMode(.template).resizable() }
+            .frame(width: frame.width, height: frame.height)
             .foregroundColor(AP.Color.accent)
             .shadow(color: Color.black.opacity(0.6), radius: 1.5)
             .allowsHitTesting(false)
