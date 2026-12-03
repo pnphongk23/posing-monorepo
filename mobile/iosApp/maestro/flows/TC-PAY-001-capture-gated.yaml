@@ -7,10 +7,7 @@
 appId: ${APP_ID}
 tags: [TC-PAY-001, p0]
 ---
-- runFlow:
-    file: ../subflows/launch-paywall.yaml
-    env:
-      PAYWALL: "YES"
+- runFlow: ../subflows/pay-launch.yaml
 - runFlow: ../subflows/open-paywall-settings.yaml
 # The X is asserted first: it lives on the first frame and is the only way out of the cover.
 - extendedWaitUntil:
