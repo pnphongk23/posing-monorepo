@@ -76,8 +76,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
 
     @State private var selectedTab: JobsTab = .processing
     @State private var filter: JobsFilter = .all
-    @State private var detailedPose: NativePose?
-    @State private var isFetchingGuide = false
+    @StateObject private var detail: JobDetailPresenter
     @State private var actionMessage: String?
 
     init(
@@ -90,6 +89,9 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         self.jobsService = jobsService
         self.posesModel = posesModel
         self._selectedTab = State(initialValue: initialTab)
+        self._detail = StateObject(wrappedValue: JobDetailPresenter { [jobsService] in
+            try await jobsService.getGuide(id: $0)
+        })
         self.onTryPose = onTryPose
         self.onAddPose = onAddPose
     }
@@ -130,17 +132,16 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         }
         .background(
             Group {
-                if let detailedPose {
+                if detail.route != nil {
                     NavigationLink(
-                        destination: PoseDetailScreen(
-                            pose: detailedPose,
-                            model: posesModel,
-                            onTryPose: onTryPose,
-                            isPrivate: true
+                        destination: JobPoseDetailLoader(
+                            presenter: detail,
+                            posesModel: posesModel,
+                            onTryPose: onTryPose
                         ),
                         isActive: Binding(
                             get: { true },
-                            set: { if !$0 { self.detailedPose = nil } }
+                            set: { if !$0 { detail.close() } }
                         )
                     ) {
                         EmptyView()
@@ -490,17 +491,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
                 }
             }
         case .viewPose:
-            guard let poseId = row.poseId else { return }
-            Task {
-                isFetchingGuide = true
-                defer { isFetchingGuide = false }
-                do {
-                    let guide = try await jobsService.getGuide(id: poseId)
-                    self.detailedPose = GuidePoseMapper.map(guide, baseURL: AppConfig.shared.SERVER_BASE_URL)
-                } catch {
-                    actionMessage = error.localizedDescription
-                }
-            }
+            detail.open(row)
         }
     }
 }
@@ -516,6 +507,9 @@ extension JobsScreen where Service == JobsService {
         self.jobsService = jobsService
         self.posesModel = posesModel
         self._selectedTab = State(initialValue: initialTab)
+        self._detail = StateObject(wrappedValue: JobDetailPresenter { [jobsService] in
+            try await jobsService.getGuide(id: $0)
+        })
         self.onTryPose = onTryPose
         self.onAddPose = onAddPose
     }

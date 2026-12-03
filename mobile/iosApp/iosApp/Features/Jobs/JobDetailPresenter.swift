@@ -33,23 +33,37 @@ final class JobDetailPresenter: ObservableObject {
         self.loadGuide = loadGuide
     }
 
+    /// Opens the detail at once with what the row already knows; the guide loads behind it. A second tap
+    /// while a detail is open does nothing.
     func open(_ row: JobRow) {
-        guard let poseId = row.poseId else { return }
-        loadTask = Task {
-            do {
-                let guide = try await loadGuide(poseId)
-                route = JobDetailRoute(
-                    poseId: poseId,
-                    name: row.name,
-                    state: .loaded(GuidePoseMapper.map(guide, baseURL: baseURL))
-                )
-            } catch {}
-        }
+        guard route == nil, let poseId = row.poseId else { return }
+        route = JobDetailRoute(poseId: poseId, name: row.name, state: .loading)
+        load(poseId)
     }
 
-    func retry() {}
+    func retry() {
+        guard let route, case .failed = route.state else { return }
+        self.route?.state = .loading
+        load(route.poseId)
+    }
 
     func close() {
+        loadTask?.cancel()
+        loadTask = nil
         route = nil
+    }
+
+    private func load(_ poseId: String) {
+        loadTask = Task {
+            let result: JobDetailRoute.State
+            do {
+                result = .loaded(GuidePoseMapper.map(try await loadGuide(poseId), baseURL: baseURL))
+            } catch {
+                result = .failed(error.localizedDescription)
+            }
+            // Back (or a different detail) may have happened while the request was out.
+            guard !Task.isCancelled, route?.poseId == poseId else { return }
+            route?.state = result
+        }
     }
 }

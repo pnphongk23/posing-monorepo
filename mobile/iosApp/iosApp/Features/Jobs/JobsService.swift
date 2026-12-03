@@ -246,6 +246,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             activeCount = 0
             isOffline = false
             loadState = .idle
+            lastRefreshAt = nil
         case .signedIn:
             Task { @MainActor [weak self] in
                 await self?.refresh()
@@ -283,6 +284,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         do {
             let response = try await api.listMyExtractJobs(limit: 50)
             guard await scope.isValid(ticket) else { return }
+            lastRefreshAt = now()
             isOffline = false
             let allRows = response.data.map(JobRow.init(item:))
             var nextInProgress: [JobRow] = []
@@ -327,12 +329,25 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         guard AppConfig.canExtractPose(isEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
         guard pollingTask == nil else { return }
         pollingTask = Task { [weak self] in
+            // Restarting after a detail was popped must not repeat a refresh that just landed.
+            if let wait = self?.secondsUntilStale(), wait > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            }
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.refresh()
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                try? await Task.sleep(nanoseconds: Self.pollIntervalNanoseconds)
             }
         }
+    }
+
+    private static let pollIntervalNanoseconds: UInt64 = 5_000_000_000
+
+    /// How long the last successful refresh stays fresh; `nil` when there is none.
+    private func secondsUntilStale() -> TimeInterval? {
+        guard let lastRefreshAt else { return nil }
+        let interval = TimeInterval(Self.pollIntervalNanoseconds) / 1_000_000_000
+        return interval - now().timeIntervalSince(lastRefreshAt)
     }
 
     func stopPolling() {

@@ -65,7 +65,7 @@ struct JobRowView: View {
 
     /// What the thumbnail decodes through.
     @MainActor
-    static var thumbnailProcessor: ImageProcessor { DefaultImageProcessor.default }
+    static var thumbnailProcessor: DownsamplingImageProcessor { AppImage.downsample(squarePoints: thumbnailSize) }
 
     var body: some View {
         HStack(alignment: .top, spacing: AP.Space.space12) {
@@ -161,6 +161,7 @@ struct JobRowView: View {
                     .placeholder {
                         thumbnailPlaceholder
                     }
+                    .setProcessor(Self.thumbnailProcessor)
                     .resizable()
                     .scaledToFill()
             } else {
