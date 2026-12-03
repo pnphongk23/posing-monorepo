@@ -217,16 +217,19 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     private let scope: SessionScope
     private var pollingTask: Task<Void, Never>?
     private let now: @Sendable () -> Date
+    private let sleep: @Sendable (UInt64) async -> Void
     private var lastRefreshAt: Date?
 
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        sleep: @escaping @Sendable (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) {
         self.api = api
         self.boundary = boundary
         self.now = now
+        self.sleep = sleep
         self.scope = SessionScope.of(boundary)
         scope.adopt(self)
     }
@@ -330,13 +333,13 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         guard pollingTask == nil else { return }
         pollingTask = Task { [weak self] in
             // Restarting after a detail was popped must not repeat a refresh that just landed.
-            if let wait = self?.secondsUntilStale(), wait > 0 {
-                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if let wait = self?.secondsUntilStale(), wait > 0, let sleep = self?.sleep {
+                await sleep(UInt64(wait * 1_000_000_000))
             }
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.refresh()
-                try? await Task.sleep(nanoseconds: Self.pollIntervalNanoseconds)
+                await self.sleep(Self.pollIntervalNanoseconds)
             }
         }
     }
@@ -347,7 +350,8 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     private func secondsUntilStale() -> TimeInterval? {
         guard let lastRefreshAt else { return nil }
         let interval = TimeInterval(Self.pollIntervalNanoseconds) / 1_000_000_000
-        return interval - now().timeIntervalSince(lastRefreshAt)
+        // A wall clock that moved backwards must not stretch the wait beyond one poll interval.
+        return min(interval - now().timeIntervalSince(lastRefreshAt), interval)
     }
 
     func stopPolling() {
