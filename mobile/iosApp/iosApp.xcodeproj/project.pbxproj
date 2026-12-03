@@ -10,6 +10,7 @@
 		01C8648C27A168928A11377E /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200B349F72BE4E46078D085 /* AppConfig.swift */; };
 		04DCE91D0145EDCBD19822AB /* APStateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F88CDE9ADAD57F2AA600A5 /* APStateViews.swift */; };
 		06712E8A9DE264A6196F317C /* PaywallAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C215B7599A994960E59A8FD0 /* PaywallAnalyticsTests.swift */; };
+		06A20715E8960AFA604A147F /* CreatePoseDecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1418138151D339900387596E /* CreatePoseDecisionTests.swift */; };
 		0D8DADC4E41F43A406718E2E /* CameraZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605353FE16B986A780983BCF /* CameraZoom.swift */; };
 		0E456DAEAD3275ED61424B4C /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5B35EABCB9F1E49AA085E03 /* APIClient.swift */; };
 		0EDBF62D8BA38CBAB2E4FE3B /* legacy-aipose-database-v1.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = EA2BE22C3F2AC2544865BC8E /* legacy-aipose-database-v1.sqlite */; };
@@ -202,6 +203,7 @@
 		12547C83962E625CE39DF6DE /* EndpointPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndpointPolicy.swift; sourceTree = "<group>"; };
 		127AD2AAFA29205C2D63B787 /* CameraFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFeatureTests.swift; sourceTree = "<group>"; };
 		13014C50A5C1B9BA1364503E /* FeatureStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureStateTests.swift; sourceTree = "<group>"; };
+		1418138151D339900387596E /* CreatePoseDecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePoseDecisionTests.swift; sourceTree = "<group>"; };
 		1BF0EC7C15D38373A4A93356 /* AppDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDatabase.swift; sourceTree = "<group>"; };
 		1D33F377EAE99AD4407CC35B /* PosePickerViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosePickerViewModelTests.swift; sourceTree = "<group>"; };
 		1E3C9F3D1A650074E2165F6F /* CameraGuideAdjust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraGuideAdjust.swift; sourceTree = "<group>"; };
@@ -668,6 +670,7 @@
 				127AD2AAFA29205C2D63B787 /* CameraFeatureTests.swift */,
 				677EAB50090920E50FCD873D /* CreateHomeStateTests.swift */,
 				04F270BDEAB4CABF3D919515 /* CreatePaywallTests.swift */,
+				1418138151D339900387596E /* CreatePoseDecisionTests.swift */,
 				F66C1C6FBEC0AA6C57DC660E /* DeleteAccountTests.swift */,
 				13014C50A5C1B9BA1364503E /* FeatureStateTests.swift */,
 				21F759916DD6C60D0A6AE6E8 /* GalleryFeatureTests.swift */,
@@ -1021,6 +1024,7 @@
 				789107807CC6F86349D0BFDF /* CaptureImageStorageTests.swift in Sources */,
 				7B543C957C06F9E395D00922 /* CreateHomeStateTests.swift in Sources */,
 				2D4CF0246D4A7916F6CCF5BC /* CreatePaywallTests.swift in Sources */,
+				06A20715E8960AFA604A147F /* CreatePoseDecisionTests.swift in Sources */,
 				CF55B6715CD91131AC93BC60 /* DeleteAccountTests.swift in Sources */,
 				B18D5F82BD558E93E1715A47 /* EndpointPolicyTests.swift in Sources */,
 				91FA61089DA34D6C20DEE23B /* FeatureStateTests.swift in Sources */,

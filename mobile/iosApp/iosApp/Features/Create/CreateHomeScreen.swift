@@ -7,13 +7,18 @@ enum CreateHomeState: Equatable {
     case loading
     case failed(String)
     case empty
+    /// Resolved session with no account: there is nothing to load, so no skeleton.
+    case signedOut
     case content
 
     static func resolve(
         loadState: JobsLoadState,
-        hasRows: Bool
+        hasRows: Bool,
+        isSessionResolved: Bool = false,
+        isSignedIn: Bool = false
     ) -> CreateHomeState {
         if hasRows { return .content }
+        if isSessionResolved && !isSignedIn { return .signedOut }
         switch loadState {
         case .idle, .loading: return .loading
         case .failed(let message): return .failed(message)
@@ -40,6 +45,7 @@ enum CreateHomeCopy {
     static let processing = "Processing"
     static let yourPoses = "Your poses"
     static let emptyPoses = "Poses you create appear here"
+    static let signedOutPoses = "Sign in to see the poses you create"
     static let exploreLead = "Or start from ready-made poses · "
     static let exploreLink = "Explore"
     static let useInCamera = "Use in camera"
@@ -52,6 +58,8 @@ struct CreateHomeScreen: View {
     @ObservedObject var jobsService: JobsService = ServiceLocator.jobsService
     @StateObject private var session = SessionPresenceModel()
     var onTryPose: (CameraPoseRequest) -> Void = { _ in }
+    /// The grid card's camera button: opens the camera without a detail to come back to.
+    var onUseInCamera: (CameraPoseRequest) -> Void = { _ in }
     /// "Explore →": the root selects the Explore tab.
     var onBrowseExplore: () -> Void = {}
     /// The detail the camera was opened from, handed back once after it closes.
@@ -81,7 +89,9 @@ struct CreateHomeScreen: View {
     private var state: CreateHomeState {
         CreateHomeState.resolve(
             loadState: jobsService.loadState,
-            hasRows: !processingRows.isEmpty || !poseRows.isEmpty
+            hasRows: !processingRows.isEmpty || !poseRows.isEmpty,
+            isSessionResolved: session.isResolved,
+            isSignedIn: session.isSignedIn
         )
     }
 
@@ -222,6 +232,9 @@ struct CreateHomeScreen: View {
             case .empty:
                 emptyPoses
                 exploreRow
+            case .signedOut:
+                emptyPoses(CreateHomeCopy.signedOutPoses)
+                exploreRow
             case .content:
                 if poseRows.isEmpty {
                     emptyPoses
@@ -232,13 +245,15 @@ struct CreateHomeScreen: View {
         }
     }
 
-    private var emptyPoses: some View {
+    private var emptyPoses: some View { emptyPoses(CreateHomeCopy.emptyPoses) }
+
+    private func emptyPoses(_ message: String) -> some View {
         VStack(spacing: AP.Space.space12) {
             Image(systemName: "sparkles")
                 .font(.system(size: 28, weight: .regular))
                 .foregroundStyle(AP.Color.secondaryText)
                 .accessibilityHidden(true)
-            Text(CreateHomeCopy.emptyPoses)
+            Text(message)
                 .font(AP.Font.supporting)
                 .foregroundStyle(AP.Color.secondaryText)
                 .multilineTextAlignment(.center)
@@ -357,7 +372,9 @@ struct CreateHomeScreen: View {
             do {
                 try await jobsService.retry(id: row.jobId)
             } catch JobsError.premiumRequired {
-                createPoseGate.showPaywall()
+                if createPoseGate.handleServerDecline() == .activating {
+                    actionMessage = PremiumRequiredResponse.activatingMessage
+                }
             } catch {
                 actionMessage = error.localizedDescription
             }
@@ -385,7 +402,7 @@ struct CreateHomeScreen: View {
     }
 
     private func useInCamera(_ row: JobRow) {
-        loadPose(row) { onTryPose(CameraPoseRequest(pose: $0, isPrivate: true)) }
+        loadPose(row) { onUseInCamera(CameraPoseRequest(pose: $0, isPrivate: true)) }
     }
 }
 

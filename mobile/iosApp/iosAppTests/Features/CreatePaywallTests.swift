@@ -144,11 +144,11 @@ final class CreatePaywallTests: XCTestCase {
         XCTAssertEqual(error, .quotaExceeded(nil))
     }
 
-    func testBareStatusCodesMapWhenThereIsNoBody() async {
+    func testBareStatusCodesNeverClaimPremiumOrQuota() async {
         let paid = await submitError(status: 402, body: "")
-        let spent = await submitError(status: 429, body: "")
-        XCTAssertEqual(paid, .premiumRequired)
-        XCTAssertEqual(spent, .quotaExceeded(nil))
+        let busy = await submitError(status: 429, body: "")
+        XCTAssertNotEqual(paid, .premiumRequired)
+        XCTAssertEqual(busy, .serverError("Too many requests. Try again in a moment."))
     }
 
     func testHTTP503MapsToRetryableNotThePaywall() async {

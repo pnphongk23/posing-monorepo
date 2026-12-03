@@ -28,6 +28,20 @@ enum AppTabRouting {
 
 /// Where the camera goes back to. The camera is a tab, so opening it tears down the stack it was
 /// opened from; this remembers which content tab that was and which tab has to re-push a pose detail.
+/// Where a camera open came from. Only a detail has something to come back to; a card's camera
+/// button opens the camera over the tab it is on, so closing must not push a detail nobody opened.
+enum CameraOpenSource: Equatable {
+    case detail
+    case card
+
+    func entry(for request: CameraPoseRequest) -> CameraEntry {
+        switch self {
+        case .detail: return .poseDetail(request)
+        case .card: return .home
+        }
+    }
+}
+
 struct APCameraReturn: Equatable {
     /// The last content tab shown before the camera, so Close lands back on it.
     private(set) var lastContentTab: AppTab

@@ -122,6 +122,8 @@ final class AddPoseViewModel: ObservableObject {
     /// Counts the server's `402 PREMIUM_REQUIRED` answers; the screen shows the paywall on each one.
     @Published private(set) var premiumRequiredCount = 0
 
+    func setSubmitError(_ message: String) { submitError = message }
+
     // Processing surface state
     @Published var submittedJobId: String?
     @Published var currentJobStatus: String = "queued"
@@ -483,6 +485,7 @@ struct AddPoseScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.createPoseGate) private var createPoseGate
+    @State private var paywallAfterConsent = false
 
     @State private var showsPhotoPicker = false
     @State private var pendingSignIn: SignInIntent?
@@ -565,7 +568,13 @@ struct AddPoseScreen: View {
         }
         .sheet(
             isPresented: $viewModel.isConsentPromptVisible,
-            onDismiss: { viewModel.cancelConsent() }
+            onDismiss: {
+                viewModel.cancelConsent()
+                if paywallAfterConsent {
+                    paywallAfterConsent = false
+                    createPoseGate.showPaywallForServerDecline()
+                }
+            }
         ) {
             AddPoseConsentSheet(
                 onAllow: { Task { await viewModel.allowConsent() } },
@@ -574,10 +583,10 @@ struct AddPoseScreen: View {
         }
         .signInPrompt($pendingSignIn) { intent in
             if intent == .addPose {
-                Task { await viewModel.submit() }
+                Task { await requestCreate(afterSignIn: true) }
             }
         }
-        .onChange(of: viewModel.premiumRequiredCount) { _ in createPoseGate.showPaywall() }
+        .onChange(of: viewModel.premiumRequiredCount) { _ in handleServerDecline() }
         .background(
             Group {
                 hiddenDetailLink
@@ -971,15 +980,45 @@ struct AddPoseScreen: View {
             showsPhotoPicker = true
             return
         }
-        Task {
-            let hasSession = await ServiceLocator.sessionBoundary.hasStoredSession()
-            if !hasSession {
-                pendingSignIn = .addPose
-            } else if createPoseGate.needsPaywall() {
-                // The form stays mounted under the cover, so the draft is still here when it closes.
-                createPoseGate.showPaywall()
+        Task { await requestCreate(afterSignIn: false) }
+    }
+
+    /// The one decision for Create pose, from the tap and from the sign-in that tap asked for. After a
+    /// sign-in the entitlement is still being read, so that path waits (bounded) for it first.
+    private func requestCreate(afterSignIn: Bool) async {
+        let hasSession = await ServiceLocator.sessionBoundary.hasStoredSession()
+        let needsPaywall: Bool
+        if !hasSession {
+            needsPaywall = false
+        } else if afterSignIn {
+            needsPaywall = await createPoseGate.needsPaywallAfterSettling()
+        } else {
+            needsPaywall = createPoseGate.needsPaywall()
+        }
+        switch CreatePoseSubmitDecision.decide(hasSession: hasSession, needsPaywall: needsPaywall) {
+        case .askSignIn:
+            pendingSignIn = .addPose
+        case .showPaywall:
+            // The form stays mounted under the cover, so the draft is still here when it closes.
+            createPoseGate.showPaywall()
+        case .upload:
+            _ = await viewModel.submit()
+        }
+    }
+
+    /// The server said 402. A paywall for someone who just paid is wrong, so an entitled customer gets
+    /// "activating" instead; the consent sheet, if still on its way out, would swallow the cover, so the
+    /// paywall waits for its dismissal.
+    private func handleServerDecline() {
+        switch createPoseGate.handleServerDeclineKind() {
+        case .activating:
+            viewModel.setSubmitError(PremiumRequiredResponse.activatingMessage)
+        case .paywall:
+            viewModel.setSubmitError(PremiumRequiredResponse.neededMessage)
+            if viewModel.isConsentPromptVisible {
+                paywallAfterConsent = true
             } else {
-                _ = await viewModel.submit()
+                createPoseGate.showPaywallForServerDecline()
             }
         }
     }

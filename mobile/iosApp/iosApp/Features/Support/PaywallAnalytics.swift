@@ -7,6 +7,8 @@ import FirebaseCore
 /// enum is the only place the two strings exist.
 enum PaywallTrigger: String, Equatable {
     case createPose = "create_pose"
+    /// The server answered 402 for a tap the client gate let through.
+    case createPoseServerDecline = "create_pose_server_402"
     case settings
 }
 

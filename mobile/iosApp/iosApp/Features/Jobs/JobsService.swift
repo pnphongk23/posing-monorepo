@@ -47,8 +47,10 @@ enum JobsError: LocalizedError, Sendable, Equatable {
     /// The paid-Create answers shared by upload and retry; `nil` for any other error.
     init?(createAnswer error: PoseAPIError) {
         switch error.code {
-        case CreateErrorCodes.premiumRequired, "402": self = .premiumRequired
-        case CreateErrorCodes.quotaExceeded, "429": self = .quotaExceeded(error.quota)
+        // Only the server's own codes: a bare 402/429 can come from a proxy and means nothing about Premium or quota.
+        case CreateErrorCodes.premiumRequired: self = .premiumRequired
+        case CreateErrorCodes.quotaExceeded: self = .quotaExceeded(error.quota)
+        case "429": self = .serverError("Too many requests. Try again in a moment.")
         case CreateErrorCodes.entitlementUnavailable: self = .entitlementUnavailable
         default: return nil
         }
@@ -258,7 +260,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     func resetForSessionChange(_ event: SessionEvent) {
         switch event {
         case .signedOut, .signInRequired:
-            stopPolling()
+            cancelPolling()
             inProgress = []
             finished = []
             activeCount = 0
@@ -338,7 +340,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         }
     }
 
+    /// Create and Library › Created both poll; SwiftUI does not order one's `onDisappear` before the
+    /// other's `onAppear`, so each screen holds a reference and the loop ends with the last one.
+    private var pollingClients = 0
+
     func startPolling() {
+        pollingClients += 1
         // Flag off means no poll loop at all — not a loop whose body is skipped — so a kill-switched
         // build issues zero list requests while the Jobs surface is on screen. A flag that turns on
         // later starts polling from the next `startPolling()` (the Jobs screen on appear).
@@ -354,6 +361,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     }
 
     func stopPolling() {
+        pollingClients = max(0, pollingClients - 1)
+        if pollingClients == 0 { cancelPolling() }
+    }
+
+    private func cancelPolling() {
+        pollingClients = 0
         pollingTask?.cancel()
         pollingTask = nil
     }

@@ -51,6 +51,7 @@ struct LibraryScreen: View {
     var onResumeHandled: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @StateObject private var session = SessionPresenceModel()
 
     private var shown: [LibrarySegment] {
         LibrarySegment.visible(
@@ -85,6 +86,7 @@ struct LibraryScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(AP.Color.background)
         .neoHiddenNavigationBar()
+        .task { session.start() }
         .modifier(APResumedDetail(model: posesModel, resumePose: resumePose, onResumeHandled: onResumeHandled, onTryPose: onTryPose))
     }
 
@@ -92,6 +94,8 @@ struct LibraryScreen: View {
         switch current {
         case .saved:
             SavedPosesScreen(model: posesModel, onTryPose: onTryPose, showsHeader: false)
+        case .created where session.isResolved && !session.isSignedIn:
+            createdSignedOut
         case .created:
             JobsScreen(
                 posesModel: posesModel,
@@ -107,6 +111,23 @@ struct LibraryScreen: View {
                 showsTitleBar: false
             )
         }
+    }
+
+    private var createdSignedOut: some View {
+        VStack(spacing: AP.Space.space12) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 28, weight: .regular))
+                .foregroundStyle(AP.Color.secondaryText)
+                .accessibilityHidden(true)
+            Text(CreateHomeCopy.signedOutPoses)
+                .font(AP.Font.supporting)
+                .foregroundStyle(AP.Color.secondaryText)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(AP.Space.space16)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("library.created.signedOut")
     }
 
     private var segmentControl: some View {

@@ -212,6 +212,26 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         .eraseToAnyPublisher()
     }
 
+    /// `createPoseNeedsPaywall`, after giving a still-loading entitlement up to `timeout` to answer.
+    /// Right after a sign-in the entitlement is unknown (fail-open); asking at once would let the first
+    /// upload through for a customer the next read would have gated.
+    func createPoseNeedsPaywallAfterSettling(timeout: UInt64 = 3_000_000_000) async -> Bool {
+        if entitlement == .loading {
+            let waiter = Task { @MainActor in
+                for await state in self.$entitlement.values {
+                    if state != .loading { break }
+                }
+            }
+            let timer = Task {
+                try? await Task.sleep(nanoseconds: timeout)
+                waiter.cancel()
+            }
+            await waiter.value
+            timer.cancel()
+        }
+        return createPoseNeedsPaywall
+    }
+
     // MARK: - Session scope
 
     /// Account-derived state dies with the session. `signedIn` is re-armed on `.signedIn` because the

@@ -503,7 +503,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
                 do {
                     try await jobsService.retry(id: row.jobId)
                 } catch JobsError.premiumRequired {
-                    createPoseGate.showPaywall()
+                    _ = createPoseGate.handleServerDecline()
                 } catch {
                     actionMessage = error.localizedDescription
                 }

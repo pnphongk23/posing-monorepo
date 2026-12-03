@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// The app root's "show the Poses catalogue" action, handed to screens that are not the Poses root
@@ -108,6 +109,7 @@ struct AppFeatureRoot: View {
     /// BUG-261029-05: where the camera was opened from, so its Close control can land back on the pose
     /// detail instead of the catalogue.
     @State private var cameraEntry: CameraEntry = .home
+    @State private var paywallTrigger: PaywallTrigger = .createPose
     /// The detail the Poses tab has to re-push the moment its stack is rebuilt (one-shot).
     @State private var posesResume = PosesResumeSlot()
     /// The Gallery `+` has no destination of its own: it asks the Poses tab to open Add pose, the same
@@ -135,7 +137,16 @@ struct AppFeatureRoot: View {
             // Create pose is the paid action: Add pose asks here before it uploads.
             .environment(\.createPoseGate, CreatePoseGate(
                 needsPaywall: { premiumGate.createPoseNeedsPaywall },
-                showPaywall: { paywall.send(.createPoseRequested) }
+                needsPaywallAfterSettling: { await premiumGate.createPoseNeedsPaywallAfterSettling() },
+                isEntitled: { premiumGate.entitlement == .entitled },
+                showPaywall: {
+                    paywallTrigger = .createPose
+                    paywall.send(.createPoseRequested)
+                },
+                showPaywallForServerDecline: {
+                    paywallTrigger = .createPoseServerDecline
+                    paywall.send(.createPoseRequested)
+                }
             ))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AIPoseColor.background.ignoresSafeArea())
@@ -150,14 +161,14 @@ struct AppFeatureRoot: View {
             }
             // The paywall can be requested from any paid trigger; the cover owns dismissal, and
             // dismissing it changes nothing, so no access is granted on the way out.
-            .paywallCover(isPresented: paywallSheetBinding)
+            .paywallCover(isPresented: paywallSheetBinding, trigger: paywallTrigger)
             // A purchase or a restore that lands while the sheet is open closes it exactly once. The
             // press that opened it is never re-fired: the user is back on the camera, nothing more.
             .onChange(of: premiumGate.entitlement) { _ in settlePaywall() }
             .onChange(of: premiumGate.isSignedIn) { _ in settlePaywall() }
             .onChange(of: postPurchaseInvite.holdsPaywallOpen) { _ in settlePaywall() }
             .preferredColorScheme(appearance.appearance.colorScheme)
-            .onReceive(NotificationCenter.default.publisher(for: AppConfig.extractPoseDidChange)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: AppConfig.extractPoseDidChange).receive(on: DispatchQueue.main)) { _ in
                 extractEnabled = AppConfig.shared.isExtractPoseEnabled
                 tab = AppTabRouting.resolved(tab, extractEnabled: extractEnabled)
                 cameraReturn.extractionFlagChanged(extractEnabled: extractEnabled)
@@ -189,7 +200,8 @@ struct AppFeatureRoot: View {
                             bookmarkService: bookmarkService,
                             boundary: ServiceLocator.sessionBoundary
                         ),
-                        onTryPose: openCamera(with:),
+                        onTryPose: { openCamera(with: $0) },
+                        onUseInCamera: { openCamera(with: $0, from: .card) },
                         onBrowseExplore: { tab = .explore },
                         resumePose: cameraReturn.resumePose(for: .create, slot: posesResume),
                         onResumeHandled: { posesResume.consume() },
@@ -211,7 +223,7 @@ struct AppFeatureRoot: View {
                         ),
                         galleryStore: galleryStore,
                         segment: $librarySegment,
-                        onTryPose: openCamera(with:),
+                        onTryPose: { openCamera(with: $0) },
                         // The Shots empty state's only way out is the camera.
                         onOpenCamera: { tab = .camera },
                         // The photo detail's Add pose runs the Create flow.
@@ -236,7 +248,7 @@ struct AppFeatureRoot: View {
                             bookmarkService: bookmarkService,
                             boundary: ServiceLocator.sessionBoundary
                         ),
-                        onTryPose: openCamera(with:),
+                        onTryPose: { openCamera(with: $0) },
                         onSearchVisibilityChange: { isSearchPresented = $0 },
                         resumePose: cameraReturn.resumePose(for: .explore, slot: posesResume),
                         onResumeHandled: { posesResume.consume() }
@@ -311,12 +323,12 @@ struct AppFeatureRoot: View {
     /// "Use this pose" from a pose detail: the explicit pose wins over the remembered one, it becomes
     /// the remembered one, and closing the camera has to land back on that same detail — in the same
     /// lane, so a private (Jobs / Add pose) detail is restored as private.
-    private func openCamera(with request: CameraPoseRequest) {
-        cameraReturn.openedFromDetail()
+    private func openCamera(with request: CameraPoseRequest, from source: CameraOpenSource = .detail) {
+        if source == .detail { cameraReturn.openedFromDetail() }
         pendingGuide = request.pose
         cameraGuide.wrappedValue = request.pose
         lastPose.remember(request.pose, isPrivate: request.isPrivate)
-        cameraEntry = .poseDetail(request)
+        cameraEntry = source.entry(for: request)
         tab = .camera
     }
 

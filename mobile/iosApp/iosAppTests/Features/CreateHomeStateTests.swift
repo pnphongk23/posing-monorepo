@@ -13,6 +13,26 @@ final class CreateHomeStateTests: XCTestCase {
         XCTAssertEqual(CreateHomeState.resolve(loadState: .loading, hasRows: false), .loading)
     }
 
+    func testSignedOutIsItsOwnStateNeverTheSkeleton() {
+        for load in [JobsLoadState.idle, .loading, .loaded] {
+            XCTAssertEqual(
+                CreateHomeState.resolve(loadState: load, hasRows: false, isSessionResolved: true, isSignedIn: false),
+                .signedOut
+            )
+        }
+    }
+
+    func testSignedInIdleStillLoadsAndAnUnreadSessionNeverClaimsSignedOut() {
+        XCTAssertEqual(
+            CreateHomeState.resolve(loadState: .idle, hasRows: false, isSessionResolved: true, isSignedIn: true),
+            .loading
+        )
+        XCTAssertEqual(
+            CreateHomeState.resolve(loadState: .idle, hasRows: false, isSessionResolved: false, isSignedIn: false),
+            .loading
+        )
+    }
+
     func testFailedLoadIsNotEmpty() {
         XCTAssertEqual(
             CreateHomeState.resolve(loadState: .failed("offline"), hasRows: false),
