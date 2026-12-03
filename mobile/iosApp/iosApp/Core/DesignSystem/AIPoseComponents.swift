@@ -412,6 +412,9 @@ struct NeoDockTabBar: View {
     static let pillHeight: CGFloat = 60
     static let shutterDiameter: CGFloat = 60
     static let pillInset: CGFloat = 4
+    /// Bottom inset a scrolling tab root needs so its last row clears the dock: pill, the dock's own
+    /// bottom padding and the home-indicator area.
+    static let scrollClearance: CGFloat = pillHeight + AP.Space.space16 + 34
 
     var body: some View {
         HStack(spacing: AP.Space.space12) {

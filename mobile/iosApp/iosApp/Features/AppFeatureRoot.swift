@@ -175,8 +175,21 @@ struct AppFeatureRoot: View {
         case .create:
             RootNavigation {
                 tabRoot {
-                    CreateHomeScreen()
-                        .modifier(APAddPoseDelivery(request: $addPoseRequest))
+                    CreateHomeScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        onTryPose: openCamera(with:),
+                        onBrowseExplore: { tab = .explore },
+                        resumePose: cameraReturn.resumePose(for: .create, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() },
+                        addPoseRequest: addPoseRequest.signal
+                    )
+                    // A request taken in another tab is delivered once this rebuilt screen is on
+                    // screen (see `APAddPoseRequest`).
+                    .modifier(APAddPoseDelivery(request: $addPoseRequest))
                 }
             }
         case .library:
