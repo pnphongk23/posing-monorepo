@@ -500,6 +500,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         case .retry:
             guard AppConfig.canExtractPose(isEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
             Task {
+                _ = await createPoseGate.syncEntitlementIfNeeded()
                 do {
                     try await jobsService.retry(id: row.jobId)
                 } catch JobsError.premiumRequired {

@@ -436,6 +436,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
     private var offeringReadsInFlight = 0
     /// The newest settled push that arrived while an offering read was running.
     private var deferredPush: PurchaseSnapshot?
+    private let syncTracker: EntitlementSyncTracker
 
     init(
         gateway: any PurchaseGateway = RevenueCatAdapter.shared,
@@ -446,8 +447,10 @@ final class PaywallModel: ObservableObject, SessionScoped {
         connectivity: ConnectivityReporting = NetworkConnectivityMonitor.shared,
         analytics: @escaping PaywallAnalyticsSink = PaywallAnalytics.production,
         accountsAvailable: @escaping () -> Bool = { AppConfig.shared.isAccountFeatureEnabled },
-        invite: PostPurchaseInvite = .shared
+        invite: PostPurchaseInvite = .shared,
+        syncTracker: EntitlementSyncTracker = .shared
     ) {
+        self.syncTracker = syncTracker
         self.gateway = gateway
         self.offerings = offerings
         self.boundary = boundary
@@ -760,6 +763,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
             return
         }
         apply(snapshot, fromOperation: operation)
+        if snapshot.state == .entitled { syncTracker.markPending() }
         invite.purchaseDidFinish(entitled: snapshot.state == .entitled)
     }
 
@@ -775,6 +779,7 @@ final class PaywallModel: ObservableObject, SessionScoped {
         endOperation(operation)
         guard epoch == sessionEpoch else { return }
         apply(snapshot, fromOperation: operation)
+        if snapshot.state == .entitled { syncTracker.markPending() }
     }
 
     func select(_ productID: String) {

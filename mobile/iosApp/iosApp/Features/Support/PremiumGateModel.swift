@@ -79,9 +79,8 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     private(set) var isSessionResolved = false
     private var cancellable: AnyCancellable?
     private let entitlementSync: () async throws -> Void
-    /// A purchase, restore or sign-in made this Account entitled on the device; the server may not know
-    /// yet. Cleared by a successful sync, set again by a 402 for an entitled customer.
-    private(set) var entitlementSyncPending = false
+    private let syncTracker: EntitlementSyncTracker
+    var entitlementSyncPending: Bool { syncTracker.isPending }
     private var startTask: Task<Void, Never>?
 
     init(
@@ -91,8 +90,10 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         purchasesConfiguredOverride: @escaping () -> Bool?
             = { PremiumGateDebugOverride.purchasesConfigured },
         entitlementSync: @escaping () async throws -> Void
-            = { try await ServiceLocator.makePoseAPIService().syncEntitlement() }
+            = { try await ServiceLocator.makePoseAPIService().syncEntitlement() },
+        syncTracker: EntitlementSyncTracker = .shared
     ) {
+        self.syncTracker = syncTracker
         self.entitlementSync = entitlementSync
         self.gateway = gateway
         self.boundary = boundary
@@ -108,9 +109,6 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         cancellable = gateway.snapshots.sink { [weak self] snapshot in
             guard let self else { return }
             self.observeProviderContext()
-            if snapshot.state == .entitled, self.entitlement != .entitled {
-                self.entitlementSyncPending = true
-            }
             self.entitlement = snapshot.state
         }
         // Adoption is what subscribes the reset; the boundary itself is not replayed, so the current
@@ -243,13 +241,13 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     }
 
     /// Tells the server about a purchase it may not have seen, before the next submit. True when nothing
-    /// is pending or the sync landed; false when it failed (the pending flag stays, so the next tap
-    /// tries again and the caller shows "activating" instead of a paywall).
+    /// is pending or the sync landed; false when it failed (the flag stays, so the next call tries again).
+    /// Callers go on regardless: the server re-reads RevenueCat itself, and only its 402 says "wait".
     func syncEntitlementIfNeeded() async -> Bool {
         guard entitlementSyncPending else { return true }
         do {
             try await entitlementSync()
-            entitlementSyncPending = false
+            syncTracker.clear()
             return true
         } catch {
             return false
@@ -258,7 +256,7 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
 
     /// The server declined an entitled customer: its view is behind, so the next tap syncs again.
     func markEntitlementSyncPending() {
-        entitlementSyncPending = true
+        syncTracker.markPending()
     }
 
     // MARK: - Session scope
@@ -275,7 +273,7 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     func resetForSessionChange(_ event: SessionEvent) {
         isSignedIn = (event == .signedIn)
         isSessionResolved = true
-        entitlementSyncPending = false
+        syncTracker.clear()
         // UNKNOWN, never a confirmed "no" (P1): the next Account's answer has not arrived, and holding
         // `.notEntitled` here is what paywalled a subscriber who switched accounts.
         if entitlement != .unconfigured {
@@ -284,6 +282,17 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         // The provider still holds the previous Account until the coordinator's clear lands.
         hasObservedEmptyLinkSinceSessionChange = false
     }
+}
+
+/// Whether the server may not know about a purchase yet. Set only by a purchase or restore that succeeded
+/// in this session and by a 402 for a customer the app sees as entitled — never by the entitlement read at
+/// launch or sign-in, so an ordinary subscriber is never held up by a sync.
+@MainActor
+final class EntitlementSyncTracker {
+    static let shared = EntitlementSyncTracker()
+    private(set) var isPending = false
+    func markPending() { isPending = true }
+    func clear() { isPending = false }
 }
 
 /// The camera is free: its shutter never asks for the paywall. `CameraViewModel` still takes a gate,
