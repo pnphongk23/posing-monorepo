@@ -162,6 +162,7 @@ enum CameraSafeArea {
 /// the maths outside the view is what lets a test assert the framing without a camera.
 struct CameraCanvas: View {
     @ObservedObject var model: CameraViewModel
+    @State private var guideLoading = GuideLoadingTracker()
     /// The reference currently up, if any. A value, not a binding: the canvas only draws it, and a pick is
     /// what changes it.
     let guide: NativePose?
@@ -220,6 +221,7 @@ struct CameraCanvas: View {
                         guideOverlay(for: guide)
                             .frame(width: guideFrame.width, height: guideFrame.height)
                             .position(x: guideFrame.midX, y: guideFrame.midY)
+                        loadingLabel(for: guide, in: guideFrame)
                     }
                     .frame(width: frame.width, height: frame.height)
                     // Clip *before* positioning: `.position` makes a view take all the space it is offered, so
@@ -298,6 +300,18 @@ struct CameraCanvas: View {
         )
     }
 
+    /// "Loading outline" while the guide's line art downloads. It follows the guide's offset so it stays on
+    /// the dashed frame, but not its flip, rotation, scale or opacity.
+    @ViewBuilder
+    private func loadingLabel(for guide: NativePose, in guideFrame: CGRect) -> some View {
+        if guideLoading.isLoading(guide.cameraGuideURL) {
+            GuideLoadingLabel()
+                .frame(width: guideFrame.width, height: guideFrame.height)
+                .position(x: guideFrame.midX, y: guideFrame.midY)
+                .offset(model.guideTransform.applying(guideGestureDelta).offset)
+        }
+    }
+
     @ViewBuilder
     private func guideOverlay(for guide: NativePose) -> some View {
         let placement = model.guideTransform.applying(guideGestureDelta)
@@ -305,8 +319,8 @@ struct CameraCanvas: View {
             if let url = guide.cameraGuideURL {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
-                    .placeholder { guideFallback(for: guide) }
-                    .onFailureView { guideFallback(for: guide) }
+                    .placeholder { loadingStandIn(for: url) }
+                    .onFailureView { noOutlineStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
                     // The extracted pose is line art on a transparent background, so it is drawn as
                     // a template and the Line colour setting becomes its stroke colour.
@@ -315,7 +329,7 @@ struct CameraCanvas: View {
                     }
                     .foregroundColor(model.guideLineColor.color)
             } else {
-                guideFallback(for: guide)
+                noOutlineStandIn(for: guide)
             }
         }
         .opacity(model.guideOpacity)
@@ -327,11 +341,21 @@ struct CameraCanvas: View {
         .accessibilityHidden(true)
     }
 
-    /// Same stand-in the `AsyncImage` placeholder used before the guide asset loads. The stroke follows the
-    /// guide-adjust sheet's Line colour.
-    private func guideFallback(for guide: NativePose) -> StickFigureView {
+    /// Stand-in while the line art downloads: a pulsing outline-shaped frame. Its label is drawn by the
+    /// canvas, outside the guide's flip, rotation and opacity.
+    private func loadingStandIn(for url: URL) -> some View {
+        GuideLoadingFrame(color: model.guideLineColor.color)
+            .onAppear { guideLoading.began(url) }
+            .onDisappear { guideLoading.ended(url) }
+    }
+
+    /// Stand-in when there is no outline to draw (no URL, or the download failed): a small, thin, faint
+    /// stick figure in the Line colour.
+    private func noOutlineStandIn(for guide: NativePose) -> some View {
         StickFigureView(kind: .resolve(name: guide.name, category: guide.category, index: 0),
-                        lineColor: model.guideLineColor.color)
+                        lineColor: model.guideLineColor.color,
+                        strokeScale: GuideFallbackStyle.strokeScale, size: GuideFallbackStyle.figureSize)
+            .opacity(GuideFallbackStyle.opacity)
     }
 
     /// The camera's permission state on the shared 72 pt panel — one clean accent-tint circle, title, copy
@@ -372,5 +396,65 @@ struct CameraFramingGrid: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// The approved look of the no-outline stand-in: small, thin and faint.
+enum GuideFallbackStyle {
+    static let figureSize: CGFloat = 0.5
+    static let strokeScale: CGFloat = 0.4
+    static let opacity: Double = 0.45
+}
+
+/// Which guide URL is still downloading. Keyed by URL, not a flag: when the pose changes mid-load the
+/// new placeholder can appear before the old one disappears, and the old one's exit must not clear the
+/// new one's state.
+struct GuideLoadingTracker: Equatable {
+    private var url: URL?
+
+    mutating func began(_ url: URL) { self.url = url }
+
+    mutating func ended(_ url: URL) {
+        if self.url == url { self.url = nil }
+    }
+
+    func isLoading(_ url: URL?) -> Bool { url != nil && self.url == url }
+}
+
+/// The loading stand-in: an outline-shaped dashed frame that pulses (held still under Reduce Motion).
+private struct GuideLoadingFrame: View {
+    let color: Color
+    @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: AP.Radius.radius24, style: .continuous)
+            .strokeBorder(color, style: StrokeStyle(lineWidth: 2, dash: [6, 8]))
+            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+            .padding(.horizontal, AP.Space.space48)
+            .opacity(APSkeleton.opacity(isPulsing: isPulsing, reduceMotion: reduceMotion))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: APSkeleton.pulseDuration).repeatForever(autoreverses: true)) {
+                    isPulsing = true
+                }
+            }
+    }
+}
+
+/// "Loading outline" on a scrim so it reads on the dark camera and on a bright preview; it follows
+/// Dynamic Type and wraps instead of clipping. It is drawn outside the guide's flip, rotation and
+/// opacity so it is never mirrored or faded by them; it does follow the guide's offset, so it stays on
+/// the frame after the guide has been moved.
+private struct GuideLoadingLabel: View {
+    var body: some View {
+        Text("Loading outline")
+            .font(AP.Font.supporting)
+            .foregroundStyle(AP.Color.primaryText)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, AP.Space.space16)
+            .padding(.vertical, AP.Space.space8)
+            .background(AP.Color.scrim, in: RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous))
+            .padding(.horizontal, AP.Space.space16)
     }
 }
