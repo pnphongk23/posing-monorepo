@@ -1,7 +1,70 @@
 import SwiftUI
 
+/// The shell's destinations. `create`, `library` and `explore` are the three tabs in the dock's pill;
+/// `camera` is the round button beside it and is never a selected pill.
 enum AppTab: Hashable {
-    case poses, camera, gallery
+    case create, library, explore, camera
+
+    /// The tabs drawn in the dock's pill, left to right. Create is the Add pose flow's home, so it
+    /// disappears with the remote extraction flag instead of leading to a dead screen.
+    static func pillTabs(extractEnabled: Bool) -> [AppTab] {
+        extractEnabled ? [.create, .library, .explore] : [.library, .explore]
+    }
+}
+
+/// Which tab the app shows, given the remote extraction flag. Pure, so "flag off lands on Explore" is
+/// asserted without a screen.
+enum AppTabRouting {
+    /// Where a fresh launch lands: Create, or Explore while Create is hidden.
+    static func launchTab(extractEnabled: Bool) -> AppTab {
+        extractEnabled ? .create : .explore
+    }
+
+    /// The tab to actually show for a requested one: Create is unreachable while the flag is off.
+    static func resolved(_ tab: AppTab, extractEnabled: Bool) -> AppTab {
+        tab == .create && !extractEnabled ? .explore : tab
+    }
+}
+
+/// Where the camera goes back to. The camera is a tab, so opening it tears down the stack it was
+/// opened from; this remembers which content tab that was and which tab has to re-push a pose detail.
+struct APCameraReturn: Equatable {
+    /// The last content tab shown before the camera, so Close lands back on it.
+    private(set) var lastContentTab: AppTab
+    /// The tab whose stack re-pushes the detail the camera was opened from.
+    private(set) var resumeTab: AppTab
+
+    init(launchTab: AppTab) {
+        lastContentTab = launchTab
+        resumeTab = launchTab
+    }
+
+    /// The selected tab moved. The camera itself is not a place to return to.
+    mutating func tabChanged(to tab: AppTab) {
+        if tab != .camera { lastContentTab = tab }
+    }
+
+    /// "Use this pose" from a detail: closing has to re-push that detail on this same tab.
+    mutating func openedFromDetail() {
+        resumeTab = lastContentTab
+    }
+
+    /// Close was pressed: the tab to show, which is also the one that re-pushes the detail.
+    mutating func closed(extractEnabled: Bool) -> AppTab {
+        let destination = AppTabRouting.resolved(lastContentTab, extractEnabled: extractEnabled)
+        resumeTab = destination
+        return destination
+    }
+
+    /// Create disappeared while the camera was up: fall back to a tab that still exists.
+    mutating func extractionFlagChanged(extractEnabled: Bool) {
+        lastContentTab = AppTabRouting.resolved(lastContentTab, extractEnabled: extractEnabled)
+    }
+
+    /// The detail `tab` has to re-push: only the tab the camera came from takes it.
+    func resumePose(for tab: AppTab, slot: PosesResumeSlot) -> CameraPoseRequest? {
+        resumeTab == tab ? slot.targetToRestore : nil
+    }
 }
 
 struct RootNavigation<Content: View>: View {

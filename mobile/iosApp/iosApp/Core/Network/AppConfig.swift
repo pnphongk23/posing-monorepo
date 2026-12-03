@@ -141,10 +141,16 @@ final class AppConfig: @unchecked Sendable {
         return _isExtractPoseEnabled
     }
 
+    /// Posted (on the calling thread) when the extraction flag moves, so the shell can show or hide
+    /// the Create tab the moment the remote config lands instead of at the next launch.
+    static let extractPoseDidChange = Notification.Name("AppConfig.extractPoseDidChange")
+
     func applyExtractPoseEnabled(_ enabled: Bool) {
         lock.lock()
+        let changed = _isExtractPoseEnabled != enabled
         _isExtractPoseEnabled = enabled
         lock.unlock()
+        if changed { NotificationCenter.default.post(name: Self.extractPoseDidChange, object: nil) }
     }
 
     var isPaywallEnabled: Bool {

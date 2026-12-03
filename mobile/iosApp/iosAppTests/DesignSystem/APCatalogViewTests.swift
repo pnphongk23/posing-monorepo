@@ -7,7 +7,7 @@ import XCTest
 final class APCatalogViewTests: XCTestCase {
     private let canvas: UInt32 = 0xF4F1E8 // secondaryBackground
     private let surface: UInt32 = 0xFFFFFF
-    private let selectedFill: UInt32 = 0x24211E
+    private let selectedFill: UInt32 = 0xFAE0E7
 
     private func pose() -> NativePose {
         NativePose(
@@ -22,45 +22,39 @@ final class APCatalogViewTests: XCTestCase {
 
     // MARK: - Dock geometry
 
-    @MainActor func testDockTabsSitInSymmetricSlotsAroundTheShutter() {
-        let probe = APViewProbe(dockCanvas(active: .poses), size: CGSize(width: 393, height: 140))
-        defer { probe.tearDown() }
-        let poses = probe.capture()
+    @MainActor func testDockTabsFillThreeEqualSlotsBesideTheCameraButton() {
+        let create = APViewProbe(dockCanvas(active: .create), size: CGSize(width: 393, height: 140))
+        defer { create.tearDown() }
+        let createPaint = create.capture()
 
-        guard let pillRow = widestRun(of: surface, in: poses),
-              let posesPill = run(of: selectedFill, inRow: pillRow.row, of: poses) else {
+        guard let pillRow = widestRun(of: surface, in: createPaint),
+              let createFill = run(of: selectedFill, inRow: pillRow.row + 10, of: createPaint) else {
             return XCTFail("dock pill or selected fill not painted")
         }
 
-        // Compact: the selected fill hugs the icon + label instead of filling its whole half.
-        XCTAssertGreaterThan(posesPill.width, 44, "the selected pill must still hold a 44 pt target")
-        XCTAssertLessThan(
-            posesPill.width, 110,
-            "the selected fill must hug its content, painted \(posesPill.width) pt of a \(pillRow.width) pt pill"
-        )
+        // Three equal slots: the selected fill covers its slot and the pill leaves room for the camera
+        // button on its right, so it does not span the screen.
+        let slot = (pillRow.width - 2 * NeoDockTabBar.pillInset) / 3
+        XCTAssertEqual(createFill.width, slot, accuracy: 3, "the selected fill must cover one third of the pill")
+        XCTAssertEqual(createFill.midX, CGFloat(pillRow.minX) + NeoDockTabBar.pillInset + slot / 2, accuracy: 2)
+        XCTAssertLessThan(CGFloat(pillRow.maxX), 393 - 16 - NeoDockTabBar.shutterDiameter, "the camera button owns the right edge")
 
-        // Symmetric slots: the Poses pill centres in the space the shutter leaves on its left.
-        let slot = (pillRow.width - 2 * NeoDockTabBar.pillInset - NeoDockTabBar.shutterSlot) / 2
-        let expectedCentre = CGFloat(pillRow.minX) + NeoDockTabBar.pillInset + slot / 2
-        XCTAssertEqual(
-            posesPill.midX, expectedCentre, accuracy: 2,
-            "Poses pill centre \(posesPill.midX) should sit at \(expectedCentre) inside the pill"
-        )
-
-        // Mirror: with Gallery selected its pill lands at the mirrored position, so neither tab is
-        // pulled towards the shutter.
-        let mirrored = probe.render(dockCanvas(active: .gallery))
-        guard let mirroredRow = widestRun(of: surface, in: mirrored),
-              let galleryPill = run(of: selectedFill, inRow: mirroredRow.row, of: mirrored) else {
-            return XCTFail("gallery selected fill not painted")
+        // Mirror: Explore's fill lands the same distance from the right end as Create's from the left.
+        let explore = create.render(dockCanvas(active: .explore))
+        guard let exploreRow = widestRun(of: surface, in: explore),
+              let exploreFill = run(of: selectedFill, inRow: exploreRow.row + 10, of: explore) else {
+            return XCTFail("explore selected fill not painted")
         }
-        XCTAssertEqual(mirroredRow.midX, pillRow.midX, accuracy: 1, "the pill must not move between states")
+        XCTAssertEqual(exploreRow.midX, pillRow.midX, accuracy: 1, "the pill must not move between states")
         XCTAssertEqual(
-            galleryPill.midX,
-            mirroredRow.midX + (mirroredRow.midX - posesPill.midX),
-            accuracy: 2,
-            "Gallery pill \(galleryPill.midX) must mirror the Poses pill around the shutter"
+            exploreFill.midX, exploreRow.midX + (exploreRow.midX - createFill.midX), accuracy: 2,
+            "Explore's fill must mirror Create's around the Library slot"
         )
+    }
+
+    func testPillTabsDropCreateWhileExtractionIsOff() {
+        XCTAssertEqual(AppTab.pillTabs(extractEnabled: true), [.create, .library, .explore])
+        XCTAssertEqual(AppTab.pillTabs(extractEnabled: false), [.library, .explore])
     }
 
     @MainActor private func dockCanvas(active: AppTab) -> some View {

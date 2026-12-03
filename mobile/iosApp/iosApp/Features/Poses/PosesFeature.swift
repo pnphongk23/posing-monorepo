@@ -927,8 +927,7 @@ struct PosesScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Multi-select category chips over the loaded catalogue (design B: one accent, one neutral).
     @State private var categoryFilter = APCategoryFilter()
-    /// The labelled "More" menu: Add pose, Jobs, Saved live here now, so the header keeps three
-    /// 44 pt actions instead of five (`01-nav-map` "Poses header" / "More menu").
+    /// The labelled "More" menu (Settings): the header keeps three 44 pt actions (`01-nav-map` "Poses header" / "More menu").
     @State private var showsMoreMenu = false
     /// The Search workspace is presented **in place** instead of being pushed on the stack.
     ///
@@ -1208,16 +1207,8 @@ struct PosesScreen: View {
 
     private var moreMenuCard: some View {
         APMoreMenu(
-            jobsActiveCount: jobsService.activeCount,
-            isSignedIn: session.isSignedIn,
-            isJobsEnabled: JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled),
-            savedDestination: AppConfig.shared.isAccountFeatureEnabled
-                ? AnyView(SavedPosesScreen(model: model, onTryPose: onTryPose))
-                : nil,
             settingsDestination: AnyView(SettingsScreen(posesModel: model, onTryPose: onTryPose)),
             maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 296,
-            onJobs: openJobs,
-            onSavedTapped: { setShowsMoreMenu(false) },
             onSettingsTapped: { setShowsMoreMenu(false) }
         )
     }
@@ -1243,16 +1234,6 @@ struct PosesScreen: View {
             pendingSignIn = .addPose
         case .waitForSession:
             break
-        }
-    }
-
-    private func openJobs() {
-        guard JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
-        setShowsMoreMenu(false)
-        if session.isSignedIn {
-            route = .jobs(.processing)
-        } else {
-            pendingSignIn = .openJobs
         }
     }
 
