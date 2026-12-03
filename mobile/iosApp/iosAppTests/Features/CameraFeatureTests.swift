@@ -510,6 +510,115 @@ final class CameraFeatureTests: XCTestCase {
         XCTAssertEqual(StickFigurePose.resolve(name: "Dancing", category: "", index: 0), .dancing)
     }
 
+    func testSeatedPoseNamesDoNotResolveToAStandingFigure() {
+        for name in ["Pose Compilation 13 - Block Side-Sit", "Pose Compilation 07 - Windowsill Side-Sit",
+                     "Ground Sit Asymmetric", "Sitting", "Seated Twist"] {
+            XCTAssertEqual(StickFigurePose.resolve(name: name, category: "", index: 0), .sitting, name)
+        }
+        XCTAssertEqual(StickFigurePose.resolve(name: "Pose 3", category: "Sitting", index: 0), .sitting)
+    }
+
+    func testWordsThatMerelyContainSitAreNotSeated() {
+        XCTAssertEqual(StickFigurePose.resolve(name: "Opposite Hands", category: "", index: 0), .standing)
+        XCTAssertEqual(StickFigurePose.resolve(name: "Position 4", category: "", index: 2), .armsUp)
+    }
+
+    func testStandingWinsOverSitForSitToStand() {
+        XCTAssertEqual(StickFigurePose.resolve(name: "Sit to Stand", category: "", index: 0), .standing)
+    }
+
+    /// Changing pose mid-download: the new placeholder can appear before the old one disappears. The old
+    /// one's exit must not clear the label the new pose is still waiting on.
+    func testLoadingLabelSurvivesTheOldPlaceholderLeavingAfterThePoseChanged() throws {
+        let first = try XCTUnwrap(URL(string: "https://cdn.example.com/a/skeleton.png"))
+        let second = try XCTUnwrap(URL(string: "https://cdn.example.com/b/skeleton.png"))
+        var tracker = GuideLoadingTracker()
+
+        tracker.began(first)
+        XCTAssertTrue(tracker.isLoading(first))
+        tracker.began(second)
+        tracker.ended(first)
+
+        XCTAssertTrue(tracker.isLoading(second), "the second pose is still downloading")
+        XCTAssertFalse(tracker.isLoading(first))
+        tracker.ended(second)
+        XCTAssertFalse(tracker.isLoading(second), "its own exit does clear it")
+        XCTAssertFalse(tracker.isLoading(nil), "no URL is never a download")
+    }
+
+    func testEveryStickFigureIsCentredInItsBox() {
+        for pose in StickFigurePose.allCases {
+            let head = pose.head
+            var xs = [head.center.x - head.radius, head.center.x + head.radius]
+            for (start, end) in pose.lines { xs += [start.x, end.x] }
+            let centre = (xs.min()! + xs.max()!) / 2
+            XCTAssertEqual(centre, 12, accuracy: 0.5, "\(pose) sits off-centre in its 24-wide box")
+        }
+    }
+
+    /// No outline at all: the faint stick figure, no "Loading outline" label and no dashed frame.
+    func testGuideWithoutALineArtURLDrawsTheFaintFigureAndNoLoadingLabel() throws {
+        let pose = NativePose(id: "no-art", name: "Side-Sit", category: "", imageURL: nil,
+                              instructions: [], isSaved: false, guideURL: nil)
+        let image = try XCTUnwrap(renderCamera(guide: pose, placement: GuideTransform()))
+        let bytes = try XCTUnwrap(rgbaBytes(of: image))
+
+        XCTAssertEqual(labelInk(bytes), 0, "the label's bright text is absent")
+        let faint = faintInk(bytes)
+        XCTAssertGreaterThan(faint.count, 60, "the stick figure is drawn")
+        XCTAssertLessThan(faint.width, 110, "small: well inside the guide frame, not the 3:4 dashed frame")
+    }
+
+    /// A download that fails: once Kingfisher gives up the placeholder (and its label) is replaced by the
+    /// faint figure.
+    func testGuideWhoseDownloadFailsEndsOnTheFaintFigureWithoutTheLabel() async throws {
+        let missing = URL(fileURLWithPath: "/nonexistent/aipose-guide-\(UUID().uuidString).png")
+        let pose = NativePose(id: "gone", name: "Side-Sit", category: "", imageURL: nil,
+                              instructions: [], isSaved: false, guideURL: missing)
+
+        // One live host in a window, redrawn until Kingfisher reports the failure: rebuilding the view every
+        // pass would restart the download each time and never get past the placeholder.
+        var guide: NativePose? = pose
+        let model = CameraViewModel()
+        model.coordinator.onPermissionResult(.authorized)
+        model.setGuideLineColor(.white)
+        model.setGuideOpacity(1)
+        let size = CGSize(width: 390, height: 1_000)
+        let host = UIHostingController(rootView: CameraScreen(
+            guide: Binding(get: { guide }, set: { guide = $0 }),
+            poseService: PreviewPoseService(),
+            model: model
+        ))
+        host.overrideUserInterfaceStyle = .dark
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func snapshot() throws -> (bytes: [UInt8], width: Int, height: Int) {
+            host.view.layoutIfNeeded()
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+                host.view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
+            }
+            return try XCTUnwrap(rgbaBytes(of: image))
+        }
+
+        // The placeholder's dashed frame is mid-grey ink too, so only the small figure (not the 3:4 frame)
+        // and no label counts as "the failure landed".
+        func endedOnFigure(_ bytes: (bytes: [UInt8], width: Int, height: Int)) -> Bool {
+            let faint = faintInk(bytes)
+            return labelInk(bytes) == 0 && faint.count > 60 && faint.width < 110
+        }
+        var bytes = try snapshot()
+        for _ in 0..<50 where !endedOnFigure(bytes) {
+            try await Task.sleep(nanoseconds: 100_000_000)
+            bytes = try snapshot()
+        }
+
+        XCTAssertTrue(endedOnFigure(bytes), "after the failure: the faint figure, no dashed frame, no label")
+    }
+
     func testStickFigureMatchesCategoryWhenNameIsOpaque() {
         XCTAssertEqual(StickFigurePose.resolve(name: "Pose 12", category: "Jumping", index: 0), .jumping)
     }
@@ -647,6 +756,30 @@ final class CameraFeatureTests: XCTestCase {
                                       y: sumY / Double(result.whiteCount))
         }
         return result
+    }
+
+    /// Bright ink in the guide band only (the camera chrome's white text sits outside it): the loading label's text.
+    private func labelInk(_ pixels: (bytes: [UInt8], width: Int, height: Int)) -> Int {
+        strokes(pixels, rows: Int(Double(pixels.height) * 0.22)..<Int(Double(pixels.height) * 0.78)).whiteCount
+    }
+
+    /// Mid-grey ink inside the guide band: the faint stick figure (white at 45%) shows up here, while the
+    /// loading label's text is bright enough to be counted by `labelInk` instead.
+    private func faintInk(_ pixels: (bytes: [UInt8], width: Int, height: Int)) -> (count: Int, width: Int) {
+        var count = 0
+        var minCol = Int.max
+        var maxCol = Int.min
+        for row in Int(Double(pixels.height) * 0.22)..<Int(Double(pixels.height) * 0.78) {
+            for col in Int(Double(pixels.width) * 0.2)..<Int(Double(pixels.width) * 0.8) {
+                let index = (row * pixels.width + col) * 4
+                guard pixels.bytes[index] > 70, pixels.bytes[index] < 190,
+                      pixels.bytes[index + 1] > 70, pixels.bytes[index + 2] > 70 else { continue }
+                count += 1
+                minCol = min(minCol, col)
+                maxCol = max(maxCol, col)
+            }
+        }
+        return (count, count == 0 ? 0 : maxCol - minCol)
     }
 
     private func fixtureDirectory() -> URL {
