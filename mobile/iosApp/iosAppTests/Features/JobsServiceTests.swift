@@ -593,6 +593,39 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertEqual(countAfterStop, countAfterStart, "stopPolling must halt further requests")
     }
 
+    func testResumingPollingWithFreshDataDoesNotRefreshAgain() async {
+        let requestCount = Counter()
+        MockURLProtocol.requestHandler = { request in
+            requestCount.increment()
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let clock = TestClock()
+        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now })
+
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 1)
+
+        // Pushing a detail stops polling; popping back one second later restarts it.
+        service.stopPolling()
+        clock.advance(1)
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 1, "data one second old is fresh: no refresh, no .loading flash")
+        XCTAssertEqual(service.loadState, .loaded)
+
+        // Back after the poll interval has passed: the data is stale, so it refreshes at once.
+        service.stopPolling()
+        clock.advance(10)
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 2)
+        service.stopPolling()
+    }
+
     func testSessionTeardownStopsPollingAndClearsState() async {
         MockURLProtocol.requestHandler = { request in
             return (
@@ -725,4 +758,11 @@ private final class Counter: @unchecked Sendable {
         defer { lock.unlock() }
         return count
     }
+}
+
+private final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current = Date(timeIntervalSince1970: 1_800_000_000)
+    var now: Date { lock.lock(); defer { lock.unlock() }; return current }
+    func advance(_ seconds: TimeInterval) { lock.lock(); current += seconds; lock.unlock() }
 }

@@ -216,13 +216,17 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     /// the rows and a request that crossed it can no longer write.
     private let scope: SessionScope
     private var pollingTask: Task<Void, Never>?
+    private let now: @Sendable () -> Date
+    private var lastRefreshAt: Date?
 
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
-        boundary: SessionBoundary = ServiceLocator.sessionBoundary
+        boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.api = api
         self.boundary = boundary
+        self.now = now
         self.scope = SessionScope.of(boundary)
         scope.adopt(self)
     }

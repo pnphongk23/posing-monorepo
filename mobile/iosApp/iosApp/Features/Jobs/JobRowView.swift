@@ -63,6 +63,10 @@ struct JobRowView: View {
 
     private static let thumbnailSize: CGFloat = 56
 
+    /// What the thumbnail decodes through.
+    @MainActor
+    static var thumbnailProcessor: ImageProcessor { DefaultImageProcessor.default }
+
     var body: some View {
         HStack(alignment: .top, spacing: AP.Space.space12) {
             thumbnailView
