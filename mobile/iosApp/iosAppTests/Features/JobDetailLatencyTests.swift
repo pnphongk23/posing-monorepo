@@ -150,7 +150,9 @@ final class JobDetailLatencyTests: XCTestCase {
             context.fill(CGRect(x: 0, y: 0, width: 2688, height: 3584))
         }
 
-        let processed = JobRowView.thumbnailProcessor.process(
+        // The processor the row's image request actually carries, not just the helper it is built from.
+        let requested = JobRowView.thumbnail(url: URL(string: "https://api.test/img/thumb.png")!)
+        let processed = requested.options.processor.process(
             item: .data(source), options: KingfisherParsedOptionsInfo([.scaleFactor(3)])
         )
 
