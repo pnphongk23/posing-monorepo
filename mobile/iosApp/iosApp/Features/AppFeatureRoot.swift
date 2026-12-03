@@ -93,6 +93,7 @@ struct AppFeatureRoot: View {
     /// FEAT-011: the capture gate's live inputs. One instance for the app, so the camera and any
     /// other entry point read the same entitlement (and the same session-scoped reset).
     @StateObject private var premiumGate = PremiumGateModel()
+    private let freeCameraGate = FreeCameraGate()
     /// One presenter for the paywall: the camera asks for it, the root shows it. No event bus. The
     /// state is a small pure model (`PaywallPresentation`), so "one sheet, dismissed once" is tested
     /// without a sheet.
@@ -131,6 +132,11 @@ struct AppFeatureRoot: View {
     var body: some View {
         screenContent
             .environment(\.apBrowsePoses, APBrowsePosesAction { showPosesCatalogue() })
+            // Create pose is the paid action: Add pose asks here before it uploads.
+            .environment(\.createPoseGate, CreatePoseGate(
+                needsPaywall: { premiumGate.createPoseNeedsPaywall },
+                showPaywall: { paywall.send(.createPoseRequested) }
+            ))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AIPoseColor.background.ignoresSafeArea())
             .onAppear {
@@ -265,10 +271,8 @@ struct AppFeatureRoot: View {
                         librarySegment = .shots
                         tab = .library
                     },
-                    // The shutter's paid-action gate (`PremiumGate`): the decision itself lives in
-                    // `CameraViewModel.capture()`, ahead of camera readiness.
-                    premiumGate: premiumGate,
-                    onPremiumRequired: { paywall.send(.shutterRequested) }
+                    // The camera is free: the shutter never asks for the paywall. Premium gates Create pose.
+                    premiumGate: freeCameraGate
                 )
                 // Reads the remembered pose while the screen comes up, and revalidates it on every
                 // Home entry (deleted / unsaved since it was used): a dock entry opened before the

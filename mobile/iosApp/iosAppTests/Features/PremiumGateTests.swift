@@ -185,8 +185,8 @@ final class PremiumGateTests: XCTestCase {
 
     func testASecondShutterPressDoesNotStackASecondSheet() {
         var presentation = PaywallPresentation()
-        presentation.send(.shutterRequested)
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
+        presentation.send(.createPoseRequested)
 
         XCTAssertTrue(presentation.isPresented)
         XCTAssertEqual(presentation.automaticDismissals, 0)
@@ -196,7 +196,7 @@ final class PremiumGateTests: XCTestCase {
     /// later pushes repeat the same state, and no capture fired on the user's behalf.
     func testConfirmedEntitlementDismissesTheSheetExactlyOnce() {
         var presentation = PaywallPresentation()
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
 
         presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertFalse(presentation.isPresented)
@@ -210,7 +210,7 @@ final class PremiumGateTests: XCTestCase {
     /// being signed in.
     func testAGuestEntitlementClosesTheSheet() {
         var presentation = PaywallPresentation()
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
         presentation.send(.gateSettled(entitlement: .entitled))
 
         XCTAssertFalse(presentation.isPresented)
@@ -220,14 +220,14 @@ final class PremiumGateTests: XCTestCase {
     /// After a dismissal the camera is usable again: the next gated press re-opens the sheet.
     func testTheCameraStaysUsableAfterDismissal() {
         var presentation = PaywallPresentation()
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
         presentation.send(.gateSettled(entitlement: .notEntitled))
         XCTAssertTrue(presentation.isPresented, "an unconfirmed/denied state leaves the sheet up")
 
         presentation.send(.userDismissed)
         XCTAssertFalse(presentation.isPresented)
 
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
         XCTAssertTrue(presentation.isPresented, "the next gated press still reaches the paywall")
     }
 
@@ -238,7 +238,7 @@ final class PremiumGateTests: XCTestCase {
         presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertEqual(presentation.automaticDismissals, 0)
 
-        presentation.send(.shutterRequested)
+        presentation.send(.createPoseRequested)
         presentation.send(.userDismissed)
         presentation.send(.gateSettled(entitlement: .entitled))
         XCTAssertEqual(presentation.automaticDismissals, 0)

@@ -74,7 +74,8 @@ struct APIClient: Sendable {
                let error = envelope.error {
                 throw PoseAPIError(
                     code: error.code ?? String(http.statusCode),
-                    message: error.message ?? "Server error: \(http.statusCode)"
+                    message: error.message ?? "Server error: \(http.statusCode)",
+                    quota: error.quota ?? envelope.quota
                 )
             }
             throw PoseAPIError(

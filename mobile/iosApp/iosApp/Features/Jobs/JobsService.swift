@@ -9,6 +9,10 @@ enum JobsError: LocalizedError, Sendable, Equatable {
     case invalidMetadata
     case extractPoseDisabled
     case notFound
+    /// `402 PREMIUM_REQUIRED`: the server holds no entitlement for this Account.
+    case premiumRequired
+    /// `429 CREATE_QUOTA_EXCEEDED`: this month's allowance is spent.
+    case quotaExceeded(CreateQuota?)
     case serverError(String)
 
     var errorDescription: String? {
@@ -27,6 +31,10 @@ enum JobsError: LocalizedError, Sendable, Equatable {
             return "Pose extraction is currently disabled."
         case .notFound:
             return "Job not found."
+        case .premiumRequired:
+            return "Premium is needed to create poses."
+        case .quotaExceeded(let quota):
+            return CreateQuotaCopy.limitReached(quota)
         case .serverError(let message):
             return message
         }
@@ -411,6 +419,10 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
                 throw JobsError.imageTooLarge
             case "INVALID_METADATA":
                 throw JobsError.invalidMetadata
+            case CreateErrorCodes.premiumRequired, "402":
+                throw JobsError.premiumRequired
+            case CreateErrorCodes.quotaExceeded, "429":
+                throw JobsError.quotaExceeded(apiError.quota)
             default:
                 throw JobsError.serverError(apiError.message)
             }

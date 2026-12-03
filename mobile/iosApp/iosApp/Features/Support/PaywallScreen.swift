@@ -85,7 +85,7 @@ enum PaywallSignInOption: String, CaseIterable, Identifiable {
 /// computed from those packages by `PaywallMoney`, so no price is ever typed into the UI.
 ///
 /// Layout is the approved CRO variant C: a full-bleed hero with the status-bar scrim, the
-/// "Pick a pose. Match it. Shoot." headline, the three free/free/paid steps, the two plan cards, the
+/// "Turn any photo into a pose" headline, the four benefit lines, the two plan cards, the
 /// auto-renew disclosure and a pinned purchase region (account line, CTA, Restore/Terms/Privacy).
 /// Every state — loading, offline, purchase error, restore error, signed out — keeps those
 /// disclosures on screen.
@@ -124,7 +124,7 @@ struct PaywallScreen: View {
         // The app passes the shared holder: its launch prefetch is what fills the cards before the wall is
         // shown. Tests build `PaywallModel` themselves and get a holder of their own.
         model: @autoclosure @escaping () -> PaywallModel = PaywallModel(offerings: .shared),
-        trigger: PaywallTrigger = .shutter,
+        trigger: PaywallTrigger = .createPose,
         invite: PostPurchaseInvite = .shared
     ) {
         _model = StateObject(wrappedValue: model())
@@ -246,23 +246,19 @@ struct PaywallScreen: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Steps 1–2 are free and step 3 is paid, which is exactly what the gate does: the live guide is
-    /// free, only the shutter needs Premium. No copy may imply the guide itself is paid.
-    ///
-    /// One line per step instead of a title stacked over its detail: the same two verbatim strings,
-    /// drawn at caption size, take about half the height, and the purchase region needs that height
-    /// on an SE. They wrap rather than truncate at the narrow and Accessibility sizes.
+    /// The benefits of Premium, one line each. Creating poses is what is paid; the camera is not, and
+    /// the last line says so. Lines wrap rather than truncate at the narrow and Accessibility sizes.
     private var stepsBlock: some View {
         VStack(alignment: .leading, spacing: AP.Space.space4) {
             ForEach(PaywallPlanCopy.steps) { step in
                 HStack(alignment: .top, spacing: AP.Space.space8) {
                     stepBadge(step)
-                    Text(stepLine(step))
+                    stepLine(step)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(step.id). \(step.title). \(step.detail)")
+                .accessibilityLabel(step.title)
                 .apIdentifier(step.isPremium ? PaywallAccessibilityID.benefit : nil)
             }
         }
@@ -274,25 +270,17 @@ struct PaywallScreen: View {
         .accessibilityIdentifier(PaywallAccessibilityID.steps)
     }
 
-    /// Title in the ink, detail in the secondary ink after an em dash, one paragraph per step.
-    private func stepLine(_ step: PaywallPlanCopy.Step) -> AttributedString {
-        var title = AttributedString(step.title)
-        title.font = AP.Font.caption.weight(.semibold)
-        title.foregroundColor = AP.Color.primaryText
-        var detail = AttributedString(" — \(step.detail)")
-        detail.font = AP.Font.caption
-        detail.foregroundColor = AP.Color.secondaryText
-        return title + detail
+    private func stepLine(_ step: PaywallPlanCopy.Step) -> Text {
+        Text(step.title)
+            .font(AP.Font.caption.weight(.semibold))
+            .foregroundColor(AP.Color.primaryText)
     }
 
     private func stepBadge(_ step: PaywallPlanCopy.Step) -> some View {
-        Text("\(step.id)")
+        Image(systemName: "checkmark")
             .font(AP.Font.caption.weight(.bold))
-            .foregroundStyle(step.isPremium ? AP.Color.background : AP.Color.accentText)
+            .foregroundStyle(AP.Color.accentText)
             .frame(width: 20, height: 20)
-            .background(
-                Circle().fill(step.isPremium ? AP.Color.accentText : AP.Color.selectedBackground)
-            )
             .accessibilityHidden(true)
     }
 
@@ -983,7 +971,7 @@ extension View {
     /// `trigger` names the entry point so every funnel event carries it.
     func paywallCover(
         isPresented: Binding<Bool>,
-        trigger: PaywallTrigger = .shutter
+        trigger: PaywallTrigger = .createPose
     ) -> some View {
         fullScreenCover(isPresented: isPresented) { PaywallScreen(trigger: trigger) }
     }

@@ -184,6 +184,11 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         PremiumGate.captureOutcome(inputs, cameraReady: cameraReady)
     }
 
+    /// Read at tap time, like every other gate input.
+    var createPoseNeedsPaywall: Bool {
+        PremiumGate.createPoseNeedsPaywall(inputs)
+    }
+
     /// The live inputs, read at tap time: the kill switches can arrive on a late Firestore fetch and
     /// the link can land mid-session, so nothing here is cached in a decision.
     private var inputs: PremiumGateInputs {
@@ -228,5 +233,17 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         }
         // The provider still holds the previous Account until the coordinator's clear lands.
         hasObservedEmptyLinkSinceSessionChange = false
+    }
+}
+
+/// The camera is free: its shutter never asks for the paywall. `CameraViewModel` still takes a gate,
+/// so the app hands it this one, which reproduces the pre-gate behaviour (a ready camera captures, an
+/// unready one ignores the press) and never changes.
+@MainActor
+final class FreeCameraGate: PremiumGateProviding {
+    var gateUpdates: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+
+    func captureOutcome(cameraReady: Bool) -> CaptureGateOutcome {
+        cameraReady ? .capture : .unchanged
     }
 }

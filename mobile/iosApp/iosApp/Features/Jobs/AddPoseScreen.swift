@@ -19,7 +19,7 @@ enum AddPoseFormCopy {
     static let choosePhoto = "Choose photo"
     static let chooseAnotherPhoto = "Choose another photo"
 
-    static let addPose = "Add to Poses"
+    static let addPose = "Create pose"
     static let addingPose = "Adding…"
     static let viewPose = "View pose"
     static let viewJobs = "View in Jobs"
@@ -119,6 +119,8 @@ final class AddPoseViewModel: ObservableObject {
     @Published private(set) var isSubmitting = false
     @Published private(set) var submitError: String?
     @Published private(set) var isOffline = false
+    /// Counts the server's `402 PREMIUM_REQUIRED` answers; the screen shows the paywall on each one.
+    @Published private(set) var premiumRequiredCount = 0
 
     // Processing surface state
     @Published var submittedJobId: String?
@@ -370,6 +372,12 @@ final class AddPoseViewModel: ObservableObject {
         } catch JobsError.invalidMetadata {
             submitError = "Please check the pose name and tags."
             return false
+        } catch JobsError.premiumRequired {
+            premiumRequiredCount += 1
+            return false
+        } catch let JobsError.quotaExceeded(quota) {
+            submitError = CreateQuotaCopy.limitReached(quota)
+            return false
         } catch {
             submitError = "Couldn't add your pose. Your draft is kept on this iPhone."
             return false
@@ -470,6 +478,7 @@ struct AddPoseScreen: View {
     private let jobsDestination: (JobsTab) -> AnyView
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.createPoseGate) private var createPoseGate
 
     @State private var showsPhotoPicker = false
     @State private var pendingSignIn: SignInIntent?
@@ -564,6 +573,7 @@ struct AddPoseScreen: View {
                 Task { await viewModel.submit() }
             }
         }
+        .onChange(of: viewModel.premiumRequiredCount) { _ in createPoseGate.showPaywall() }
         .background(
             Group {
                 hiddenDetailLink
@@ -897,6 +907,9 @@ struct AddPoseScreen: View {
                         ProgressView().tint(AP.Color.onAccent)
                     }
                     Text(viewModel.isSubmitting ? AddPoseFormCopy.addingPose : AddPoseFormCopy.addPose)
+                    if !viewModel.isSubmitting {
+                        APPremiumTag()
+                    }
                 }
             }
             .buttonStyle(APPrimaryButtonStyle())
@@ -958,6 +971,9 @@ struct AddPoseScreen: View {
             let hasSession = await ServiceLocator.sessionBoundary.hasStoredSession()
             if !hasSession {
                 pendingSignIn = .addPose
+            } else if createPoseGate.needsPaywall() {
+                // The form stays mounted under the cover, so the draft is still here when it closes.
+                createPoseGate.showPaywall()
             } else {
                 _ = await viewModel.submit()
             }

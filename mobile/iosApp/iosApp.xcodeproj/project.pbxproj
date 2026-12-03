@@ -41,6 +41,7 @@
 		291594201B0FF97BA4E9FD28 /* AccountSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BFD8884125812979E9FED4B /* AccountSessionTests.swift */; };
 		2AEA399C3418B1C8291E3462 /* SessionScopedArchitectureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2390F661F0C57B7CC33D5181 /* SessionScopedArchitectureTests.swift */; };
 		2C4A1A53C04CDF05FBB4FCAA /* AccountScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774F0BEF6D21D830B0D53125 /* AccountScreen.swift */; };
+		2D4CF0246D4A7916F6CCF5BC /* CreatePaywallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F270BDEAB4CABF3D919515 /* CreatePaywallTests.swift */; };
 		315FD02B53566C56BF0693E6 /* JobsServiceSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E2CC10B44F2FF3A38B280E4 /* JobsServiceSessionTests.swift */; };
 		31D8698BFF08F7C0753AB329 /* AddPoseScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4130A7D5193AB0DFA1BEC3 /* AddPoseScreen.swift */; };
 		33B27B4D310716CB30BEB63D /* AppImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E3F05BA7D23C56F8F95252B /* AppImage.swift */; };
@@ -121,6 +122,7 @@
 		AA92157B0E277FD36C849306 /* PerformanceBaselineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC2A66EF6C5B7A7C8FA69A8 /* PerformanceBaselineTests.swift */; };
 		AB03A2352A26D05F9DC5C3AA /* AddPoseConsentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4393A5F77FE1F93763102C53 /* AddPoseConsentSheet.swift */; };
 		AD946C480789AD138EE2B949 /* AppTabRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC5508A7893460C2FFE29C8 /* AppTabRoutingTests.swift */; };
+		AE8CAA0718F4F58D74D457B6 /* CreatePoseGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06732B55B34E321580E8575E /* CreatePoseGate.swift */; };
 		AF3FFA4E4C75C074D4D5DC09 /* CameraCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0C48173DC401944D4A9DA /* CameraCoordinatorTests.swift */; };
 		B0EAB4D7A93F912D12DAFDFE /* LibrarySegmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B109D7B617865200C3226B4 /* LibrarySegmentTests.swift */; };
 		B1305BEFD07D4BBF4A47200C /* APPoseDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9A58532ACC81AA1C9079CA /* APPoseDetail.swift */; };
@@ -182,8 +184,10 @@
 /* Begin PBXFileReference section */
 		04BBDB2FD1321C88A2ABDDDB /* AddPoseConsentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPoseConsentStore.swift; sourceTree = "<group>"; };
 		04EB53E66ACEF51BFBFAD6D4 /* CameraViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraViewController.swift; sourceTree = "<group>"; };
+		04F270BDEAB4CABF3D919515 /* CreatePaywallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePaywallTests.swift; sourceTree = "<group>"; };
 		05B0AD7019D70604DAFDB180 /* APCatalogComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APCatalogComponents.swift; sourceTree = "<group>"; };
 		05D11FEB7E0A1D62258645BF /* SupportDestinations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportDestinations.swift; sourceTree = "<group>"; };
+		06732B55B34E321580E8575E /* CreatePoseGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePoseGate.swift; sourceTree = "<group>"; };
 		073D00DD4CD6FF46576E948A /* AppDatabaseSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDatabaseSchema.swift; sourceTree = "<group>"; };
 		07A3896A230B881C67544B48 /* CameraService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraService.swift; sourceTree = "<group>"; };
 		0819AE3A4ACD848B5DF3F237 /* APStateViewsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APStateViewsTests.swift; sourceTree = "<group>"; };
@@ -663,6 +667,7 @@
 				DE52B3C22956A78AA3C49B20 /* APSavedListTests.swift */,
 				127AD2AAFA29205C2D63B787 /* CameraFeatureTests.swift */,
 				677EAB50090920E50FCD873D /* CreateHomeStateTests.swift */,
+				04F270BDEAB4CABF3D919515 /* CreatePaywallTests.swift */,
 				F66C1C6FBEC0AA6C57DC660E /* DeleteAccountTests.swift */,
 				13014C50A5C1B9BA1364503E /* FeatureStateTests.swift */,
 				21F759916DD6C60D0A6AE6E8 /* GalleryFeatureTests.swift */,
@@ -714,6 +719,7 @@
 				774F0BEF6D21D830B0D53125 /* AccountScreen.swift */,
 				D9D716AFFCACC5FB9D732D15 /* AccountSessionModel.swift */,
 				E62EEBF4311843B030F88E58 /* AppleSignIn.swift */,
+				06732B55B34E321580E8575E /* CreatePoseGate.swift */,
 				C06A58D84A92AE388C5F42D0 /* PaywallAnalytics.swift */,
 				9DEBB823DA597A76F4FC272E /* PaywallModel.swift */,
 				3E891060E288E2CF2F245B31 /* PaywallScreen.swift */,
@@ -948,6 +954,7 @@
 				478C69833C0D2273DC31B2F0 /* CaptureImageStorage.swift in Sources */,
 				56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */,
 				9D45FA6BF90904A5AB2245C3 /* CreateHomeScreen.swift in Sources */,
+				AE8CAA0718F4F58D74D457B6 /* CreatePoseGate.swift in Sources */,
 				D53B2AE891DDB2AE2BD05028 /* DatabaseRecords.swift in Sources */,
 				1275D2285640DA503385706D /* DatabaseRepositories.swift in Sources */,
 				46262E2D819DC67A7CE562E9 /* EndpointPolicy.swift in Sources */,
@@ -1013,6 +1020,7 @@
 				47066C8A42ED8591889CAC5D /* CameraSettingsPersistenceTests.swift in Sources */,
 				789107807CC6F86349D0BFDF /* CaptureImageStorageTests.swift in Sources */,
 				7B543C957C06F9E395D00922 /* CreateHomeStateTests.swift in Sources */,
+				2D4CF0246D4A7916F6CCF5BC /* CreatePaywallTests.swift in Sources */,
 				CF55B6715CD91131AC93BC60 /* DeleteAccountTests.swift in Sources */,
 				B18D5F82BD558E93E1715A47 /* EndpointPolicyTests.swift in Sources */,
 				91FA61089DA34D6C20DEE23B /* FeatureStateTests.swift in Sources */,

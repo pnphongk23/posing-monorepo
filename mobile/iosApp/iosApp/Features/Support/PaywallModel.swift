@@ -248,7 +248,7 @@ enum PaywallMoney {
 /// the saving badge all come from the store packages; when they cannot be derived the copy degrades
 /// to a billing statement rather than inventing a number.
 enum PaywallPlanCopy {
-    static let benefit = "Capture with the full pose camera"
+    static let benefit = "Turn any photo into a pose skeleton"
     static let autoRenewCaption = "Renews automatically until you cancel in Apple ID settings."
     /// Monthly card's billing statement, store-derived: App Store 3.1.2 wants the amount *and* the
     /// period on the card, exactly as the Yearly card's "… per month, billed {price} yearly" does.
@@ -257,28 +257,28 @@ enum PaywallPlanCopy {
         "Billed \(product.localizedPrice) monthly"
     }
 
-    /// The two headline fragments, in draw order. The mockup gives the second one its own line in
-    /// the accent ink, which is also what keeps a one-word orphan off the first line at 375 pt.
-    static let headlineLines = ["Pick a pose.", "Match it. Shoot."]
-    /// The approved CTA copy, from `mockups/variant-c-v2.png`. (A short-lived backlog note suggested
-    /// "Unlock the shutter" because only the shutter is gated; the owner kept the mockup's wording, and
-    /// step 3 says "Premium unlocks the shutter with the full pose camera", so the claim stays exact.)
-    static let purchaseCTA = "Unlock the pose camera"
+    /// The two headline fragments, in draw order: Premium is about turning a photo into a pose, so the
+    /// headline says exactly that and nothing about the camera.
+    static let headlineLines = ["Turn any photo", "into a pose"]
+    /// The CTA of `12-paywall-create`; the purchase itself is named by the plan the user selected.
+    static let purchaseCTA = "Continue"
     static let premiumActiveCTA = "Premium is active"
 
-    /// One "free / free / paid" step of the how-it-works block. The order is the funnel order and
-    /// the copy is verbatim from the CRO handoff (`handoff-1.2.md` §3), including which step is paid.
+    /// One line of the benefits block, verbatim from `12-paywall-create`. No line may call anything
+    /// "free" except the camera, which is the one thing that stays free, and none may promise
+    /// "unlimited": Create has a monthly allowance.
     struct Step: Equatable, Identifiable {
         let id: Int
         let title: String
-        let detail: String
+        /// The benefit the paywall is about; it keeps the `paywall.benefit` accessibility id.
         let isPremium: Bool
     }
 
     static let steps: [Step] = [
-        Step(id: 1, title: "Pick a pose", detail: "Browse and save poses for free.", isPremium: false),
-        Step(id: 2, title: "Match the outline", detail: "The guide shows on your live camera.", isPremium: false),
-        Step(id: 3, title: "Shoot", detail: "Premium unlocks the shutter with the full pose camera.", isPremium: true),
+        Step(id: 1, title: "Turn any photo into a pose skeleton", isPremium: true),
+        Step(id: 2, title: "20 new poses every month", isPremium: false),
+        Step(id: 3, title: "Poses you made stay yours", isPremium: false),
+        Step(id: 4, title: "Camera stays free", isPremium: false),
     ]
 
     static func savingsBadge(annual: PurchaseProduct, monthly: PurchaseProduct?) -> String? {
@@ -417,8 +417,8 @@ final class PaywallModel: ObservableObject, SessionScoped {
     private var hasEmittedView = false
     private var hasNotedDismissal = false
     /// Where this presentation came from. Owned by the model so every event carries it instead of
-    /// each call site inventing one; the two triggers are `.shutter` and `.settings`.
-    var trigger: PaywallTrigger = .shutter
+    /// each call site inventing one; the two triggers are `.createPose` and `.settings`.
+    var trigger: PaywallTrigger = .createPose
     private var connectivityCancellable: AnyCancellable?
     /// Bumped on every session change so a result that crosses a sign-out or account switch is
     /// dropped instead of being painted into the paywall.

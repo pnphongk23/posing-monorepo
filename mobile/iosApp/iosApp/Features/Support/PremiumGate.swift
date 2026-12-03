@@ -94,6 +94,16 @@ enum PremiumGate {
         }
     }
 
+    /// Whether tapping Create pose must show the paywall instead of uploading.
+    ///
+    /// The same inputs and the same fail-open rules as the old shutter gate (`captureOutcome`): only a
+    /// *confirmed* "this customer holds no access" answer may block, so an outage, a booting provider
+    /// or a build that cannot sell never stops someone from creating a pose they may be entitled to.
+    /// The server still answers `402 PREMIUM_REQUIRED` for anyone this misses.
+    static func createPoseNeedsPaywall(_ inputs: PremiumGateInputs) -> Bool {
+        captureOutcome(inputs, cameraReady: true) == .paywall
+    }
+
     /// Whether the shutter control accepts a press.
     ///
     /// A `.paywall` answer stays pressable even when the camera is not ready (no permission, no
@@ -128,8 +138,8 @@ struct PaywallPresentation: Equatable {
     private(set) var automaticDismissals = 0
 
     enum Action: Equatable {
-        /// The camera's gate answered `.paywall`.
-        case shutterRequested
+        /// Create pose was tapped by someone who is not entitled.
+        case createPoseRequested
         /// The gate's inputs moved (entitlement push, session change).
         case gateSettled(entitlement: PurchaseGatewayState)
         /// The user closed the sheet (swipe, or the paywall's close button).
@@ -138,7 +148,7 @@ struct PaywallPresentation: Equatable {
 
     mutating func send(_ action: Action) {
         switch action {
-        case .shutterRequested:
+        case .createPoseRequested:
             isPresented = true
         case .gateSettled(let entitlement):
             guard isPresented, entitlement == .entitled else { return }

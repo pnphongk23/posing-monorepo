@@ -2,11 +2,11 @@ import Foundation
 import FirebaseAnalytics
 import FirebaseCore
 
-/// Where a paywall presentation came from. The shutter press is the automatic trigger; Settings →
+/// Where a paywall presentation came from. Tapping Create pose without Premium is the automatic trigger; Settings →
 /// Premium is the user-initiated one. The value is also the analytics `trigger` parameter, so the
 /// enum is the only place the two strings exist.
 enum PaywallTrigger: String, Equatable {
-    case shutter
+    case createPose = "create_pose"
     case settings
 }
 

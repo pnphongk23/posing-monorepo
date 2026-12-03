@@ -1245,18 +1245,15 @@ final class PaywallPlanCopyTests: XCTestCase {
         XCTAssertEqual(PaywallPlanCopy.annualDetail(for: opaque), "Billed yearly")
     }
 
-    /// The single benefit line stays inside what Premium actually unlocks.
-    func testBenefitCopyIsShutterOnly() {
-        XCTAssertEqual(PaywallPlanCopy.benefit, "Capture with the full pose camera")
-        let forbidden = ["guide", "opacity", "grid", "timer", "ratio", "quota", "free shot", "offline pose", "share", "save"]
-        for word in forbidden {
+    /// The headline benefit is Create, never the camera: the camera stays free.
+    func testBenefitCopyIsCreateOnly() {
+        XCTAssertEqual(PaywallPlanCopy.benefit, "Turn any photo into a pose skeleton")
+        for word in ["shutter", "capture", "unlimited", "free"] {
             XCTAssertFalse(
                 PaywallPlanCopy.benefit.lowercased().contains(word),
-                "Premium unlocks the shutter only; '\(word)' must not appear in the benefit line"
+                "'\(word)' must not appear in the benefit line"
             )
         }
-        XCTAssertFalse(PaywallPlanCopy.benefit.lowercased().contains("discover"))
-        XCTAssertFalse(PaywallPlanCopy.benefit.lowercased().contains("keep"))
     }
 
     func testPlanAccessibilityLabelCarriesSelectionPriceAndRenewal() {

@@ -87,10 +87,53 @@ struct PoseExtractionStartResponse: Codable, Sendable, Equatable {
 struct ApiErrorResponse: Codable, Sendable, Equatable {
     let code: String?
     let message: String?
+    /// `429 CREATE_QUOTA_EXCEEDED` carries the allowance next to the code.
+    let quota: CreateQuota?
+
+    init(code: String?, message: String?, quota: CreateQuota? = nil) {
+        self.code = code
+        self.message = message
+        self.quota = quota
+    }
+
+    enum CodingKeys: String, CodingKey { case code, message }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        code = try container.decodeIfPresent(String.self, forKey: .code)
+        message = try container.decodeIfPresent(String.self, forKey: .message)
+        quota = CreateQuota(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(code, forKey: .code)
+        try container.encodeIfPresent(message, forKey: .message)
+    }
 }
 
 struct ApiErrorEnvelope: Codable, Sendable, Equatable {
     let error: ApiErrorResponse?
+    /// The same quota fields when the server puts them beside `error` instead of inside it.
+    let quota: CreateQuota?
+
+    init(error: ApiErrorResponse?, quota: CreateQuota? = nil) {
+        self.error = error
+        self.quota = quota
+    }
+
+    enum CodingKeys: String, CodingKey { case error }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        error = try container.decodeIfPresent(ApiErrorResponse.self, forKey: .error)
+        quota = CreateQuota(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(error, forKey: .error)
+    }
 }
 
 struct PoseExtractionJobData: Codable, Sendable, Equatable {
