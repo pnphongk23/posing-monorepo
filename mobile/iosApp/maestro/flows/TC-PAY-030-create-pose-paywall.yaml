@@ -1,22 +1,28 @@
 # TC-PAY-030 Create pose on Add pose opens the paywall for a free user and the draft survives closing it
 appId: ${APP_ID}
-tags: [TC-PAY-030, p0]
+tags: [TC-PAY-030, p0, e2e]
 ---
-# Needs a signed-in session on the device (the keychain is kept) and a backend that answers the session:
-#   run.sh <udid> flows/TC-PAY-030-create-pose-paywall.yaml with -e API_BASE_URL=<backend>.
-# The paywall flag and "purchases configured" make the free-user gate answer; the form's draft must be
-# the same after the cover closes.
+# Signs in with the run-time E2E account (needs E2E_EMAIL/E2E_PASSWORD; there is no signed-in seam on a
+# stub backend). The paywall flag and "purchases configured" make the free-user gate answer; the form's
+# draft must be the same after the cover closes.
 - launchApp:
-    clearState: false
+    clearState: true
+    clearKeychain: true
     permissions:
       camera: allow
       photos: allow
     arguments:
-      AIPoseAPIBaseURL: ${API_BASE_URL}
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
       AIPosePaywallEnabled: "YES"
       AIPosePurchasesConfigured: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 30000
+- runFlow: ../subflows/ext-sign-in.yaml
+- tapOn:
+    id: "dock.create"
 - extendedWaitUntil:
     visible:
       id: "create.choosePhoto"
