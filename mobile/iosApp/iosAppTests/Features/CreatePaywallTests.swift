@@ -151,6 +151,29 @@ final class CreatePaywallTests: XCTestCase {
         XCTAssertEqual(spent, .quotaExceeded(nil))
     }
 
+    func testHTTP503MapsToRetryableNotThePaywall() async {
+        let error = await submitError(status: 503, body: #"{"error":{"code":"ENTITLEMENT_UNAVAILABLE","message":"x"}}"#)
+        XCTAssertEqual(error, .entitlementUnavailable)
+    }
+
+    func testEntitlementUnavailableIsARetryableMessageWithoutThePaywall() async {
+        let model = AddPoseViewModel(jobsService: StubSubmit(.failure(JobsError.entitlementUnavailable)), consentStore: NoSessionConsent())
+        fill(model)
+
+        _ = await model.submit()
+
+        XCTAssertEqual(model.premiumRequiredCount, 0, "an unverifiable subscription is not a paywall")
+        XCTAssertEqual(model.submitError, "Can't verify your subscription right now. Try again.")
+        XCTAssertTrue(model.isSubmitEnabled, "the button stays live for the retry")
+    }
+
+    func testRetryMapsTheSame402And503Answers() async {
+        let paid = await retryError(status: 402, body: #"{"error":{"code":"PREMIUM_REQUIRED","message":"x"}}"#)
+        let unavailable = await retryError(status: 503, body: #"{"error":{"code":"ENTITLEMENT_UNAVAILABLE","message":"x"}}"#)
+        XCTAssertEqual(paid, .premiumRequired)
+        XCTAssertEqual(unavailable, .entitlementUnavailable)
+    }
+
     func testOtherCodesStillMapAsBefore() async {
         let image = await submitError(status: 400, body: #"{"error":{"code":"INVALID_IMAGE","message":"x"}}"#)
         XCTAssertEqual(image, .invalidImage)
@@ -165,7 +188,19 @@ final class CreatePaywallTests: XCTestCase {
         model.tagsText = "standing"
     }
 
-    private func submitError(status: Int, body: String) async -> JobsError? {
+    private func retryError(status: Int, body: String) async -> JobsError? {
+        let service = makeService(status: status, body: body)
+        do {
+            try await service.retry(id: "j1")
+            return nil
+        } catch let error as JobsError {
+            return error
+        } catch {
+            return nil
+        }
+    }
+
+    private func makeService(status: Int, body: String) -> JobsService {
         let storage = MemoryTokenStorage(
             SessionCredentials(accessToken: "test_access", refreshToken: "test_refresh")
         )
@@ -174,7 +209,11 @@ final class CreatePaywallTests: XCTestCase {
         config.protocolClasses = [FixedStatusURLProtocol.self]
         FixedStatusURLProtocol.response = (status, Data(body.utf8))
         let client = APIClient(baseURL: "https://test.local", session: URLSession(configuration: config), boundary: boundary)
-        let service = JobsService(api: PoseAPIService(client: client), boundary: boundary)
+        return JobsService(api: PoseAPIService(client: client), boundary: boundary)
+    }
+
+    private func submitError(status: Int, body: String) async -> JobsError? {
+        let service = makeService(status: status, body: body)
         do {
             _ = try await service.submit(image: Data("x".utf8), fileName: "a.jpg", draft: PoseDraft(name: "n", tags: ["t"], description: nil))
             return nil

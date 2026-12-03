@@ -11,6 +11,8 @@ struct PoseAPIError: Error, Sendable {
 enum CreateErrorCodes {
     static let premiumRequired = "PREMIUM_REQUIRED"
     static let quotaExceeded = "CREATE_QUOTA_EXCEEDED"
+    /// `503`: the server could not verify the subscription. Not "not premium": retry, never the paywall.
+    static let entitlementUnavailable = "ENTITLEMENT_UNAVAILABLE"
 }
 
 /// The monthly Create allowance behind `429 CREATE_QUOTA_EXCEEDED {limit, used, resetsAt}`.

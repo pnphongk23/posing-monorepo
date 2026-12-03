@@ -378,6 +378,10 @@ final class AddPoseViewModel: ObservableObject {
         } catch let JobsError.quotaExceeded(quota) {
             submitError = CreateQuotaCopy.limitReached(quota)
             return false
+        } catch JobsError.entitlementUnavailable {
+            // Not a "no": the button stays live so the user can retry, and the paywall stays shut.
+            submitError = JobsError.entitlementUnavailable.localizedDescription
+            return false
         } catch {
             submitError = "Couldn't add your pose. Your draft is kept on this iPhone."
             return false

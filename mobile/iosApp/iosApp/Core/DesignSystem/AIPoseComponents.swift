@@ -429,11 +429,8 @@ struct NeoDockTabBar: View {
             // Dock chrome does not scale with Dynamic Type (a tab bar keeps its metrics, as iOS does);
             // at AX sizes a scaling label overflows the pill.
             .dynamicTypeSize(.large)
-            .background(
-                RoundedRectangle(cornerRadius: AP.Radius.radius24, style: .continuous)
-                    .fill(AP.Color.surface)
-            )
-            .apElevation(.e1, cornerRadius: AP.Radius.radius24)
+            .background(Capsule(style: .continuous).fill(AP.Color.surface))
+            .apElevation(.e1, cornerRadius: Self.pillHeight / 2)
 
             cameraShutter
         }
@@ -471,22 +468,20 @@ struct NeoDockTabBar: View {
         let item = Self.presentation(of: tab)
         let isActive = activeTab == tab
         return Button { selection = tab } label: {
-            VStack(spacing: AP.Space.space4) {
+            VStack(spacing: 2) {
+                // One fixed icon box, so glyphs of different heights never move the labels off one baseline.
                 Image(systemName: item.icon)
                     .font(.system(size: 20, weight: .semibold))
+                    .frame(height: 24)
                 Text(item.label)
                     .font(AP.Font.caption)
                     .lineLimit(1)
             }
             .foregroundStyle(isActive ? AP.Color.selectedForeground : AP.Color.primaryText)
-            .padding(.horizontal, AP.Space.space12)
-            .padding(.vertical, AP.Space.space4)
             .frame(minWidth: AP.HitTarget.minimum, minHeight: AP.HitTarget.minimum)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous)
-                    .fill(isActive ? AP.Color.selectedBackground : Color.clear)
-            )
+            .background(Capsule(style: .continuous).fill(isActive ? AP.Color.selectedBackground : Color.clear))
+            .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(APDockPressStyle())
         .accessibilityLabel(item.label)

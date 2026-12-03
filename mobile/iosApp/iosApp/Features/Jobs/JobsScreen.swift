@@ -73,6 +73,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
     var onAddPose: () -> Void = {}
     /// `false` when a host (the Library's Created segment) draws its own title and has no back to offer.
     var showsHeader: Bool = true
+    @Environment(\.createPoseGate) private var createPoseGate
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -501,6 +502,8 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
             Task {
                 do {
                     try await jobsService.retry(id: row.jobId)
+                } catch JobsError.premiumRequired {
+                    createPoseGate.showPaywall()
                 } catch {
                     actionMessage = error.localizedDescription
                 }

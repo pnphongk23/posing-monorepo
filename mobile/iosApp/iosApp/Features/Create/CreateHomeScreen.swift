@@ -61,6 +61,7 @@ struct CreateHomeScreen: View {
     var addPoseRequest: Int = 0
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.createPoseGate) private var createPoseGate
     @Environment(\.scenePhase) private var scenePhase
     @State private var pendingSignIn: SignInIntent?
     @State private var showsAddPose = false
@@ -355,6 +356,8 @@ struct CreateHomeScreen: View {
         Task {
             do {
                 try await jobsService.retry(id: row.jobId)
+            } catch JobsError.premiumRequired {
+                createPoseGate.showPaywall()
             } catch {
                 actionMessage = error.localizedDescription
             }

@@ -13,6 +13,8 @@ enum JobsError: LocalizedError, Sendable, Equatable {
     case premiumRequired
     /// `429 CREATE_QUOTA_EXCEEDED`: this month's allowance is spent.
     case quotaExceeded(CreateQuota?)
+    /// `503 ENTITLEMENT_UNAVAILABLE`: the subscription could not be verified; trying again may work.
+    case entitlementUnavailable
     case serverError(String)
 
     var errorDescription: String? {
@@ -35,8 +37,20 @@ enum JobsError: LocalizedError, Sendable, Equatable {
             return "Premium is needed to create poses."
         case .quotaExceeded(let quota):
             return CreateQuotaCopy.limitReached(quota)
+        case .entitlementUnavailable:
+            return "Can't verify your subscription right now. Try again."
         case .serverError(let message):
             return message
+        }
+    }
+
+    /// The paid-Create answers shared by upload and retry; `nil` for any other error.
+    init?(createAnswer error: PoseAPIError) {
+        switch error.code {
+        case CreateErrorCodes.premiumRequired, "402": self = .premiumRequired
+        case CreateErrorCodes.quotaExceeded, "429": self = .quotaExceeded(error.quota)
+        case CreateErrorCodes.entitlementUnavailable: self = .entitlementUnavailable
+        default: return nil
         }
     }
 }
@@ -419,12 +433,8 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
                 throw JobsError.imageTooLarge
             case "INVALID_METADATA":
                 throw JobsError.invalidMetadata
-            case CreateErrorCodes.premiumRequired, "402":
-                throw JobsError.premiumRequired
-            case CreateErrorCodes.quotaExceeded, "429":
-                throw JobsError.quotaExceeded(apiError.quota)
             default:
-                throw JobsError.serverError(apiError.message)
+                throw JobsError(createAnswer: apiError) ?? JobsError.serverError(apiError.message)
             }
         } catch {
             throw JobsError.serverError(error.localizedDescription)
@@ -442,7 +452,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             throw JobsError.offline
         }
 
-        _ = try await api.retryExtractJob(id: id)
+        do {
+            _ = try await api.retryExtractJob(id: id)
+        } catch let apiError as PoseAPIError {
+            // No quota applies to a retry, but the same 402 / 503 answers do.
+            throw JobsError(createAnswer: apiError) ?? apiError
+        }
         await refresh()
     }
 
