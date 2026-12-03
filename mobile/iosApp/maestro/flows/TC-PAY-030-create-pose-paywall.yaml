@@ -71,7 +71,9 @@ tags: [TC-PAY-030, p0, e2e]
 - tapOn:
     id: "addPose.nameField"
 - inputText: "Draft kept"
-- hideKeyboard
+# hideKeyboard has no key to press on a simulator with the hardware keyboard; the title is a neutral tap.
+- tapOn:
+    id: "addPose.title"
 # The button carries the Premium tag and is the gate, not the shutter.
 - assertVisible:
     id: "premium.tag"
