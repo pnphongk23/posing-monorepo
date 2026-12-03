@@ -32,12 +32,19 @@ private struct StubError: LocalizedError {
     var errorDescription: String? { "boom" }
 }
 
+private final class MemoryTokenStorage: TokenStoring, @unchecked Sendable {
+    private var credentials: SessionCredentials? = SessionCredentials(accessToken: "a", refreshToken: "b")
+    func saveCredentials(_ credentials: SessionCredentials) { self.credentials = credentials }
+    func loadCredentials() -> SessionCredentials? { credentials }
+    func clearCredentials() { credentials = nil }
+}
+
 @MainActor
 final class JobDetailLatencyTests: XCTestCase {
     private let row = JobRow(jobId: "job-1", name: "Tree", status: .succeeded, poseId: "pose-1")
 
     private func makePresenter(_ source: GatedGuideSource) -> JobDetailPresenter {
-        JobDetailPresenter(baseURL: "https://api.test") { try await source.load($0) }
+        JobDetailPresenter(baseURL: "https://api.test", boundary: SessionBoundary(tokenStorage: MemoryTokenStorage())) { try await source.load($0) }
     }
 
     func testViewPoseOpensDetailBeforeTheGuideArrives() async {
@@ -99,6 +106,22 @@ final class JobDetailLatencyTests: XCTestCase {
         await presenter.loadTask?.value
 
         XCTAssertNil(presenter.route, "a guide that lands after Back must not reopen the detail")
+    }
+
+    func testSignOutClosesTheOpenDetail() async {
+        let boundary = SessionBoundary(tokenStorage: MemoryTokenStorage())
+        let source = GatedGuideSource()
+        let presenter = JobDetailPresenter(baseURL: "https://api.test", boundary: boundary) {
+            try await source.load($0)
+        }
+        presenter.open(row)
+        await Task.yield()
+        XCTAssertNotNil(presenter.route)
+
+        await boundary.signOut()
+        for _ in 0..<500 where presenter.route != nil { try? await Task.sleep(nanoseconds: 2_000_000) }
+
+        XCTAssertNil(presenter.route, "a previous Account's pose must not stay open after sign-out")
     }
 
     func testRowThumbnailIsDownsampledToItsDrawnSize() {

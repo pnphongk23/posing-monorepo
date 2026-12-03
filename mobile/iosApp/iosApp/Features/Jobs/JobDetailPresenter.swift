@@ -17,20 +17,30 @@ struct JobDetailRoute: Identifiable, Equatable {
 }
 
 @MainActor
-final class JobDetailPresenter: ObservableObject {
+final class JobDetailPresenter: ObservableObject, SessionScoped {
     @Published private(set) var route: JobDetailRoute?
     /// The in-flight guide request, exposed so a test can await it.
     private(set) var loadTask: Task<Void, Never>?
 
     private let loadGuide: @MainActor (String) async throws -> GuidePose
     private let baseURL: String
+    /// The open detail names one Account's pose, so a session change closes it and drops a guide still
+    /// on the wire.
+    private let scope: SessionScope
 
     init(
         baseURL: String = AppConfig.shared.SERVER_BASE_URL,
+        boundary: SessionBoundary = ServiceLocator.sessionBoundary,
         loadGuide: @escaping @MainActor (String) async throws -> GuidePose
     ) {
         self.baseURL = baseURL
         self.loadGuide = loadGuide
+        self.scope = SessionScope.of(boundary)
+        scope.adopt(self)
+    }
+
+    func resetForSessionChange(_ event: SessionEvent) {
+        close()
     }
 
     /// Opens the detail at once with what the row already knows; the guide loads behind it. A second tap
