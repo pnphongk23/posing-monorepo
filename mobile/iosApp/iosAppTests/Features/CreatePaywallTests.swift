@@ -5,6 +5,16 @@ import XCTest
 /// never asks, and what the server's `402` / `429` answers turn into.
 @MainActor
 final class CreatePaywallTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        AppConfig.shared.applyExtractPoseEnabled(true)
+    }
+
+    override func tearDown() {
+        AppConfig.shared.applyExtractPoseEnabled(true)
+        super.tearDown()
+    }
+
     private func inputs(
         paywallEnabled: Bool = true,
         purchasesConfigured: Bool = true,
