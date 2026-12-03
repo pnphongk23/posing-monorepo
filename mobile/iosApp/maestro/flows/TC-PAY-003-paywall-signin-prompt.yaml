@@ -11,9 +11,7 @@ appId: ${APP_ID}
 tags: [TC-PAY-003, p1]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.plan.annual"
@@ -23,7 +21,7 @@ tags: [TC-PAY-003, p1]
 # A real purchase action and Restore, with no account.
 - assertVisible:
     id: "paywall.cta"
-    text: '.*Unlock the pose camera.*'
+    text: '.*Continue.*'
     enabled: true
 - assertVisible:
     id: "paywall.restore"
@@ -50,7 +48,6 @@ tags: [TC-PAY-003, p1]
 # Buy without ever signing in: the Test Store dialog confirms, the entitlement lands on the anonymous customer
 # and the cover closes by itself.
 - runFlow: ../subflows/pay-buy-monthly.yaml
-- tapOn:
-    id: "camera.shutter"
-- assertNotVisible:
-    id: "paywall.close"
+- assertVisible:
+    id: "settings.premium.status"
+    text: "Active"

@@ -1,9 +1,10 @@
 # TC-PAY-025 "Already Premium? Sign in" on the paywall applies the account's Premium
+# STALE (AP-006): Premium no longer gates the camera. This case drove proves "the shutter is no longer gated" after sign-in; it has to be re-proved at Create pose with an entitled account. Excluded from run.sh until rewritten.
 #
 # A guest opens the paywall, the optional link opens the sign-in sheet, and signing in with account A (which
 # holds Premium) closes the paywall's need: the shutter is no longer gated.
 appId: ${APP_ID}
-tags: [TC-PAY-025, p0, e2e]
+tags: [TC-PAY-025, p0, e2e, stale]
 ---
 - assertTrue:
     condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}

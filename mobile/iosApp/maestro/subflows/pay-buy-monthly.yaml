@@ -1,5 +1,5 @@
 # Buys the Monthly plan from an open paywall through the RevenueCat Test Store dialog. Preconditions:
-# paywall on screen (signed in or not: a guest buys on the anonymous customer), offering loaded. Ends on the camera: a confirmed entitlement closes the cover by
+# paywall on screen (signed in or not: a guest buys on the anonymous customer), offering loaded. Ends back on Settings: a confirmed entitlement closes the cover by
 # itself (PremiumGate.swift), so the confirmation banner is deliberately NOT asserted here. A guest's first
 # purchase also shows the one-time account invitation, which this flow answers with "Not now".
 #
@@ -13,7 +13,9 @@ appId: ${APP_ID}
     visible:
       id: "paywall.cta"
     timeout: 30000
-- assertVisible: "Unlock the pose camera"
+- assertVisible:
+    id: "paywall.cta"
+    text: '.*Continue.*'
 - assertVisible:
     id: "paywall.plan.annual"
 # Yearly is preselected (catalog order); buying monthly requires an EXPLICIT tap on the monthly card.
@@ -63,7 +65,7 @@ appId: ${APP_ID}
       - tapOn:
           id: "postpurchase.invite.notnow"
 # Belt and braces: if the cover is still up (a slower answer than this step), close it so every caller
-# continues from the camera.
+# continues from Settings, where the paywall was opened.
 - runFlow:
     when:
       visible:
@@ -72,6 +74,6 @@ appId: ${APP_ID}
       - tapOn:
           id: "paywall.close"
 - extendedWaitUntil:
-    visible:
-      id: "camera.shutter"
+    notVisible:
+      id: "paywall.close"
     timeout: 20000

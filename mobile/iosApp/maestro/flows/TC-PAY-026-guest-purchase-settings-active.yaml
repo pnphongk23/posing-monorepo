@@ -7,13 +7,8 @@ appId: ${APP_ID}
 tags: [TC-PAY-026, p0]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - runFlow: ../subflows/pay-buy-monthly.yaml
-- tapOn:
-    id: "camera.close"
-- runFlow: ../subflows/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "settings.premium.status"

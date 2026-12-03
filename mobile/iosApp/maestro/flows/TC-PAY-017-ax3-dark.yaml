@@ -19,9 +19,7 @@ appId: ${APP_ID}
 tags: [TC-PAY-017, p2]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"
@@ -33,7 +31,7 @@ tags: [TC-PAY-017, p2]
     id: "paywall.cta"
 - assertVisible:
     id: "paywall.cta"
-    text: '.*Unlock the pose camera.*'
+    text: '.*Continue.*'
 # Everything above the region is reachable by scrolling at AX5 — that is the requirement, not first-frame.
 # The three steps are taller than the viewport at AX5, so they can never be 100% on screen at once.
 - scrollUntilVisible:

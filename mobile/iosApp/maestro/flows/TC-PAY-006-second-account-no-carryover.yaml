@@ -1,6 +1,7 @@
 # TC-PAY-006 a second account on the same device gets no entitlement from the first account's purchase
+# STALE (AP-006): Premium no longer gates the camera. This case drove carry-over is proven through the shutter gate; it has to be re-proved through Create pose with accounts A (entitled) and B (free). Excluded from run.sh until rewritten.
 appId: ${APP_ID}
-tags: [TC-PAY-006, p1, e2e]
+tags: [TC-PAY-006, p1, e2e, stale]
 ---
 - runFlow: ../subflows/pay-launch.yaml
 - runFlow: ../subflows/pay-sign-in.yaml

@@ -4,9 +4,7 @@ tags: [TC-PAY-009, p1]
 ---
 # Signed out with the paywall on: `pay-launch` enables the Debug switches and never signs in.
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 # The options are not on the paywall body: the optional "Already Premium? Sign in" link opens the sign-in
 # sheet, and only then is there an order to check. The CTA stays the purchase.
 - extendedWaitUntil:

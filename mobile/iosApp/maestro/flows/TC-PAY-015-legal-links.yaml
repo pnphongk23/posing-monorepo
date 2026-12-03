@@ -8,9 +8,7 @@ appId: ${APP_ID}
 tags: [TC-PAY-015, p1]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"
@@ -28,9 +26,7 @@ tags: [TC-PAY-015, p1]
     visible:
       id: "poses.open-search"
     timeout: 40000
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"

@@ -2,9 +2,12 @@
 appId: ${APP_ID}
 tags: [TC-PAY-030, p0, e2e]
 ---
-# Signs in with the run-time E2E account (needs E2E_EMAIL/E2E_PASSWORD; there is no signed-in seam on a
-# stub backend). The paywall flag and "purchases configured" make the free-user gate answer; the form's
-# draft must be the same after the cover closes.
+# Signs in with the never-entitled E2E account B (E2E_EMAIL_B / E2E_PASSWORD_B; account A holds Premium),
+# so the paywall switch and "purchases configured" make the free-user gate answer. The form's draft must be
+# the same after the cover closes, and nothing may have been uploaded.
+- assertTrue:
+    condition: ${E2E_EMAIL_B != null && E2E_EMAIL_B.length > 0 && E2E_PASSWORD_B != null && E2E_PASSWORD_B.length > 0}
+    label: "E2E_EMAIL_B / E2E_PASSWORD_B missing - this flow needs the never-entitled account"
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -15,18 +18,28 @@ tags: [TC-PAY-030, p0, e2e]
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
       AIPosePaywallEnabled: "YES"
-      AIPosePurchasesConfigured: "YES"
 - extendedWaitUntil:
     visible:
-      id: "poses.open-search"
+      id: "create.choosePhoto"
     timeout: 30000
-- runFlow: ../subflows/ext-sign-in.yaml
+# Create is the launch tab with extraction on; sign-in lives in Settings, reached from Explore.
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.more"
+    timeout: 20000
+- runFlow:
+    file: ../subflows/pay-sign-in.yaml
+    env:
+      E2E_EMAIL: ${E2E_EMAIL_B}
+      E2E_PASSWORD: ${E2E_PASSWORD_B}
 - tapOn:
     id: "dock.create"
 - extendedWaitUntil:
     visible:
       id: "create.choosePhoto"
-    timeout: 30000
+    timeout: 20000
 - tapOn:
     id: "create.choosePhoto"
 - extendedWaitUntil:
@@ -64,6 +77,8 @@ tags: [TC-PAY-030, p0, e2e]
     visible:
       id: "addPose.submitButton"
     timeout: 15000
-# Closing the paywall leaves the form exactly as it was.
+# Closing the paywall leaves the form exactly as it was, and nothing was submitted.
 - assertVisible: "Draft kept"
 - assertVisible: "Change photo"
+- assertNotVisible:
+    id: "addPose.stageStatus"
