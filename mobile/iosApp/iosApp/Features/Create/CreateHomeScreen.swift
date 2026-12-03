@@ -140,19 +140,27 @@ struct CreateHomeScreen: View {
 
     // MARK: - Hero
 
+    private var heroTitle: some View {
+        Text(CreateHomeCopy.heroTitle)
+            .font(AP.Font.heading)
+            .foregroundStyle(AP.Color.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: AP.Space.space16) {
             CreateHeroIllustration()
                 .accessibilityHidden(true)
 
-            HStack(alignment: .firstTextBaseline, spacing: AP.Space.space12) {
-                Text(CreateHomeCopy.heroTitle)
-                    .font(AP.Font.heading)
-                    .foregroundStyle(AP.Color.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                APPremiumTag()
+            // At accessibility sizes the tag drops under the title instead of squeezing the title.
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: AP.Space.space8) { heroTitle; APPremiumTag() }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: AP.Space.space12) { heroTitle; APPremiumTag() }
+                }
             }
 
             Button(action: openAddPose) {
@@ -385,6 +393,8 @@ struct APPremiumTag: View {
     var body: some View {
         Text(CreateHomeCopy.premiumTag)
             .font(AP.Font.caption.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
             .foregroundStyle(AP.Color.primaryText)
             .padding(.horizontal, AP.Space.space12)
             .padding(.vertical, AP.Space.space4)
