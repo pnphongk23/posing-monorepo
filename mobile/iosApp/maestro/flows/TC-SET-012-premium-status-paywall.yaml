@@ -9,6 +9,7 @@ tags: [TC-SET-012, p1]
       camera: allow
       photos: allow
     arguments:
+      AIPoseExtractPoseEnabled: "false"
       AIPoseAccountsEnabled: "YES"
       AIPosePaywallEnabled: "YES"
 - extendedWaitUntil:

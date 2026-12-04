@@ -23,6 +23,7 @@ tags: [TC-PAY-015, p1]
 # Back to the app and the paywall, then the second document (the relaunch keeps the Debug switches).
 - launchApp:
     arguments:
+      AIPoseExtractPoseEnabled: "false"
       AIPosePaywallEnabled: "YES"
       AIPoseAccountsEnabled: "YES"
 - extendedWaitUntil:

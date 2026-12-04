@@ -8,6 +8,8 @@ tags: [TC-CAM-018, p1]
     permissions:
       camera: deny
       photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "false"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

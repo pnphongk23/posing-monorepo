@@ -3,6 +3,8 @@ appId: ${APP_ID}
 ---
 - launchApp:
     stopApp: true
+    arguments:
+      AIPoseExtractPoseEnabled: "false"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

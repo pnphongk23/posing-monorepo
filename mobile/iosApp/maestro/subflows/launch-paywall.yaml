@@ -9,6 +9,7 @@ appId: ${APP_ID}
       camera: allow
       photos: allow
     arguments:
+      AIPoseExtractPoseEnabled: "false"
       AIPosePaywallEnabled: ${PAYWALL}
       AIPoseAccountsEnabled: "YES"
       AIPosePurchasesConfigured: "YES"

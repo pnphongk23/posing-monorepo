@@ -16,6 +16,7 @@ appId: ${APP_ID}
       camera: allow
       photos: allow
     arguments:
+      AIPoseExtractPoseEnabled: "false"
       AIPoseAccountsEnabled: "YES"
       AIPoseSavedOfflineFixture: ${OFFLINE_CACHED_ROWS}
 - extendedWaitUntil:

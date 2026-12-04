@@ -7,6 +7,8 @@ appId: ${APP_ID}
     permissions:
       camera: allow
       photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "false"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
