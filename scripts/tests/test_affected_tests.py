@@ -76,6 +76,10 @@ PBX_BASE = (
     "\t\t\t\tAA01 /* JobsScreen.swift in Sources */,\n"
     "/* End PBXSourcesBuildPhase section */\n"
     "\t\t\t\tSWIFT_VERSION = 5.0;\n"
+    "\t\t\tbuildPhases = (\n"
+    "\t\t\t\tPH01 /* Sources */,\n"
+    "\t\t\t\tPH02 /* RevenueCat key provenance */,\n"
+    "\t\t\t);\n"
 )
 
 
@@ -549,6 +553,45 @@ class SelectionTests(unittest.TestCase):
         write(self.fx.root, f"{APP}/Features/Jobs/NewThing.swift", "struct NewJobThing {}\n")
         self._pbx_add("NewThing.swift")
         self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift"])
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    # --- project.pbxproj: reordering and ghost registrations -------------------------------
+    def _swap_phases(self):
+        path = os.path.join(self.fx.root, PBXPROJ)
+        text = open(path).read()
+        one, two = "\t\t\t\tPH01 /* Sources */,\n", "\t\t\t\tPH02 /* RevenueCat key provenance */,\n"
+        write(self.fx.root, PBXPROJ, text.replace(one + two, two + one))
+
+    def test_y1_pbxproj_that_only_reorders_build_phases_is_full_even_pre_merge(self):
+        self._swap_phases()
+        self.fx.commit()
+        for extra in ((), ("--pre-merge",)):
+            self.assertEqual(self.fx.run(*extra)[1]["IOS_VERIFY_ONLY_TESTING"], "FULL", extra)
+
+    def test_y2_file_registration_plus_a_reorder_in_one_diff_is_full(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/NewThing.swift", "struct NewJobThing {}\n")
+        self._swap_phases()
+        self._pbx_add("NewThing.swift")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    # Guards for behaviour that was already right (green on arrival).
+    def test_y3_registering_a_file_that_is_not_in_the_repo_is_full(self):
+        self._pbx_add("Ghost.swift")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_y4_uncommitted_pbxproj_build_setting_change_is_full_with_worktree(self):
+        self.fx.commit(edits=[f"{APP}/Features/Jobs/JobsScreen.swift"])
+        path = os.path.join(self.fx.root, PBXPROJ)
+        write(self.fx.root, PBXPROJ, open(path).read().replace("SWIFT_VERSION = 5.0;", "SWIFT_VERSION = 6.0;"))
+        self.assertEqual(self.fx.run("--worktree", base="HEAD")[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_y5_extension_of_a_short_type_declared_in_the_repo_is_full(self):
+        write(self.fx.root, f"{APP}/Features/Poses/Short.swift", "struct Zq {}\n")
+        self.fx.commit()
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift", "struct ReviewHolder {}\nextension Zq {}\n")
+        self.fx.commit()
         self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
 
     # --- flows follow the changed file's area and runFlow, not type references --------------
