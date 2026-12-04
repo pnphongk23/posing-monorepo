@@ -18,7 +18,8 @@ IOS_VERIFY = os.path.join(REPO, "scripts", "ios-verify.sh")
 
 APP = "mobile/iosApp/iosApp"
 TESTS = "mobile/iosApp/iosAppTests"
-FLOWS = "mobile/iosApp/maestro/flows"
+MAESTRO = "mobile/iosApp/maestro"
+FLOWS = MAESTRO + "/flows"
 SERVER = "web/services/pose-extract-server"
 
 FIXTURE_MAP = f"""\
@@ -33,8 +34,13 @@ ignore:
   - plans/**
   - ops/**
   - marketing/**
+  - scripts/affected-tests.sh
+  - scripts/tests/**
+script_tests: [scripts/affected-tests.sh, scripts/tests/**]
 server:
   root: {SERVER}
+always: [ArchitectureTests]
+full_only: [PerfTests]
 areas:
   jobs:
     source: [{APP}/Features/Jobs/**]
@@ -44,29 +50,58 @@ areas:
     source: [{APP}/Features/Camera/**]
     tests: [CameraFeatureTests]
     flows: [TC-CAM-*]
+  poses:
+    source: [{APP}/Features/Poses/**]
+    tests: [PoseTests]
+    flows: [TC-BRW-*]
+  account:
+    source: [{APP}/Features/Support/SignIn.swift]
+    tests: [SignInTests]
+    flows: [TC-ACC-*]
 """
 
+XC = "import XCTest\n"
 FIXTURE_FILES = {
-    f"{APP}/Core/Network/APIClient.swift": "a",
-    f"{APP}/Features/AppFeatureRoot.swift": "a",
-    f"{APP}/Features/Jobs/JobsScreen.swift": "a",
-    f"{APP}/Features/Jobs/Job Row View.swift": "a",
-    f"{APP}/Features/Camera/CameraFeature.swift": "a",
-    f"{TESTS}/Features/JobsScreenModelTests.swift": "a",
-    f"{TESTS}/Features/JobsServiceTests.swift": "a",
-    f"{TESTS}/Features/JobDetailLatencyTests.swift": "a",
-    f"{TESTS}/Features/JobsFixtures.swift": "a",
-    f"{TESTS}/Features/CameraFeatureTests.swift": "a",
+    f"{APP}/Core/Network/APIClient.swift": "struct APIClientCore {}\n",
+    f"{APP}/Features/AppFeatureRoot.swift": "struct AppFeatureRoot {}\n",
+    f"{APP}/Features/Jobs/JobsScreen.swift": "struct JobsScreen {}\n",
+    f"{APP}/Features/Jobs/Job Row View.swift": "struct JobRowView {}\n",
+    f"{APP}/Features/Camera/CameraFeature.swift": "struct CameraFeature { let a = PoseFilterState() }\n",
+    f"{APP}/Features/Poses/PoseServiceAdapter.swift": "final class PoseFilterState {}\n",
+    f"{APP}/Features/Support/SignIn.swift": "struct SignInView {}\n",
+    f"{TESTS}/Features/JobsScreenModelTests.swift":
+        XC + "final class JobsScreenModelTests: XCTestCase {}\nfinal class JobsScreenSnapshotTests: XCTestCase {}\n",
+    f"{TESTS}/Features/JobsServiceTests.swift": XC + "final class JobsServiceTests: XCTestCase { let f = JobsFixtures() }\n",
+    f"{TESTS}/Features/JobDetailLatencyTests.swift": XC + "final class JobDetailLatencyTests: XCTestCase {}\n",
+    f"{TESTS}/Features/JobsFixtures.swift": "struct JobsFixtures {}\n",
+    f"{TESTS}/Features/CameraFeatureTests.swift":
+        XC + "final class CameraFeatureTests: XCTestCase { let p = ViewProbe() }\nfinal class CameraTimerTests: XCTestCase {}\n",
+    f"{TESTS}/Features/FeatureStateTests.swift": XC + "final class FeatureStateTests: XCTestCase { let a = PoseFilterState() }\n",
+    f"{TESTS}/Features/PoseTests.swift": XC + "final class PoseCatalogTests: XCTestCase {}\n",
+    f"{TESTS}/Features/SignInTests.swift":
+        XC + "class EmailSignInTests: XCTestCase {}\nfinal class AuthErrorCopyTests: XCTestCase {}\n"
+        "final class SubSignInTests: EmailSignInTests {}\n",
+    f"{TESTS}/Architecture/ArchitectureTests.swift": XC + "final class SessionArchTests: XCTestCase {}\n",
+    f"{TESTS}/Helpers/ViewProbe.swift": "struct ViewProbe {}\n",
+    f"{TESTS}/Helpers/NoTypes.swift": "extension String {}\n",
     f"{FLOWS}/TC-EXT-001-consent-cancel.yaml": "tags: [TC-EXT-001, p0, e2e]\n",
     f"{FLOWS}/TC-EXT-003-extract-flag-off.yaml": "tags: [TC-EXT-003, p0]\n",
     f"{FLOWS}/TC-EXT-005-add-pose-form-validation.yaml": "tags: [TC-EXT-005, p1]\n",
     f"{FLOWS}/TC-CAM-001-use-pose-opens-camera.yaml": "tags: [TC-CAM-001, p0]\n",
-    f"{FLOWS}/TC-SET-001-settings-about.yaml": "tags: [TC-SET-001, p1]\n",
+    f"{FLOWS}/TC-BRW-001-launch-catalogue.yaml": "tags: [TC-BRW-001, p1]\n",
+    f"{FLOWS}/TC-SET-001-settings-about.yaml": "tags: [TC-SET-001, p1]\n---\n- runFlow: ../subflows/launch.yaml\n",
+    f"{FLOWS}/TC-ACC-001-account-signed-out.yaml": "tags: [TC-ACC-001, p1]\n---\n- runFlow:\n    file: ../subflows/outer.yaml\n",
+    f"{MAESTRO}/subflows/launch.yaml": "- launchApp\n",
+    f"{MAESTRO}/subflows/outer.yaml": "- runFlow: inner.yaml\n",
+    f"{MAESTRO}/subflows/inner.yaml": "- tapOn: x\n",
+    f"{MAESTRO}/subflows/unused.yaml": "- tapOn: y\n",
+    f"{MAESTRO}/run.sh": "#!/bin/sh\n",
     f"{SERVER}/src/routes/x.ts": "a",
     f"{SERVER}/package.json": "{}",
     "docs/readme.md": "a",
     "plans/p.md": "a",
     "scripts/ios-verify.sh": "a",
+    "scripts/affected-tests.sh": "a",
     "mobile/iosApp/iosApp.xcodeproj/project.pbxproj": "a",
 }
 
@@ -112,6 +147,14 @@ class Fixture:
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "change")
 
+    def diverge(self, main_edits, branch_edits):
+        """Branch `feat` edits one set of files; `main` moves on with another set after the fork."""
+        git(self.root, "checkout", "-q", "-b", "feat")
+        self.commit(edits=branch_edits)
+        git(self.root, "checkout", "-q", "main")
+        self.commit(edits=main_edits)
+        git(self.root, "checkout", "-q", "feat")
+
     def run(self, *args, base="HEAD~1", ok=True):
         proc = subprocess.run(
             ["bash", SCRIPT, base, "--map", self.map_path, *args],
@@ -137,16 +180,22 @@ def classes(out):
     return out["IOS_VERIFY_ONLY_TESTING"].split(",")
 
 
+JOBS = ["JobDetailLatencyTests", "JobsScreenModelTests", "JobsScreenSnapshotTests", "JobsServiceTests"]
+ARCH = ["SessionArchTests"]
+CAMERA = ["CameraFeatureTests", "CameraTimerTests"]
+P0 = ["TC-CAM-001-use-pose-opens-camera.yaml", "TC-EXT-001-consent-cancel.yaml", "TC-EXT-003-extract-flag-off.yaml"]
+
+
 class SelectionTests(unittest.TestCase):
     def setUp(self):
         self.fx = Fixture()
         self.addCleanup(self.fx.close)
 
-    def test_a1_feature_source_selects_its_classes_and_flows_not_full(self):
+    def test_a1_feature_source_selects_every_class_of_its_area_plus_always(self):
         self.fx.commit(edits=[f"{APP}/Features/Jobs/JobsScreen.swift"])
         proc, out = self.fx.run()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(classes(out), ["JobDetailLatencyTests", "JobsScreenModelTests", "JobsServiceTests"])
+        self.assertEqual(classes(out), sorted(JOBS + ARCH))
         self.assertEqual(flows(out), ["TC-EXT-001-consent-cancel.yaml", "TC-EXT-003-extract-flag-off.yaml",
                                       "TC-EXT-005-add-pose-form-validation.yaml"])
 
@@ -154,33 +203,55 @@ class SelectionTests(unittest.TestCase):
         self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift"])
         proc, out = self.fx.run()
         self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL")
-        self.assertEqual(flows(out), ["TC-CAM-001-use-pose-opens-camera.yaml", "TC-EXT-001-consent-cancel.yaml",
-                                      "TC-EXT-003-extract-flag-off.yaml"])
+        self.assertNotIn("unmapped", proc.stderr)
+        self.assertEqual(flows(out), P0)
 
     def test_b2_pbxproj_is_full(self):
         self.fx.commit(edits=["mobile/iosApp/iosApp.xcodeproj/project.pbxproj"])
-        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+        proc, out = self.fx.run()
+        self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL")
+        self.assertNotIn("unmapped", proc.stderr)
 
-    def test_b3_root_view_and_verify_script_are_full(self):
-        self.fx.commit(edits=[f"{APP}/Features/AppFeatureRoot.swift"])
-        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
-        self.fx.commit(edits=["scripts/ios-verify.sh"])
-        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+    def test_b3_root_view_and_verify_script_are_full_without_unmapped_warning(self):
+        for path in (f"{APP}/Features/AppFeatureRoot.swift", "scripts/ios-verify.sh"):
+            self.fx.commit(edits=[path])
+            proc, out = self.fx.run()
+            self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL", path)
+            self.assertNotIn("unmapped", proc.stderr, path)
 
     def test_b4_shared_absorbs_area(self):
         self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift", f"{APP}/Features/Jobs/JobsScreen.swift"])
         self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
 
-    def test_c1_changed_test_file_selects_exactly_that_class(self):
+    def test_c1_changed_test_file_selects_the_class_it_declares(self):
         self.fx.commit(edits=[f"{TESTS}/Features/JobDetailLatencyTests.swift"])
         _, out = self.fx.run()
         self.assertEqual(classes(out), ["JobDetailLatencyTests"])
         self.assertEqual(flows(out), [])
 
-    def test_c2_test_helper_selects_owning_area(self):
+    def test_c2_helper_with_types_selects_the_tests_that_reference_them(self):
         self.fx.commit(edits=[f"{TESTS}/Features/JobsFixtures.swift"])
         _, out = self.fx.run()
-        self.assertEqual(classes(out), ["JobDetailLatencyTests", "JobsScreenModelTests", "JobsServiceTests"])
+        self.assertEqual(classes(out), ["JobsServiceTests"])
+
+    def test_c3_file_whose_name_matches_no_declared_class_selects_declared_classes(self):
+        self.fx.commit(edits=[f"{TESTS}/Features/SignInTests.swift"])
+        _, out = self.fx.run()
+        self.assertEqual(classes(out), ["AuthErrorCopyTests", "EmailSignInTests", "SubSignInTests"])
+        self.assertNotIn("SignInTests", classes(out))
+
+    def test_c4_file_with_several_classes_selects_all_of_them(self):
+        self.fx.commit(edits=[f"{TESTS}/Features/CameraFeatureTests.swift"])
+        self.assertEqual(classes(self.fx.run()[1]), CAMERA)
+
+    def test_c5_area_selection_covers_classes_in_files_named_by_the_map(self):
+        self.fx.commit(edits=[f"{APP}/Features/Support/SignIn.swift"])
+        self.assertEqual(classes(self.fx.run()[1]),
+                         sorted(["AuthErrorCopyTests", "EmailSignInTests", "SubSignInTests"] + ARCH))
+
+    def test_c6_class_subclassing_a_declared_test_class_is_still_a_test_class(self):
+        self.fx.commit(edits=[f"{TESTS}/Features/SignInTests.swift"])
+        self.assertIn("SubSignInTests", classes(self.fx.run()[1]))
 
     def test_d1_unmapped_file_is_full_with_warning(self):
         self.fx.commit(edits=["tools/random.txt"])
@@ -195,11 +266,12 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
         self.assertEqual(out["MAESTRO_FLOWS"], "")
         self.assertEqual(out["SERVER_CMD"], "")
+        self.assertEqual(out["SCRIPT_TESTS"], "")
 
     def test_e2_ignored_paths_do_not_widen_selection(self):
         self.fx.commit(edits=["docs/readme.md", f"{APP}/Features/Camera/CameraFeature.swift"])
         _, out = self.fx.run()
-        self.assertEqual(classes(out), ["CameraFeatureTests"])
+        self.assertEqual(classes(out), sorted(CAMERA + ARCH))
 
     def test_f1_server_source_gets_vitest_related(self):
         self.fx.commit(edits=[f"{SERVER}/src/routes/x.ts"])
@@ -214,15 +286,15 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("npx vitest run", out["SERVER_CMD"])
         self.assertNotIn("related", out["SERVER_CMD"])
 
-    def test_g_pre_merge_adds_every_p0_flow(self):
+    def test_g1_pre_merge_runs_the_full_unit_suite_and_every_p0_flow(self):
         self.fx.commit(edits=[f"{APP}/Features/Jobs/JobsScreen.swift"])
         _, plain = self.fx.run()
         _, merge = self.fx.run("--pre-merge")
         self.assertNotIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(plain))
+        self.assertEqual(merge["IOS_VERIFY_ONLY_TESTING"], "FULL")
         self.assertIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(merge))
         self.assertIn("TC-EXT-005-add-pose-form-validation.yaml", flows(merge))
         self.assertNotIn("TC-SET-001-settings-about.yaml", flows(merge))
-        self.assertEqual(classes(merge), classes(plain))
 
     def test_g3_pre_merge_with_docs_only_stays_none(self):
         self.fx.commit(edits=["docs/readme.md"])
@@ -248,14 +320,12 @@ class SelectionTests(unittest.TestCase):
 
     def test_i2_deleted_source_file_selects_its_area(self):
         self.fx.commit(deletes=[f"{APP}/Features/Jobs/JobsScreen.swift"])
-        _, out = self.fx.run()
-        self.assertIn("JobsServiceTests", classes(out))
+        self.assertIn("JobsServiceTests", classes(self.fx.run()[1]))
 
     def test_i3_deleted_test_file_is_not_selected(self):
         self.fx.commit(deletes=[f"{TESTS}/Features/JobDetailLatencyTests.swift"],
                        edits=[f"{TESTS}/Features/CameraFeatureTests.swift"])
-        _, out = self.fx.run()
-        self.assertEqual(classes(out), ["CameraFeatureTests"])
+        self.assertEqual(classes(self.fx.run()[1]), CAMERA)
 
     def test_i4_rename_across_areas_selects_both(self):
         self.fx.commit(moves=[(f"{APP}/Features/Jobs/JobsScreen.swift", f"{APP}/Features/Camera/JobsScreen.swift")])
@@ -265,8 +335,8 @@ class SelectionTests(unittest.TestCase):
 
     def test_j_worktree_flag_controls_uncommitted_changes(self):
         self.fx.commit(edits=["docs/readme.md"])
-        write(self.fx.root, f"{APP}/Features/Jobs/JobsScreen.swift", "dirty\n")
-        write(self.fx.root, f"{APP}/Features/Camera/NewFile.swift", "untracked\n")
+        write(self.fx.root, f"{APP}/Features/Jobs/JobsScreen.swift", "struct JobsScreen { var dirty = 1 }\n")
+        write(self.fx.root, f"{APP}/Features/Camera/NewFile.swift", "struct NewThing {}\n")
         _, committed = self.fx.run()
         _, dirty = self.fx.run("--worktree")
         self.assertEqual(committed["IOS_VERIFY_ONLY_TESTING"], "NONE")
@@ -277,32 +347,72 @@ class SelectionTests(unittest.TestCase):
         self.fx.commit(edits=[f"{SERVER}/src/routes/x.ts", f"{APP}/Features/Camera/CameraFeature.swift"])
         proc, _ = self.fx.run("--json")
         data = json.loads(proc.stdout)
-        self.assertEqual(data["IOS_VERIFY_ONLY_TESTING"], "CameraFeatureTests")
+        self.assertEqual(data["IOS_VERIFY_ONLY_TESTING"], ",".join(sorted(CAMERA + ARCH)))
         self.assertIn("npx vitest related", data["SERVER_CMD"])
         self.assertIn("MAESTRO_FLOWS", data)
+        self.assertIn("SCRIPT_TESTS", data)
 
+    def test_l1_empty_diff_is_none(self):
+        self.fx.commit(edits=["docs/readme.md"])
+        proc, out = self.fx.run(base="HEAD")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
+
+    # --- code that other areas and tests reference ----------------------------------------
+    def test_p1_provider_change_selects_referencing_tests_and_their_areas(self):
+        self.fx.commit(edits=[f"{APP}/Features/Poses/PoseServiceAdapter.swift"])
+        _, out = self.fx.run()
+        self.assertIn("FeatureStateTests", classes(out))      # in no area, found by type reference
+        self.assertIn("CameraFeatureTests", classes(out))     # camera source uses PoseFilterState
+        self.assertIn("PoseCatalogTests", classes(out))       # the file's own area
+        self.assertIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(out))
+        self.assertNotIn("JobsServiceTests", classes(out))
+
+    def test_p2_test_helper_with_types_selects_tests_using_it(self):
+        self.fx.commit(edits=[f"{TESTS}/Helpers/ViewProbe.swift"])
+        self.assertEqual(classes(self.fx.run()[1]), CAMERA)
+
+    def test_p3_helper_without_declared_types_is_full(self):
+        self.fx.commit(edits=[f"{TESTS}/Helpers/NoTypes.swift"])
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_q1_merge_base_ignores_what_main_did_after_the_fork(self):
+        self.fx.diverge(main_edits=[f"{APP}/Features/Camera/CameraFeature.swift"],
+                        branch_edits=[f"{APP}/Features/Jobs/JobsScreen.swift"])
+        _, out = self.fx.run(base="main")
+        self.assertEqual(classes(out), sorted(JOBS + ARCH))
+
+    # --- maestro ---------------------------------------------------------------------------
     def test_o1_changed_flow_file_selects_that_flow_only(self):
         self.fx.commit(edits=[f"{FLOWS}/TC-CAM-001-use-pose-opens-camera.yaml"])
         _, out = self.fx.run()
         self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
         self.assertEqual(flows(out), ["TC-CAM-001-use-pose-opens-camera.yaml"])
 
-    def test_o2_shared_maestro_file_selects_all_p0_flows(self):
-        self.fx.commit(edits=["mobile/iosApp/maestro/subflows/launch.yaml"])
+    def test_o2_changed_subflow_selects_flows_that_run_it_plus_p0(self):
+        self.fx.commit(edits=[f"{MAESTRO}/subflows/launch.yaml"])
         _, out = self.fx.run()
         self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
-        self.assertEqual(flows(out), ["TC-CAM-001-use-pose-opens-camera.yaml", "TC-EXT-001-consent-cancel.yaml",
-                                      "TC-EXT-003-extract-flag-off.yaml"])
+        self.assertEqual(flows(out), sorted(P0 + ["TC-SET-001-settings-about.yaml"]))
 
     def test_o3_deleted_flow_file_is_not_selected(self):
         self.fx.commit(deletes=[f"{FLOWS}/TC-SET-001-settings-about.yaml"])
-        _, out = self.fx.run()
-        self.assertEqual(flows(out), [])
+        self.assertEqual(flows(self.fx.run()[1]), [])
 
-    def test_l1_empty_diff_is_none(self):
-        self.fx.commit(edits=["docs/readme.md"])
-        proc, out = self.fx.run(base="HEAD")
-        self.assertEqual(proc.returncode, 0, proc.stderr)
+    def test_o4_nested_subflow_change_reaches_the_flow_through_the_outer_subflow(self):
+        self.fx.commit(edits=[f"{MAESTRO}/subflows/inner.yaml"])
+        self.assertIn("TC-ACC-001-account-signed-out.yaml", flows(self.fx.run()[1]))
+
+    def test_o5_runner_or_unused_subflow_selects_only_p0(self):
+        for path in (f"{MAESTRO}/run.sh", f"{MAESTRO}/subflows/unused.yaml"):
+            self.fx.commit(edits=[path])
+            self.assertEqual(flows(self.fx.run()[1]), P0, path)
+
+    # --- the script's own tests ------------------------------------------------------------
+    def test_s1_changing_the_selector_or_its_tests_prints_the_command_to_run_them(self):
+        self.fx.commit(edits=["scripts/affected-tests.sh"])
+        _, out = self.fx.run()
+        self.assertEqual(out["SCRIPT_TESTS"], "python3 -I -m unittest discover -s scripts/tests")
         self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
 
 
@@ -316,7 +426,7 @@ def parse_map_lists(path):
         line = raw.split(" #")[0].rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        always = re.match(r"^always:\s*\[(.*)\]\s*$", line)
+        always = re.match(r"^(?:always|full_only):\s*\[(.*)\]\s*$", line)
         if always:
             patterns["tests"] += [x.strip() for x in always.group(1).split(",") if x.strip()]
             continue
@@ -360,22 +470,39 @@ def tracked(prefix):
     return [p for p in res.stdout.splitlines() if p]
 
 
+XCTEST_DECL = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:public|internal|final|open)\s+)*class\s+(\w+)\s*:\s*([^{]+)\{", re.M)
+
+
+def declared_test_classes(text):
+    """Independent reader: classes inheriting XCTestCase directly or through another declared class."""
+    decls = {m.group(1): [x.strip() for x in m.group(2).split(",")] for m in XCTEST_DECL.finditer(text)}
+    found = {n for n, bases in decls.items() if "XCTestCase" in bases}
+    grew = True
+    while grew:
+        grew = False
+        for n, bases in decls.items():
+            if n not in found and any(b in found for b in bases):
+                found.add(n)
+                grew = True
+    return found
+
+
 class RealMapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not os.path.exists(REAL_MAP):
             raise AssertionError("docs/qa/test-impact-map.yaml is missing")
         cls.p = parse_map_lists(REAL_MAP)
-        cls.test_classes = sorted(
-            os.path.basename(f)[:-6] for f in tracked("mobile/iosApp/iosAppTests") if f.endswith("Tests.swift"))
+        cls.test_files = [f for f in tracked("mobile/iosApp/iosAppTests") if f.endswith(".swift")]
         cls.flow_files = [os.path.basename(f) for f in tracked("mobile/iosApp/maestro/flows")]
         cls.sources = tracked("mobile/iosApp/iosApp")
 
-    def test_m1_every_tests_entry_resolves_to_a_real_class(self):
+    def test_m1_every_tests_entry_matches_a_real_test_file(self):
         self.assertTrue(self.p["tests"], "map lists no tests")
+        names = [os.path.basename(f)[:-6] for f in self.test_files]
         for pat in self.p["tests"]:
-            self.assertTrue([c for c in self.test_classes if fnmatch.fnmatchcase(c, pat)],
-                            f"tests pattern '{pat}' matches no class in iosAppTests")
+            self.assertTrue([n for n in names if fnmatch.fnmatchcase(n, pat)],
+                            f"tests pattern '{pat}' matches no file in iosAppTests")
 
     def test_m2_every_flows_entry_resolves_to_a_real_flow(self):
         self.assertTrue(self.p["flows"], "map lists no flows")
@@ -394,26 +521,164 @@ class RealMapTests(unittest.TestCase):
         gaps = [s for s in self.sources if not any(r.match(s) for r in rxs)]
         self.assertEqual(gaps, [], "app files that would be reported as unmapped")
 
+    def test_m5_every_xctestcase_class_is_selectable_by_an_area_always_or_full_only(self):
+        uncovered = {}
+        for f in self.test_files:
+            with open(os.path.join(REPO, f)) as fh:
+                declared = declared_test_classes(fh.read())
+            name = os.path.basename(f)[:-6]
+            if declared and not any(fnmatch.fnmatchcase(name, pat) for pat in self.p["tests"]):
+                uncovered[f] = sorted(declared)
+        self.assertEqual(uncovered, {}, "test files whose classes no area, `always` or `full_only` entry selects")
+
+
+class RealMapGoldenTests(unittest.TestCase):
+    """Runs the real script with the real map in a shared clone of this repo's HEAD layout."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = os.path.join(cls.tmp.name, "clone")
+        subprocess.run(["git", "clone", "-q", "--shared", REPO, cls.root], check=True, capture_output=True)
+        git(cls.root, "config", "user.email", "t@example.com")
+        git(cls.root, "config", "user.name", "t")
+        git(cls.root, "checkout", "-q", "-b", "golden-base")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def select(self, *paths):
+        git(self.root, "checkout", "-q", "--detach", "golden-base")
+        for rel in paths:
+            with open(os.path.join(self.root, rel), "a") as fh:
+                fh.write("\n// golden edit\n")
+        git(self.root, "commit", "-q", "-am", "edit")
+        proc = subprocess.run(["bash", SCRIPT, "golden-base", "--map", REAL_MAP], cwd=self.root,
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = dict(line.partition("=")[::2] for line in proc.stdout.splitlines() if "=" in line)
+        return proc, out
+
+    def test_r1_shared_areas_are_full_without_an_unmapped_warning(self):
+        for rel in ("mobile/iosApp/iosApp/Core/DesignSystem/APDesignTokens.swift",
+                    "mobile/iosApp/iosApp/Core/Network/AppConfig.swift",
+                    "mobile/iosApp/iosApp/Core/Database/AppDatabase.swift",
+                    "mobile/iosApp/iosApp/Features/AppFeatureRoot.swift",
+                    "mobile/iosApp/iosApp.xcodeproj/project.pbxproj",
+                    "mobile/iosApp/project.yml",
+                    "mobile/iosApp/iosApp/Info.plist",
+                    "scripts/ios-verify.sh"):
+            proc, out = self.select(rel)
+            self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL", rel)
+            self.assertNotIn("unmapped", proc.stderr, rel)
+
+    def test_r2_jobs_source_selects_jobs_tests_and_flows_not_camera_or_settings(self):
+        _, out = self.select("mobile/iosApp/iosApp/Features/Jobs/AddPoseConsentSheet.swift")
+        selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
+        self.assertIn("JobDetailLatencyTests", selected)
+        self.assertIn("SessionScopedArchitectureTests", selected)
+        self.assertNotIn("CameraTimerTests", selected)
+        names = [os.path.basename(p) for p in out["MAESTRO_FLOWS"].split()]
+        self.assertTrue(any(n.startswith("TC-EXT-001") for n in names))
+        self.assertFalse(any(n.startswith("TC-SET-") for n in names))
+
+    def test_r3_pose_service_adapter_reaches_tests_outside_its_area(self):
+        _, out = self.select("mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift")
+        selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
+        for cls in ("FeatureStateTests", "LegacyDatabaseCompatibilityTests", "CameraPickerServerSearchTests"):
+            self.assertIn(cls, selected)
+
+    def test_r4_premium_gate_reaches_camera_and_account(self):
+        _, out = self.select("mobile/iosApp/iosApp/Features/Support/PremiumGate.swift")
+        selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
+        self.assertIn("CameraFeatureTests", selected)
+        names = [os.path.basename(p) for p in out["MAESTRO_FLOWS"].split()]
+        self.assertTrue(any(n.startswith("TC-CAM-") for n in names))
+
+    def test_r5_shared_test_helper_reaches_every_test_using_it(self):
+        _, out = self.select("mobile/iosApp/iosAppTests/DesignSystem/APViewProbe.swift")
+        selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
+        for cls in ("CameraRatioViewportTests", "GalleryFeatureTests", "FeatureStateTests", "PaywallScreenLayoutTests"):
+            self.assertIn(cls, selected)
+
+
+def make_stubs(directory):
+    marker = os.path.join(directory, "called")
+    for tool in ("xcodebuild", "xcrun", "maestro", "simctl"):
+        path = os.path.join(directory, tool)
+        with open(path, "w") as fh:
+            fh.write(f"#!/bin/sh\necho {tool} >> '{marker}'\nexit 99\n")
+        os.chmod(path, 0o755)
+    return marker
+
 
 class IosVerifyIntegrationTests(unittest.TestCase):
+    """ios-verify.sh runs from a fixture repo that holds copies of the real scripts; build tools are stubs."""
+
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.close)
+        for rel in ("scripts/ios-verify.sh", "scripts/affected-tests.sh"):
+            with open(os.path.join(REPO, rel)) as src:
+                write(self.fx.root, rel, src.read())
+            os.chmod(os.path.join(self.fx.root, rel), 0o755)
+        write(self.fx.root, "docs/qa/test-impact-map.yaml", FIXTURE_MAP)
+        git(self.fx.root, "add", "-A")
+        git(self.fx.root, "commit", "-q", "-m", "scripts")
+        self.stubs = tempfile.TemporaryDirectory()
+        self.addCleanup(self.stubs.cleanup)
+        self.marker = make_stubs(self.stubs.name)
+
+    def verify(self, *args, base=None, only=None):
+        env = {**os.environ, "PATH": self.stubs.name + os.pathsep + os.environ["PATH"]}
+        env.pop("IOS_VERIFY_AFFECTED_BASE", None)
+        env.pop("IOS_VERIFY_ONLY_TESTING", None)
+        if base:
+            env["IOS_VERIFY_AFFECTED_BASE"] = base
+        if only:
+            env["IOS_VERIFY_ONLY_TESTING"] = only
+        return subprocess.run(["bash", os.path.join(self.fx.root, "scripts/ios-verify.sh"), *args],
+                              cwd=self.fx.root, env=env, capture_output=True, text=True)
+
     def test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator(self):
-        # xcodebuild/xcrun/maestro are replaced by stubs that record a call and fail, so the test
-        # proves the failure happens before any build or simulator work, not just that it fails.
-        with tempfile.TemporaryDirectory() as stubs:
-            marker = os.path.join(stubs, "called")
-            for tool in ("xcodebuild", "xcrun", "maestro", "simctl"):
-                path = os.path.join(stubs, tool)
-                with open(path, "w") as fh:
-                    fh.write(f"#!/bin/sh\necho {tool} >> '{marker}'\nexit 99\n")
-                os.chmod(path, 0o755)
-            env = {**os.environ, "IOS_VERIFY_AFFECTED_BASE": "no-such-ref-ap012",
-                   "PATH": stubs + os.pathsep + os.environ["PATH"]}
-            env.pop("IOS_VERIFY_ONLY_TESTING", None)
-            proc = subprocess.run(["bash", IOS_VERIFY, "--check-env"], cwd=REPO, env=env,
-                                  capture_output=True, text=True)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("no-such-ref-ap012", proc.stderr)
-            self.assertFalse(os.path.exists(marker), "a build/simulator tool was invoked")
+        proc = self.verify("--check-env", base="no-such-ref-ap012")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("no-such-ref-ap012", proc.stderr)
+        self.assertFalse(os.path.exists(self.marker), "a build/simulator tool was invoked")
+
+    def test_n2_nothing_affected_exits_ok_without_touching_any_build_tool(self):
+        proc = self.verify(base="HEAD")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("NONE", proc.stdout)
+        self.assertFalse(os.path.exists(self.marker), "NONE must stop before any slot/build/simulator work")
+
+    def test_n3_uncommitted_edits_count_as_affected(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/JobsScreen.swift", "struct JobsScreen { var dirty = 1 }\n")
+        proc = self.verify("--check-env", base="HEAD")
+        self.assertIn("affected (base HEAD): " + ",".join(sorted(JOBS + ARCH)), proc.stdout)
+        self.assertNotIn("NONE", proc.stdout)
+        self.assertFalse(os.path.exists(self.marker))
+
+    def test_n4_the_class_list_becomes_only_testing_selectors(self):
+        self.fx.commit(edits=[f"{TESTS}/Features/JobDetailLatencyTests.swift"])
+        proc = self.verify("--check-env", base="HEAD~1")
+        self.assertIn("selection: -only-testing:iosAppTests/JobDetailLatencyTests", proc.stdout)
+
+    def test_n5_full_keeps_the_full_run(self):
+        self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift"])
+        proc = self.verify("--check-env", base="HEAD~1")
+        self.assertIn("affected (base HEAD~1): FULL", proc.stdout)
+        self.assertNotIn("selection:", proc.stdout)
+
+    def test_n6_unset_variable_and_explicit_selection_leave_behaviour_alone(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/JobsScreen.swift", "struct JobsScreen { var dirty = 1 }\n")
+        plain = self.verify("--check-env")
+        self.assertNotIn("affected", plain.stdout)
+        self.assertNotIn("selection:", plain.stdout)
+        explicit = self.verify("--check-env", base="HEAD", only="CameraTimerTests")
+        self.assertIn("selection: -only-testing:iosAppTests/CameraTimerTests", explicit.stdout)
+        self.assertNotIn("affected", explicit.stdout)
 
 
 if __name__ == "__main__":
