@@ -78,3 +78,10 @@ Each row is `affected-tests.sh <commit>~1` run from a detached checkout of the c
 ### Timing full vs selective: NOT measured
 Attempt at 6d474461 (42 classes / 4 flows vs full / p0) under a slot-1 lease failed before any test ran: `build-for-testing` stops with `GoogleService-Info.plist` missing (gitignored file, absent in a fresh worktree), and the Maestro calls used the old `run.sh` without repo-relative path support. After the attempt `df` was 3 GiB (< 5 GiB rule), so I did not retry. Lease returned. Reference only: a full unit run executed 1250 tests in about 93 s of test time (stale log from another run, not a measurement of this change).
 To measure: copy the plist into the worktree, free disk to >= 5 GiB, rerun `/tmp/meas.sh`-style sequence (selective first, then full).
+
+
+## Round 3 (reviewer R3-M1)
+Red `756d4e2b` (`logs/red-r3.log`: 80 tests, 2 FAIL = y1/y2). Green: this commit, 80/80 (`logs/green-r3.log`).
+- R3-M1: a pbxproj diff that only reordered lines (e.g. swapping the RevenueCat script and Sources `buildPhases`) produced an empty name set and was dropped, giving NONE. `pbxproj_files` now removes the file-registration lines from both versions and requires the remainder, in order, to be identical; an empty result is also `None` (FULL). y1: reorder is FULL with and without `--pre-merge`; y2: registration plus reorder in one diff is FULL.
+- Guards for the three surviving mutants (green on arrival by design, no code change): y3 ghost registration -> FULL, y4 uncommitted pbxproj build-setting change with `--worktree` -> FULL, y5 `extension` of a short in-repo type -> FULL.
+- Timing measurement: still pending (disk).

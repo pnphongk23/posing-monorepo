@@ -231,22 +231,28 @@ PBX_FILE_LINES = [re.compile(x) for x in (
 )]
 
 
+def pbx_registration(line):
+    """The .swift file name a registration line is about, else None."""
+    for rx in PBX_FILE_LINES:
+        m = rx.match(line)
+        if m:
+            return m.group(1).strip()
+    return None
+
+
 def pbxproj_files(old, new):
-    """Basenames of the .swift files whose registration lines changed, or None if anything else changed."""
+    """Basenames of the .swift files whose registration lines changed, or None if anything else changed.
+
+    Registration lines are dropped from both versions; what remains (order included) must be identical."""
     from collections import Counter
     if not old or not new:
         return None
-    a, b = Counter(l.strip() for l in old.splitlines()), Counter(l.strip() for l in new.splitlines())
-    names = set()
-    for line in list((a - b).elements()) + list((b - a).elements()):
-        for rx in PBX_FILE_LINES:
-            m = rx.match(line)
-            if m:
-                names.add(m.group(1).strip())
-                break
-        else:
-            return None
-    return names
+    old_lines, new_lines = [l.strip() for l in old.splitlines()], [l.strip() for l in new.splitlines()]
+    if [l for l in old_lines if not pbx_registration(l)] != [l for l in new_lines if not pbx_registration(l)]:
+        return None
+    a, b = Counter(old_lines), Counter(new_lines)
+    names = {pbx_registration(l) for l in list((a - b).elements()) + list((b - a).elements())}
+    return names or None
 
 
 def class_bases(text):
