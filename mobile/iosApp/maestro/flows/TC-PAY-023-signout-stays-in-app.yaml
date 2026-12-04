@@ -13,17 +13,14 @@ tags: [TC-PAY-023, p0, e2e]
     id: "poses.open-search"
 - assertNotVisible:
     id: "gate.root"
-# A new anonymous customer holds no Premium: the shutter opens the paywall, with the optional sign-in link.
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
-- extendedWaitUntil:
-    visible:
-      id: "paywall.cta"
-    timeout: 30000
+# A new anonymous customer holds no Premium: Settings → Premium opens the paywall, with the optional sign-in link.
+- runFlow: ../subflows/open-paywall-settings.yaml
 - assertVisible:
     id: "paywall.account.signin"
 - assertVisible:
     id: "paywall.restore"
-# And it buys as a guest: the camera is ungated afterwards.
+# And it buys as a guest: Settings reads Active afterwards.
 - runFlow: ../subflows/pay-buy-monthly.yaml
+- assertVisible:
+    id: "settings.premium.status"
+    text: "Active"

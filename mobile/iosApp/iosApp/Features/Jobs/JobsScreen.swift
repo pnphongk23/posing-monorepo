@@ -71,6 +71,9 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
     @ObservedObject var posesModel: PosesViewModel
     var onTryPose: (CameraPoseRequest) -> Void = { _ in }
     var onAddPose: () -> Void = {}
+    /// `false` when a host (the Library's Created segment) draws its own title and has no back to offer.
+    var showsHeader: Bool = true
+    @Environment(\.createPoseGate) private var createPoseGate
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -84,7 +87,8 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         posesModel: PosesViewModel,
         initialTab: JobsTab = .processing,
         onTryPose: @escaping (CameraPoseRequest) -> Void = { _ in },
-        onAddPose: @escaping () -> Void = {}
+        onAddPose: @escaping () -> Void = {},
+        showsHeader: Bool = true
     ) {
         self.jobsService = jobsService
         self.posesModel = posesModel
@@ -94,11 +98,14 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         })
         self.onTryPose = onTryPose
         self.onAddPose = onAddPose
+        self.showsHeader = showsHeader
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            APPageHeader(title: "Jobs", onBack: { dismiss() })
+            if showsHeader {
+                APPageHeader(title: "Jobs", onBack: { dismiss() })
+            }
 
             // Board `09-board08`: while nothing has loaded yet the tabs, the chips and the rows are all
             // placeholders, so the real chrome never pops in above a list that is still coming.
@@ -354,6 +361,16 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
+
+            // Embedded under the dock, the last row has to scroll clear of it.
+            if !showsHeader {
+                Color.clear
+                    .frame(height: NeoDockTabBar.scrollClearance)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .accessibilityHidden(true)
+            }
         }
         .listStyle(.plain)
         .transparentListBackground()
@@ -484,8 +501,11 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         case .retry:
             guard AppConfig.canExtractPose(isEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
             Task {
+                _ = await createPoseGate.syncEntitlementIfNeeded()
                 do {
                     try await jobsService.retry(id: row.jobId)
+                } catch JobsError.premiumRequired {
+                    _ = createPoseGate.handleServerDecline()
                 } catch {
                     actionMessage = error.localizedDescription
                 }
@@ -502,7 +522,8 @@ extension JobsScreen where Service == JobsService {
         posesModel: PosesViewModel,
         initialTab: JobsTab = .processing,
         onTryPose: @escaping (CameraPoseRequest) -> Void = { _ in },
-        onAddPose: @escaping () -> Void = {}
+        onAddPose: @escaping () -> Void = {},
+        showsHeader: Bool = true
     ) {
         self.jobsService = jobsService
         self.posesModel = posesModel
@@ -512,6 +533,7 @@ extension JobsScreen where Service == JobsService {
         })
         self.onTryPose = onTryPose
         self.onAddPose = onAddPose
+        self.showsHeader = showsHeader
     }
 }
 

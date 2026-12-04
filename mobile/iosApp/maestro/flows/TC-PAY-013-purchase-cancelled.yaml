@@ -16,9 +16,7 @@ tags: [TC-PAY-013, p1, e2e]
     env:
       E2E_EMAIL: ${E2E_EMAIL_B}
       E2E_PASSWORD: ${E2E_PASSWORD_B}
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.cta"
@@ -44,13 +42,18 @@ tags: [TC-PAY-013, p1, e2e]
     id: "paywall.retry"
 - assertNotVisible:
     id: "paywall.offer.retry"
-# No access was granted: still on the cover, camera not behind it, offer intact.
+# No access was granted: still on the cover, Settings not behind it, offer intact.
 - assertNotVisible:
-    id: "camera.shutter"
+    id: "settings.premium.row"
 - assertVisible:
     id: "paywall.cta"
-- assertVisible: "Unlock the pose camera"
+    text: '.*Continue.*'
 - tapOn:
     id: "paywall.close"
 - assertVisible:
-    id: "camera.shutter"
+    id: "settings.premium.row"
+# A cancelled purchase grants nothing: the row never claims Active. (A signed-in account whose entitlement
+# is still unread shows no status text at all, so the invariant is asserted as "not Active".)
+- assertNotVisible:
+    id: "settings.premium.status"
+    text: "Active"

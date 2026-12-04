@@ -109,17 +109,10 @@ struct APMoreMenuRowSpec: Equatable {
 }
 
 enum APMoreMenuSpec {
-    /// Jobs carries the running-count badge (the only count the app still shows) and no subtitle;
-    /// Saved has no subtitle; Settings is the gear row that opens the existing Settings screen.
-    static func rows(showsSaved: Bool, showsSettings: Bool) -> [APMoreMenuRowSpec] {
-        var rows = [APMoreMenuRowSpec(title: "Jobs", systemImage: "hourglass")]
-        if showsSaved {
-            rows.append(APMoreMenuRowSpec(title: "Saved", systemImage: "bookmark"))
-        }
-        if showsSettings {
-            rows.append(APMoreMenuRowSpec(title: "Settings", systemImage: "gearshape"))
-        }
-        return rows
+    /// Jobs and Saved are tabs' business now (Library); the menu keeps the gear row that opens the
+    /// existing Settings screen.
+    static func rows(showsSettings: Bool) -> [APMoreMenuRowSpec] {
+        showsSettings ? [APMoreMenuRowSpec(title: "Settings", systemImage: "gearshape")] : []
     }
 }
 

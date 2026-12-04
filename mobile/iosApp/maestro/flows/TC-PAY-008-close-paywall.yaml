@@ -1,4 +1,4 @@
-# TC-PAY-008 closing the paywall returns to the camera
+# TC-PAY-008 closing the paywall returns to where it was opened (Settings → Premium)
 #
 # Paywall C is a full-screen cover whose only exit is the 44 pt X in the first frame (no swipe-away), so the
 # case is: X visible without scrolling, one tap, back on the camera with nothing bought.
@@ -9,9 +9,7 @@ tags: [TC-PAY-008, p1]
     file: ../subflows/launch-paywall.yaml
     env:
       PAYWALL: "YES"
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"
@@ -23,4 +21,4 @@ tags: [TC-PAY-008, p1]
 - assertNotVisible:
     id: "paywall.close"
 - assertVisible:
-    id: "camera.shutter"
+    id: "settings.premium.row"

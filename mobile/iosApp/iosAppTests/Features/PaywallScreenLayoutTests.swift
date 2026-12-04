@@ -559,18 +559,22 @@ final class PaywallScreenLayoutTests: XCTestCase {
     }
 
     func testHeadlineAndStepsAreTheHandoffCopy() {
-        XCTAssertEqual(PaywallPlanCopy.headlineLines.joined(separator: " "), "Pick a pose. Match it. Shoot.")
-        XCTAssertEqual(PaywallPlanCopy.steps.map(\.title), ["Pick a pose", "Match the outline", "Shoot"])
+        XCTAssertEqual(PaywallPlanCopy.headlineLines.joined(separator: " "), "Turn any photo into a pose")
         XCTAssertEqual(
-            PaywallPlanCopy.steps.map(\.detail),
+            PaywallPlanCopy.steps.map(\.title),
             [
-                "Browse and save poses for free.",
-                "The guide shows on your live camera.",
-                "Premium unlocks the shutter with the full pose camera.",
+                "Turn any photo into a pose skeleton",
+                "20 new poses every month",
+                "Poses you made stay yours",
+                "Camera stays free",
             ]
         )
-        XCTAssertEqual(PaywallPlanCopy.steps.filter(\.isPremium).map(\.id), [3], "only the shutter is paid")
-        XCTAssertEqual(PaywallPlanCopy.purchaseCTA, "Unlock the pose camera")
+        XCTAssertEqual(PaywallPlanCopy.steps.filter(\.isPremium).map(\.id), [1], "one line owns paywall.benefit")
+        XCTAssertEqual(PaywallPlanCopy.purchaseCTA, "Continue")
+        // Only the camera is called free, and nothing is unlimited: Create has a monthly allowance.
+        let allCopy = (PaywallPlanCopy.headlineLines + PaywallPlanCopy.steps.map(\.title)).joined(separator: " ").lowercased()
+        XCTAssertFalse(allCopy.contains("unlimited"))
+        XCTAssertEqual(allCopy.components(separatedBy: "free").count - 1, 1, "\"free\" appears once, on the camera line")
         XCTAssertEqual(
             PaywallPlanCopy.autoRenewCaption,
             "Renews automatically until you cancel in Apple ID settings."

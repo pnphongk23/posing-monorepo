@@ -91,7 +91,7 @@ final class PaywallAnalyticsTests: XCTestCase {
         gateway: FakeGateway,
         recorder: Recorder,
         signedIn: Bool = true,
-        trigger: PaywallTrigger = .shutter,
+        trigger: PaywallTrigger = .createPose,
         connectivity: FakeAnalyticsConnectivity = FakeAnalyticsConnectivity(),
         signIn: @escaping SignInAction.Starter = {}
     ) -> PaywallModel {
@@ -126,7 +126,7 @@ final class PaywallAnalyticsTests: XCTestCase {
             "a re-entrant start() is the same presentation, so it must not double-count the funnel"
         )
         let parameters = recorder.only(PaywallEvent.view)
-        XCTAssertEqual(parameters?["trigger"], "shutter")
+        XCTAssertEqual(parameters?["trigger"], "create_pose")
         XCTAssertEqual(parameters?["signed_in"], "true")
         XCTAssertEqual(parameters?["plans_state"], "ready")
 
@@ -244,7 +244,7 @@ final class PaywallAnalyticsTests: XCTestCase {
         XCTAssertEqual(model.phase, .purchaseFailed, "the restore itself failed")
         let parameters = recorder.only(PaywallEvent.restoreTap)
         XCTAssertEqual(parameters?["signed_in"], "true")
-        XCTAssertEqual(parameters?["trigger"], "shutter", "a failed restore is still a counted tap")
+        XCTAssertEqual(parameters?["trigger"], "create_pose", "a failed restore is still a counted tap")
     }
 
     // MARK: - paywall_close
@@ -260,7 +260,7 @@ final class PaywallAnalyticsTests: XCTestCase {
 
         let parameters = recorder.only(PaywallEvent.close)
         XCTAssertEqual(parameters?["entitled"], "false")
-        XCTAssertEqual(parameters?["trigger"], "shutter")
+        XCTAssertEqual(parameters?["trigger"], "create_pose")
         XCTAssertEqual(parameters?["signed_in"], "true")
 
         let recorder2 = Recorder()
@@ -295,7 +295,7 @@ final class PaywallAnalyticsTests: XCTestCase {
 
         let allowedKeys: Set<String> = ["trigger", "signed_in", "plans_state", "plan", "action", "entitled"]
         let allowedValues: Set<String> = [
-            "shutter", "settings", "true", "false", "ready", "loading", "unavailable", "offline",
+            "create_pose", "settings", "true", "false", "ready", "loading", "unavailable", "offline",
             "annual", "monthly", "none", "purchase",
         ]
         XCTAssertFalse(recorder.events.isEmpty, "the run has to emit something for this test to mean anything")

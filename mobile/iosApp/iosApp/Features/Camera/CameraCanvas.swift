@@ -422,7 +422,7 @@ struct GuideLoadingTracker: Equatable {
 }
 
 /// The loading stand-in: an outline-shaped dashed frame that pulses (held still under Reduce Motion).
-private struct GuideLoadingFrame: View {
+struct GuideLoadingFrame: View {
     let color: Color
     @State private var isPulsing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

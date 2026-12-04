@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// The app root's "show the Poses catalogue" action, handed to screens that are not the Poses root
@@ -76,7 +77,16 @@ struct AppFeatureRoot: View {
     var bookmarkService: (any PoseBookmarkServing)?
     var galleryStore: any GalleryStoring
     var cameraGuide: Binding<NativePose?>
-    @State private var tab: AppTab = .poses
+    @State private var tab: AppTab = AppTabRouting.launchTab(extractEnabled: AppConfig.shared.isExtractPoseEnabled)
+    /// Which tab the camera returns to, and which one re-pushes the pose detail it was opened from.
+    /// Kept here (not in `CameraEntry`) because the camera does not know which tab opened it.
+    @State private var cameraReturn = APCameraReturn(
+        launchTab: AppTabRouting.launchTab(extractEnabled: AppConfig.shared.isExtractPoseEnabled)
+    )
+    /// The Library segment on screen; the camera's gallery thumbnail sets it to Shots before switching.
+    @State private var librarySegment: LibrarySegment = .saved
+    /// Mirrors the remote extraction flag so the dock shows or hides Create when the config lands.
+    @State private var extractEnabled = AppConfig.shared.isExtractPoseEnabled
     @State private var pendingGuide: NativePose?
     /// Set by `PosesScreen` while its in-place Search overlay is up. Search is not a tab, so the
     /// dock must render with no active pill (`reference/search-blank.png`), unlike the Poses list.
@@ -84,6 +94,7 @@ struct AppFeatureRoot: View {
     /// FEAT-011: the capture gate's live inputs. One instance for the app, so the camera and any
     /// other entry point read the same entitlement (and the same session-scoped reset).
     @StateObject private var premiumGate = PremiumGateModel()
+    private let freeCameraGate = FreeCameraGate()
     /// One presenter for the paywall: the camera asks for it, the root shows it. No event bus. The
     /// state is a small pure model (`PaywallPresentation`), so "one sheet, dismissed once" is tested
     /// without a sheet.
@@ -98,6 +109,7 @@ struct AppFeatureRoot: View {
     /// BUG-261029-05: where the camera was opened from, so its Close control can land back on the pose
     /// detail instead of the catalogue.
     @State private var cameraEntry: CameraEntry = .home
+    @State private var paywallTrigger: PaywallTrigger = .createPose
     /// The detail the Poses tab has to re-push the moment its stack is rebuilt (one-shot).
     @State private var posesResume = PosesResumeSlot()
     /// The Gallery `+` has no destination of its own: it asks the Poses tab to open Add pose, the same
@@ -122,6 +134,22 @@ struct AppFeatureRoot: View {
     var body: some View {
         screenContent
             .environment(\.apBrowsePoses, APBrowsePosesAction { showPosesCatalogue() })
+            // Create pose is the paid action: Add pose asks here before it uploads.
+            .environment(\.createPoseGate, CreatePoseGate(
+                needsPaywall: { premiumGate.createPoseNeedsPaywall },
+                needsPaywallAfterSettling: { await premiumGate.createPoseNeedsPaywallAfterSettling() },
+                isEntitled: { premiumGate.entitlement == .entitled },
+                syncEntitlementIfNeeded: { await premiumGate.syncEntitlementIfNeeded() },
+                markEntitlementSyncPending: { premiumGate.markEntitlementSyncPending() },
+                showPaywall: {
+                    paywallTrigger = .createPose
+                    paywall.send(.createPoseRequested)
+                },
+                showPaywallForServerDecline: {
+                    paywallTrigger = .createPoseServerDecline
+                    paywall.send(.createPoseRequested)
+                }
+            ))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AIPoseColor.background.ignoresSafeArea())
             .onAppear {
@@ -135,14 +163,20 @@ struct AppFeatureRoot: View {
             }
             // The paywall can be requested from any paid trigger; the cover owns dismissal, and
             // dismissing it changes nothing, so no access is granted on the way out.
-            .paywallCover(isPresented: paywallSheetBinding)
+            .paywallCover(isPresented: paywallSheetBinding, trigger: paywallTrigger)
             // A purchase or a restore that lands while the sheet is open closes it exactly once. The
             // press that opened it is never re-fired: the user is back on the camera, nothing more.
             .onChange(of: premiumGate.entitlement) { _ in settlePaywall() }
             .onChange(of: premiumGate.isSignedIn) { _ in settlePaywall() }
             .onChange(of: postPurchaseInvite.holdsPaywallOpen) { _ in settlePaywall() }
             .preferredColorScheme(appearance.appearance.colorScheme)
+            .onReceive(NotificationCenter.default.publisher(for: AppConfig.extractPoseDidChange).receive(on: DispatchQueue.main)) { _ in
+                extractEnabled = AppConfig.shared.isExtractPoseEnabled
+                tab = AppTabRouting.resolved(tab, extractEnabled: extractEnabled)
+                cameraReturn.extractionFlagChanged(extractEnabled: extractEnabled)
+            }
             .onChange(of: tab) { newTab in
+                cameraReturn.tabChanged(to: newTab)
                 if newTab != .camera {
                     pendingGuide = nil
                     // Leaving the camera by any route other than its Close control (the gallery
@@ -150,7 +184,7 @@ struct AppFeatureRoot: View {
                     // already recorded it before switching tabs.
                     cameraEntry = .home
                 }
-                if newTab != .poses { isSearchPresented = false }
+                if newTab != .explore { isSearchPresented = false }
             }
     }
 
@@ -159,7 +193,52 @@ struct AppFeatureRoot: View {
     @ViewBuilder
     private var screenContent: some View {
         switch tab {
-        case .poses:
+        case .create:
+            RootNavigation {
+                tabRoot {
+                    CreateHomeScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        onTryPose: { openCamera(with: $0) },
+                        onUseInCamera: { openCamera(with: $0, from: .card) },
+                        onBrowseExplore: { tab = .explore },
+                        resumePose: cameraReturn.resumePose(for: .create, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() },
+                        addPoseRequest: addPoseRequest.signal
+                    )
+                    // A request taken in another tab is delivered once this rebuilt screen is on
+                    // screen (see `APAddPoseRequest`).
+                    .modifier(APAddPoseDelivery(request: $addPoseRequest))
+                }
+            }
+        case .library:
+            RootNavigation {
+                tabRoot {
+                    LibraryScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        galleryStore: galleryStore,
+                        segment: $librarySegment,
+                        onTryPose: { openCamera(with: $0) },
+                        // The Shots empty state's only way out is the camera.
+                        onOpenCamera: { tab = .camera },
+                        // The photo detail's Add pose runs the Create flow.
+                        onAddPose: {
+                            addPoseRequest.ask()
+                            tab = .create
+                        },
+                        resumePose: cameraReturn.resumePose(for: .library, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() }
+                    )
+                }
+            }
+        case .explore:
             RootNavigation {
                 tabRoot {
                     PosesScreen(
@@ -171,16 +250,11 @@ struct AppFeatureRoot: View {
                             bookmarkService: bookmarkService,
                             boundary: ServiceLocator.sessionBoundary
                         ),
-                        onTryPose: openCamera(with:),
+                        onTryPose: { openCamera(with: $0) },
                         onSearchVisibilityChange: { isSearchPresented = $0 },
-                        resumePose: posesResume.targetToRestore,
-                        onResumeHandled: { posesResume.consume() },
-                        addPoseRequest: addPoseRequest.signal
+                        resumePose: cameraReturn.resumePose(for: .explore, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() }
                     )
-                    // A request taken in the Gallery is delivered once this rebuilt screen is on
-                    // screen: raising the signal before the switch would hand it to the new screen as
-                    // an initial value, and a value that was never different never fires `onChange`.
-                    .modifier(APAddPoseDelivery(request: $addPoseRequest))
                 }
             }
         case .camera:
@@ -206,13 +280,13 @@ struct AppFeatureRoot: View {
                     ),
                     poseService: poseService,
                     onClose: closeCamera,
+                    // The camera's gallery thumbnail: the photos live in the Library's Shots segment.
                     onOpenGallery: {
-                        tab = .gallery
+                        librarySegment = .shots
+                        tab = .library
                     },
-                    // The shutter's paid-action gate (`PremiumGate`): the decision itself lives in
-                    // `CameraViewModel.capture()`, ahead of camera readiness.
-                    premiumGate: premiumGate,
-                    onPremiumRequired: { paywall.send(.shutterRequested) }
+                    // The camera is free: the shutter never asks for the paywall. Premium gates Create pose.
+                    premiumGate: freeCameraGate
                 )
                 // Reads the remembered pose while the screen comes up, and revalidates it on every
                 // Home entry (deleted / unsaved since it was used): a dock entry opened before the
@@ -220,23 +294,6 @@ struct AppFeatureRoot: View {
                 .task {
                     await lastPose.cameraOpened(
                         explicitPoseChosen: (pendingGuide ?? cameraGuide.wrappedValue) != nil
-                    )
-                }
-            }
-        case .gallery:
-            RootNavigation {
-                tabRoot {
-                    GalleryScreen(
-                        model: GalleryViewModel(store: galleryStore),
-                        // `gallery.html` all-empty `Open Camera` — the gallery's only entry point to
-                        // capture. Wired here because the destination is app-level tab routing;
-                        // `GalleryScreen` only owns the action site.
-                        onOpenCamera: { tab = .camera },
-                        // The Gallery `+` runs the existing Add-pose flow on the Poses tab.
-                        onAddPose: {
-                            addPoseRequest.ask()
-                            tab = .poses
-                        }
                     )
                 }
             }
@@ -250,7 +307,11 @@ struct AppFeatureRoot: View {
             // Design B: the Search workspace is a full screen of its own, so the dock steps out of
             // the way while it is up (`03-search-idle` has no dock). Every other tab keeps it.
             if !isSearchPresented {
-                NeoDockTabBar(selection: $tab, activeTab: tab)
+                NeoDockTabBar(
+                    selection: $tab,
+                    activeTab: tab,
+                    tabs: AppTab.pillTabs(extractEnabled: extractEnabled)
+                )
                     .transition(.opacity)
             }
         }
@@ -264,27 +325,29 @@ struct AppFeatureRoot: View {
     /// "Use this pose" from a pose detail: the explicit pose wins over the remembered one, it becomes
     /// the remembered one, and closing the camera has to land back on that same detail — in the same
     /// lane, so a private (Jobs / Add pose) detail is restored as private.
-    private func openCamera(with request: CameraPoseRequest) {
+    private func openCamera(with request: CameraPoseRequest, from source: CameraOpenSource = .detail) {
+        if source == .detail { cameraReturn.openedFromDetail() }
         pendingGuide = request.pose
         cameraGuide.wrappedValue = request.pose
         lastPose.remember(request.pose, isPrivate: request.isPrivate)
-        cameraEntry = .poseDetail(request)
+        cameraEntry = source.entry(for: request)
         tab = .camera
     }
 
-    /// The camera's Close control. The entry point decides the destination: a pose-detail entry is
-    /// re-pushed on the Poses stack, a Home entry shows the catalogue (BUG-261029-05).
+    /// The camera's Close control. Closing lands on the tab the camera was opened from; a pose-detail
+    /// entry is re-pushed on that tab's stack, any other entry shows its root (BUG-261029-05).
     private func closeCamera() {
+        let destination = cameraReturn.closed(extractEnabled: extractEnabled)
         posesResume.cameraClosed(after: cameraEntry)
         cameraEntry = .home
         pendingGuide = nil
-        tab = .poses
+        tab = destination
     }
 
-    /// "Browse poses" (Saved's empty panel, TC-SAV-004): select the catalogue and pop the Poses tab's
-    /// stack, so the tap lands on the Poses root instead of on Settings (Saved is pushed from Settings).
+    /// "Browse poses" (Saved's empty panel, TC-SAV-004): select Explore and pop its stack, so the tap
+    /// lands on the catalogue instead of on a pushed screen.
     private func showPosesCatalogue() {
-        tab = .poses
+        tab = .explore
         APPushedStack.popToRoot(in: Self.keyWindow)
     }
 

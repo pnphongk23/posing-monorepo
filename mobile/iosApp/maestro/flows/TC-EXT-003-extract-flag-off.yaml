@@ -44,14 +44,16 @@ tags: [TC-EXT-003, p0]
     timeout: 10000
 - assertVisible:
     id: "poses.open-search"
-# 3. Gallery header: Add pose is flag-gated there too.
-- extendedWaitUntil:
-    visible: "Gallery"
-    timeout: 15000
-- tapOn: "Gallery"  # TODO(QA-261029-ID) dock.gallery
+# 3. Tabs: with extraction off there is no Create tab, and Library drops its Created segment.
+- assertNotVisible:
+    id: "dock.create"
+- tapOn:
+    id: "dock.library"
 - extendedWaitUntil:
     visible:
-      id: "gallery.title"
+      id: "library.segment.shots"
     timeout: 20000
+- assertVisible:
+    id: "library.segment.saved"
 - assertNotVisible:
-    id: "gallery.add-pose"
+    id: "library.segment.created"

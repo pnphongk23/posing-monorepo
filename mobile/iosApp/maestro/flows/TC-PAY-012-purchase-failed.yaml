@@ -53,14 +53,18 @@ tags: [TC-PAY-012, p1, e2e]
     id: "camera.shutter"
 # The retry path — and what is deliberately NOT asserted here.
 #
-# The store's second prompt is not asserted: the RevenueCat **Test Store** does not re-show it in the same
-# session (Feature, build-21 evidence), even though the app does send the second purchase — `PaywallModel`'s
-# unit test pins that. So the flow proves the part a simulator can: the retry is offered, tapping it leaves the
+# The store's second prompt is dismissed with Cancel (the Test Store re-shows it on 1.1 (30)); the flow proves the part a simulator can: the retry is offered, tapping it leaves the
 # paywall intact and usable (no crash, no stuck spinner, offer still there), and it captures that state.
 # A real store re-prompt on retry is a device/sandbox item: TC-PAY-012 in docs/qa/camera-device-checklist.md.
 - takeScreenshot: pay012-retry-card
 - tapOn:
     id: "paywall.retry"
+# The retry really re-sends the purchase and the Test Store re-presents its dialog over the offer (seen on
+# 1.1 (30)); Cancel leaves the paywall as it was, which is what the assertions below check.
+- extendedWaitUntil:
+    visible: "Test failed purchase"
+    timeout: 20000
+- tapOn: "Cancel"
 - extendedWaitUntil:
     visible:
       id: "paywall.plan.annual"
@@ -83,9 +87,10 @@ tags: [TC-PAY-012, p1, e2e]
 # "Nothing was granted" — the intent the old tail tried to prove with the camera — is proven from here, which is
 # where close actually lands: the Premium row still reports the unentitled state, so the failed purchase and its
 # retry bought nothing. (`settings.premium.status` is the row's status text, SettingsScreen.swift:512/525.)
-- assertVisible:
+# The row stays blank while the account's entitlement is unread, so the invariant is "never Active".
+- assertNotVisible:
     id: "settings.premium.status"
-    text: '.*Not subscribed.*'
+    text: "Active"
 - assertNotVisible:
     id: "paywall.cta"
 - takeScreenshot: pay012-nothing-granted

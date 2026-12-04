@@ -927,8 +927,7 @@ struct PosesScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Multi-select category chips over the loaded catalogue (design B: one accent, one neutral).
     @State private var categoryFilter = APCategoryFilter()
-    /// The labelled "More" menu: Add pose, Jobs, Saved live here now, so the header keeps three
-    /// 44 pt actions instead of five (`01-nav-map` "Poses header" / "More menu").
+    /// The labelled "More" menu (Settings): the header keeps three 44 pt actions (`01-nav-map` "Poses header" / "More menu").
     @State private var showsMoreMenu = false
     /// The Search workspace is presented **in place** instead of being pushed on the stack.
     ///
@@ -1130,7 +1129,7 @@ struct PosesScreen: View {
     }
 
     private var posesTitle: some View {
-        Text("Poses")
+        Text("Explore")
             .font(AP.Font.display)
             .foregroundStyle(AP.Color.primaryText)
             .lineLimit(nil)
@@ -1208,16 +1207,8 @@ struct PosesScreen: View {
 
     private var moreMenuCard: some View {
         APMoreMenu(
-            jobsActiveCount: jobsService.activeCount,
-            isSignedIn: session.isSignedIn,
-            isJobsEnabled: JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled),
-            savedDestination: AppConfig.shared.isAccountFeatureEnabled
-                ? AnyView(SavedPosesScreen(model: model, onTryPose: onTryPose))
-                : nil,
             settingsDestination: AnyView(SettingsScreen(posesModel: model, onTryPose: onTryPose)),
             maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 296,
-            onJobs: openJobs,
-            onSavedTapped: { setShowsMoreMenu(false) },
             onSettingsTapped: { setShowsMoreMenu(false) }
         )
     }
@@ -1243,16 +1234,6 @@ struct PosesScreen: View {
             pendingSignIn = .addPose
         case .waitForSession:
             break
-        }
-    }
-
-    private func openJobs() {
-        guard JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
-        setShowsMoreMenu(false)
-        if session.isSignedIn {
-            route = .jobs(.processing)
-        } else {
-            pendingSignIn = .openJobs
         }
     }
 
@@ -2202,6 +2183,8 @@ enum SavedSurfaceStage: Equatable {
 struct SavedPosesScreen: View {
     @ObservedObject var model: PosesViewModel
     var onTryPose: (CameraPoseRequest) -> Void
+    /// `false` when a host (the Library's Saved segment) draws its own title and has no back to offer.
+    var showsHeader: Bool = true
     @StateObject private var session: SessionPresenceModel
     @State private var pendingSignIn: SignInIntent?
     @Environment(\.dismiss) private var dismiss
@@ -2216,10 +2199,12 @@ struct SavedPosesScreen: View {
     init(
         model: PosesViewModel,
         onTryPose: @escaping (CameraPoseRequest) -> Void = { _ in },
+        showsHeader: Bool = true,
         boundary: SessionBoundary = ServiceLocator.sessionBoundary
     ) {
         self.model = model
         self.onTryPose = onTryPose
+        self.showsHeader = showsHeader
         _session = StateObject(wrappedValue: SessionPresenceModel(boundary: boundary))
     }
 
@@ -2230,7 +2215,7 @@ struct SavedPosesScreen: View {
     var body: some View {
         if AppConfig.shared.isAccountFeatureEnabled {
             VStack(spacing: 0) {
-                header
+                if showsHeader { header }
                 body(by: stage)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

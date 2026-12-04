@@ -134,7 +134,8 @@ final class PaywallModelTests: XCTestCase {
         offerings: OfferingPrefetcher = OfferingPrefetcher(),
         storage: InMemoryTokenStorage = InMemoryTokenStorage(credentials: session),
         signIn: @escaping SignInAction.Starter = {},
-        invite: PostPurchaseInvite = makeIsolatedInvite()
+        invite: PostPurchaseInvite = makeIsolatedInvite(),
+        syncTracker: EntitlementSyncTracker = EntitlementSyncTracker()
     ) -> PaywallModel {
         PaywallModel(
             gateway: gateway,
@@ -142,8 +143,46 @@ final class PaywallModelTests: XCTestCase {
             boundary: SessionBoundary(tokenStorage: storage),
             signInAction: SignInAction(start: signIn),
             accountsAvailable: { true },
-            invite: invite
+            invite: invite,
+            syncTracker: syncTracker
         )
+    }
+
+    /// The server may not know a purchase or restore that succeeded here; an unsuccessful one says nothing.
+    func testSuccessfulPurchaseAndRestoreMarkTheEntitlementSyncPending() async {
+        let tracker = EntitlementSyncTracker()
+        let bought = FakePurchaseGateway(
+            nextLoad: readyOffering,
+            nextPurchase: PurchaseSnapshot(state: .entitled, products: [annual, monthly])
+        )
+        let buyModel = makeModel(gateway: bought, syncTracker: tracker)
+        buyModel.start()
+        await waitUntil("ready") { buyModel.phase == .ready }
+        XCTAssertFalse(tracker.isPending, "reading the offering is not a purchase")
+        await buyModel.purchase()
+        XCTAssertTrue(tracker.isPending)
+
+        let restoreTracker = EntitlementSyncTracker()
+        let restored = FakePurchaseGateway(
+            nextLoad: readyOffering,
+            nextRestore: PurchaseSnapshot(state: .entitled, products: [monthly, annual])
+        )
+        let restoreModel = makeModel(gateway: restored, syncTracker: restoreTracker)
+        restoreModel.start()
+        await waitUntil("ready") { restoreModel.phase == .ready }
+        await restoreModel.restore()
+        XCTAssertTrue(restoreTracker.isPending)
+
+        let emptyTracker = EntitlementSyncTracker()
+        let nothing = FakePurchaseGateway(
+            nextLoad: readyOffering,
+            nextRestore: PurchaseSnapshot(state: .notEntitled, products: [monthly, annual])
+        )
+        let emptyModel = makeModel(gateway: nothing, syncTracker: emptyTracker)
+        emptyModel.start()
+        await waitUntil("ready") { emptyModel.phase == .ready }
+        await emptyModel.restore()
+        XCTAssertFalse(emptyTracker.isPending, "a restore that found nothing does not arm a sync")
     }
 
     /// A guest gets the same purchase surface as an Account: the offering is read once, the phase is
@@ -1245,18 +1284,15 @@ final class PaywallPlanCopyTests: XCTestCase {
         XCTAssertEqual(PaywallPlanCopy.annualDetail(for: opaque), "Billed yearly")
     }
 
-    /// The single benefit line stays inside what Premium actually unlocks.
-    func testBenefitCopyIsShutterOnly() {
-        XCTAssertEqual(PaywallPlanCopy.benefit, "Capture with the full pose camera")
-        let forbidden = ["guide", "opacity", "grid", "timer", "ratio", "quota", "free shot", "offline pose", "share", "save"]
-        for word in forbidden {
+    /// The headline benefit is Create, never the camera: the camera stays free.
+    func testBenefitCopyIsCreateOnly() {
+        XCTAssertEqual(PaywallPlanCopy.benefit, "Turn any photo into a pose skeleton")
+        for word in ["shutter", "capture", "unlimited", "free"] {
             XCTAssertFalse(
                 PaywallPlanCopy.benefit.lowercased().contains(word),
-                "Premium unlocks the shutter only; '\(word)' must not appear in the benefit line"
+                "'\(word)' must not appear in the benefit line"
             )
         }
-        XCTAssertFalse(PaywallPlanCopy.benefit.lowercased().contains("discover"))
-        XCTAssertFalse(PaywallPlanCopy.benefit.lowercased().contains("keep"))
     }
 
     func testPlanAccessibilityLabelCarriesSelectionPriceAndRenewal() {

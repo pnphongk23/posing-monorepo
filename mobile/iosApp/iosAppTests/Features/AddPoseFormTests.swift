@@ -3,6 +3,15 @@ import UIKit
 import XCTest
 @testable import iosApp
 
+/// These tests are about the form, not consent: with no stored session the consent sheet never stands
+/// between a submit and the upload, whatever the simulator's keychain happens to hold.
+final class NoSessionConsent: AddPoseConsentStoring, @unchecked Sendable {
+    var promptsEveryUpload: Bool { false }
+    func accountID() async -> String? { nil }
+    func hasAcknowledged(accountID: String) -> Bool { true }
+    func recordAcknowledgement(accountID: String) {}
+}
+
 private final class StubJobsService: ObservableObject, JobsServing, @unchecked Sendable {
     var inProgress: [JobRow] = []
     var finished: [JobRow] = []
@@ -51,7 +60,7 @@ final class AddPoseFormTests: XCTestCase {
 
     func testFormValidationRequiresImageNameAndTags() {
         let stub = StubJobsService()
-        let model = AddPoseViewModel(jobsService: stub)
+        let model = AddPoseViewModel(jobsService: stub, consentStore: NoSessionConsent())
 
         XCTAssertFalse(model.isFormValid)
 
@@ -89,7 +98,7 @@ final class AddPoseFormTests: XCTestCase {
 
     func testSubmitFailurePreservesFormDraftAndSetsError() async {
         let stub = StubJobsService()
-        let model = AddPoseViewModel(jobsService: stub)
+        let model = AddPoseViewModel(jobsService: stub, consentStore: NoSessionConsent())
 
         model.selectedImageData = Data("test_photo".utf8)
         model.selectedFileName = "photo.jpg"
@@ -141,7 +150,7 @@ final class AddPoseFormTests: XCTestCase {
     // MARK: - Restyled form (direction B, boards 08-board04..08)
 
     func testFieldErrorsStayQuietUntilTheUserTriesToAddThePose() {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
 
         // An untouched form accuses nobody, even though it is not valid yet.
         XCTAssertFalse(model.isFormValid)
@@ -159,7 +168,7 @@ final class AddPoseFormTests: XCTestCase {
     }
 
     func testDescriptionOverflowIsReportedAsCharactersOverTheLimit() {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
         model.descriptionText = String(repeating: "a", count: AddPoseViewModel.descriptionLimit)
         XCTAssertNil(model.descriptionFieldError)
         XCTAssertEqual(model.descriptionOverflow, 0)
@@ -174,7 +183,7 @@ final class AddPoseFormTests: XCTestCase {
     }
 
     func testTagsAreChipsOverTheSameCommaSeparatedText() {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
         model.tagsText = "standing, indoor"
         XCTAssertEqual(model.parsedTags, ["standing", "indoor"])
 
@@ -202,7 +211,7 @@ final class AddPoseFormTests: XCTestCase {
     }
 
     func testTheEleventhTagIsDroppedInsteadOfFailingTheFormLater() {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
         for index in 0..<(AddPoseViewModel.maxTags + 2) {
             model.tagDraft = "tag\(index)"
             model.commitTagDraft()
@@ -213,7 +222,7 @@ final class AddPoseFormTests: XCTestCase {
 
     func testPhotoFailuresLandOnThePhotoInsteadOfTheSnackbar() async {
         let stub = StubJobsService()
-        let model = AddPoseViewModel(jobsService: stub)
+        let model = AddPoseViewModel(jobsService: stub, consentStore: NoSessionConsent())
         model.selectedImageData = Data("test_photo".utf8)
         model.selectedFileName = "photo.jpg"
         model.name = "Window light"
@@ -244,7 +253,7 @@ final class AddPoseFormTests: XCTestCase {
 
     func testOfflineSubmitKeepsTheFormRetryableAndUsesOnlyTheBanner() async {
         let stub = StubJobsService()
-        let model = AddPoseViewModel(jobsService: stub)
+        let model = AddPoseViewModel(jobsService: stub, consentStore: NoSessionConsent())
         model.name = "Window light"
         model.tagsText = "standing"
 
@@ -312,7 +321,7 @@ final class AddPoseFormTests: XCTestCase {
 
     @MainActor
     func testTheFormPaintsAnInlineHeaderAndAPinnedAccentCallToAction() {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
         model.selectedImageData = Data("test_photo".utf8)
         model.selectedFileName = "photo.jpg"
         model.name = "Window light"
@@ -400,7 +409,7 @@ final class AddPoseFormTests: XCTestCase {
 
     @MainActor
     private func addPoseScreenFixture() -> some View {
-        let model = AddPoseViewModel(jobsService: StubJobsService())
+        let model = AddPoseViewModel(jobsService: StubJobsService(), consentStore: NoSessionConsent())
         model.selectedImageData = Data("test_photo".utf8)
         model.selectedFileName = "photo.jpg"
         model.name = "Window light"
@@ -410,7 +419,7 @@ final class AddPoseFormTests: XCTestCase {
 
     func testExtractKillSwitchBlocksFormAndSubmitThenAllowsWhenEnabled() async {
         let stub = StubJobsService()
-        let model = AddPoseViewModel(jobsService: stub)
+        let model = AddPoseViewModel(jobsService: stub, consentStore: NoSessionConsent())
         model.selectedImageData = Data("test_photo".utf8)
         model.selectedFileName = "photo.jpg"
         model.name = "Test Pose"

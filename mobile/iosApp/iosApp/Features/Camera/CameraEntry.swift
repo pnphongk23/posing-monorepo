@@ -74,15 +74,19 @@ struct CameraLastPose: Equatable, Sendable {
     var name: String
     var category: String
     var guideURL: String?
+    /// The source photo, so the original-photo viewer still works for a pose the camera remembers
+    /// across launches. A row written before this field existed simply has none.
+    var imageURL: String?
     /// The pose was opened from a private lane (Jobs / Add pose). A private pose never belongs to the
     /// public catalogue, so it cannot be validated by catalogue membership — only by its own art.
     var isPrivate = false
 
-    init(poseId: String, name: String, category: String, guideURL: String? = nil, isPrivate: Bool = false) {
+    init(poseId: String, name: String, category: String, guideURL: String? = nil, imageURL: String? = nil, isPrivate: Bool = false) {
         self.poseId = poseId
         self.name = name
         self.category = category
         self.guideURL = guideURL
+        self.imageURL = imageURL
         self.isPrivate = isPrivate
     }
 
@@ -94,6 +98,7 @@ struct CameraLastPose: Equatable, Sendable {
             // `imageURL` is the source photo and is never the camera reference, so only the extracted
             // line art is remembered (`NativePose.cameraGuideURL`).
             guideURL: pose.cameraGuideURL?.absoluteString,
+            imageURL: pose.imageURL?.absoluteString,
             isPrivate: isPrivate
         )
     }
@@ -111,7 +116,7 @@ struct CameraLastPose: Equatable, Sendable {
             id: id,
             name: trimmedName,
             category: category,
-            imageURL: nil,
+            imageURL: Self.url(imageURL),
             instructions: [],
             isSaved: false,
             guideURL: Self.url(guideURL)
@@ -128,7 +133,7 @@ struct CameraLastPose: Equatable, Sendable {
 
 extension CameraLastPose: Codable {
     enum CodingKeys: String, CodingKey {
-        case poseId, name, category, guideURL, isPrivate
+        case poseId, name, category, guideURL, imageURL, isPrivate
     }
 
     init(from decoder: Decoder) throws {
@@ -137,6 +142,7 @@ extension CameraLastPose: Codable {
         name = (try? container.decodeIfPresent(String.self, forKey: .name)) ?? nil ?? ""
         category = (try? container.decodeIfPresent(String.self, forKey: .category)) ?? nil ?? ""
         guideURL = (try? container.decodeIfPresent(String.self, forKey: .guideURL)) ?? nil
+        imageURL = (try? container.decodeIfPresent(String.self, forKey: .imageURL)) ?? nil
         // A row written before this flag existed is a catalogue pose: back then a private pose could
         // not reach the camera's memory at all, so the safe reading is "public".
         isPrivate = (try? container.decodeIfPresent(Bool.self, forKey: .isPrivate)) ?? nil ?? false

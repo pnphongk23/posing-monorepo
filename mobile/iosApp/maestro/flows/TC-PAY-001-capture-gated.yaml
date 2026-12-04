@@ -1,4 +1,4 @@
-# TC-PAY-001 capture with the paywall on and no account opens the paywall
+# TC-PAY-001 the paywall (Settings → Premium) is the Create pose offer, bought without an account
 #
 # Build 21 compacted the surface: hero, X, headline, the three one-line steps, BOTH plan cards, the auto-renew
 # sentence and the dock (account line → CTA → legal row) fit one screen, and the selected-plan summary line was
@@ -7,25 +7,16 @@
 appId: ${APP_ID}
 tags: [TC-PAY-001, p0]
 ---
-- runFlow:
-    file: ../subflows/launch-paywall.yaml
-    env:
-      PAYWALL: "YES"
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/pay-launch.yaml
+- runFlow: ../subflows/open-paywall-settings.yaml
 # The X is asserted first: it lives on the first frame and is the only way out of the cover.
 - extendedWaitUntil:
     visible:
       id: "paywall.close"
     timeout: 20000
-- assertVisible:
-    id: "paywall.steps"
-# The paid step carries the only benefit Premium claims. It is asserted by its verbatim copy, not by
-# `paywall.benefit`: on build 21 that id is not in the accessibility tree at all — all three step rows expose
-# `paywall.steps` (measured in the dev21 hierarchy, 2026-11-03_022617: zero `paywall.benefit` nodes), so
-# scrolling to it can never succeed. The step-3 sentence is the code-owned copy and proves the same claim.
-- assertVisible: '3\. Shoot\. Premium unlocks the shutter with the full pose camera\.'
+- assertVisible: 'Turn any photo into a pose skeleton'
+- assertVisible: '20 new poses every month'
+- assertVisible: 'Camera stays free'
 # Build 21: both cards are on the first screen, each stating its own amount and period.
 - assertVisible:
     id: "paywall.plan.annual"
@@ -51,4 +42,4 @@ tags: [TC-PAY-001, p0]
 # The CTA is the purchase itself, not a sign-in step.
 - assertVisible:
     id: "paywall.cta"
-    text: '.*Unlock the pose camera.*'
+    text: '.*Continue.*'

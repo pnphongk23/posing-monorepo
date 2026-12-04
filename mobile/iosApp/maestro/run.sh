@@ -39,9 +39,10 @@ if [ -n "${E2E_EMAIL:-}" ]; then
   if [ -n "${E2E_PASSWORD:-}" ]; then e2e_args+=(-e "E2E_PASSWORD=$E2E_PASSWORD"); fi
   if [ -n "${E2E_EMAIL_B:-}" ]; then e2e_args+=(-e "E2E_EMAIL_B=$E2E_EMAIL_B"); fi
   if [ -n "${E2E_PASSWORD_B:-}" ]; then e2e_args+=(-e "E2E_PASSWORD_B=$E2E_PASSWORD_B"); fi
+  e2e_args+=(--exclude-tags=stale)
   echo "run.sh: E2E_EMAIL is set - e2e-tagged flows included"
 else
-  e2e_args=(--exclude-tags=e2e)
+  e2e_args=(--exclude-tags=e2e,stale)
   echo "run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded"
 fi
 # Reinstalls leave dead app containers behind; drop them after every run (this simulator only, disk is tight).
@@ -55,6 +56,8 @@ run() { maestro --device "$udid" test -e APP_ID=posing.camera.app "${e2e_args[@]
 # Without credentials `--exclude-tags=e2e` filters those flows out of the invocation; handed one file
 # at a time that leaves an invocation with no flow in it, which the shot loop would score as a failed
 # flow. Skip the file instead of asking maestro to run nothing.
+# `stale` flows describe behaviour that moved (their header says what); they never run until rewritten.
+stale_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*stale[[:space:]]*(,|\])' "$1"; }
 e2e_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*e2e[[:space:]]*(,|\])' "$1"; }
 if [ -z "${SHOTS_DIR:-}" ]; then
   run "${@:-flows}"
@@ -63,6 +66,10 @@ fi
 mkdir -p "$SHOTS_DIR"; rc=0; skipped=0
 [ $# -gt 0 ] || set -- flows/*.yaml
 for f in "$@"; do
+  if stale_tagged "$f"; then
+    echo "run.sh: skipping $f (stale)"
+    continue
+  fi
   if [ -z "${E2E_EMAIL:-}" ] && e2e_tagged "$f"; then
     echo "run.sh: skipping $f (e2e-tagged, E2E_EMAIL is not set)"
     skipped=$((skipped + 1))

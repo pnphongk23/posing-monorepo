@@ -395,33 +395,33 @@ extension View {
     }
 }
 
-/// The shell dock (artboard `01-nav-map` "Dock"): a raised `surface` pill holding Poses and Gallery
-/// with a separate raised Camera shutter in the centre. The camera is an action, never a selection,
-/// and it opens the full-screen camera with the dock hidden.
+/// The shell dock: a raised `surface` pill holding Create, Library and Explore (icon above label),
+/// with the round Camera button beside it. The camera is an action, never a selection, and it opens
+/// the full-screen camera with the dock hidden.
 ///
-/// Selected dock items use a neutral foreground fill; the search
-/// workspace hides the dock entirely, so `activeTab` can be `nil` (every item plain).
+/// The selected tab sits on a tinted fill; the search workspace hides the dock entirely, so
+/// `activeTab` can be `nil` (every item plain).
 struct NeoDockTabBar: View {
     @Binding var selection: AppTab
     /// Tab rendered with the active fill. `nil` renders every item inactive.
     var activeTab: AppTab?
+    /// The tabs in the pill. Create is left out while pose extraction is off.
+    var tabs: [AppTab] = AppTab.pillTabs(extractEnabled: true)
 
-    /// Pill height and shutter diameter from the artboard's dock.
+    /// Pill height and camera diameter from the artboard's dock.
     static let pillHeight: CGFloat = 60
     static let shutterDiameter: CGFloat = 60
-    /// Space the shutter owns in the middle of the pill. The two tab slots are the same size on both
-    /// sides of it, so neither tab drifts towards the shutter.
-    static let shutterSlot: CGFloat = 60
     static let pillInset: CGFloat = 4
+    /// Bottom inset a scrolling tab root needs so its last row clears the dock: pill, the dock's own
+    /// bottom padding and the home-indicator area.
+    static let scrollClearance: CGFloat = pillHeight + AP.Space.space16 + 34
 
     var body: some View {
-        ZStack(alignment: .top) {
+        HStack(spacing: AP.Space.space12) {
             HStack(spacing: 0) {
-                dockItem(tab: .poses, icon: "square.grid.2x2", label: "Poses")
-                // Reserved for the shutter, so the two slots are symmetric and their content centres
-                // on the same line either side of it.
-                Color.clear.frame(width: Self.shutterSlot)
-                dockItem(tab: .gallery, icon: "photo.on.rectangle", label: "Gallery")
+                ForEach(tabs, id: \.self) { tab in
+                    dockItem(tab: tab)
+                }
             }
             .padding(Self.pillInset)
             .frame(maxWidth: .infinity)
@@ -429,21 +429,12 @@ struct NeoDockTabBar: View {
             // Dock chrome does not scale with Dynamic Type (a tab bar keeps its metrics, as iOS does);
             // at AX sizes a scaling label overflows the pill.
             .dynamicTypeSize(.large)
-            .background(
-                RoundedRectangle(cornerRadius: AP.Radius.radius24, style: .continuous)
-                    .fill(AP.Color.surface)
-            )
-            .apElevation(.e1, cornerRadius: AP.Radius.radius24)
+            .background(Capsule(style: .continuous).fill(AP.Color.surface))
+            .apElevation(.e1, cornerRadius: Self.pillHeight / 2)
 
             cameraShutter
-                // The shutter straddles the pill's top edge, exactly as the artboard draws it.
-                .offset(y: -Self.shutterDiameter / 2 + Self.pillInset)
         }
-        // The artboard insets the pill ~40 pt from both edges.
-        .padding(.horizontal, AP.Space.space32 + AP.Space.space8)
-        // Reserve the space the shutter overflows into, so its upper half is inside the dock's bounds
-        // and stays tappable instead of hanging outside the parent's hit area.
-        .padding(.top, NeoDockTabBar.shutterDiameter / 2 - Self.pillInset)
+        .padding(.horizontal, AP.Space.space16)
         .padding(.bottom, AP.Space.space16)
         .ignoresSafeArea(.container, edges: .bottom)
     }
@@ -462,32 +453,40 @@ struct NeoDockTabBar: View {
         .accessibilityIdentifier("dock.camera")
     }
 
-    /// One tab slot. The selected fill hugs the icon + label (a compact pill, not a stretched half),
-    /// and the slot centres it in the space the shutter leaves on its side.
-    private func dockItem(tab: AppTab, icon: String, label: String) -> some View {
+    private static func presentation(of tab: AppTab) -> (icon: String, label: String, identifier: String) {
+        switch tab {
+        case .create: return ("sparkles", "Create", "dock.create")
+        case .library: return ("square.stack", "Library", "dock.library")
+        case .explore: return ("safari", "Explore", "dock.explore")
+        case .camera: return ("camera.fill", "Camera", "dock.camera")
+        }
+    }
+
+    /// One tab slot. The selected fill covers the slot, as the artboard draws it, and the icon + label
+    /// sit centred in it.
+    private func dockItem(tab: AppTab) -> some View {
+        let item = Self.presentation(of: tab)
         let isActive = activeTab == tab
         return Button { selection = tab } label: {
-            VStack(spacing: AP.Space.space4) {
-                Image(systemName: icon)
+            VStack(spacing: 2) {
+                // One fixed icon box, so glyphs of different heights never move the labels off one baseline.
+                Image(systemName: item.icon)
                     .font(.system(size: 20, weight: .semibold))
-                Text(label)
+                    .frame(height: 24)
+                Text(item.label)
                     .font(AP.Font.caption)
                     .lineLimit(1)
             }
-            .foregroundStyle(isActive ? AP.Color.background : AP.Color.primaryText)
-            .padding(.horizontal, AP.Space.space12)
-            .padding(.vertical, AP.Space.space4)
+            .foregroundStyle(isActive ? AP.Color.selectedForeground : AP.Color.primaryText)
             .frame(minWidth: AP.HitTarget.minimum, minHeight: AP.HitTarget.minimum)
-            .background(
-                RoundedRectangle(cornerRadius: AP.Radius.radius16, style: .continuous)
-                    .fill(isActive ? AP.Color.selectedNeutralBackground : Color.clear)
-            )
-            // Fills the slot so the compact pill stays centred in it.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Capsule(style: .continuous).fill(isActive ? AP.Color.selectedBackground : Color.clear))
+            .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(APDockPressStyle())
-        .accessibilityLabel(label)
+        .accessibilityLabel(item.label)
         .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityIdentifier(item.identifier)
     }
 }
 

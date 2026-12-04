@@ -461,3 +461,114 @@ final class PremiumGateModelTests: XCTestCase {
         XCTFail("timed out waiting for \(description)")
     }
 }
+
+/// A purchase the server has not seen yet: its re-read is rate limited, so the app tells it before the
+/// next submit — but only for a purchase made here, and a failed sync never holds an upload back.
+@MainActor
+final class PremiumGateEntitlementSyncTests: XCTestCase {
+    private struct SyncDown: Error {}
+
+    private final class Calls: @unchecked Sendable {
+        var count = 0
+        var shouldFail = false
+    }
+
+    private func makeModel(
+        _ reader: FakeSnapshotReader,
+        calls: Calls,
+        tracker: EntitlementSyncTracker
+    ) -> PremiumGateModel {
+        PremiumGateModel(
+            gateway: reader,
+            boundary: SessionBoundary(tokenStorage: GateTokenStorage(credentials: accountASession)),
+            paywallEnabled: { true },
+            entitlementSync: {
+                calls.count += 1
+                if calls.shouldFail { throw SyncDown() }
+            },
+            syncTracker: tracker
+        )
+    }
+
+    /// The reader says entitled from launch: an ordinary subscriber is never synced, so a sync outage cannot
+    /// touch the first Create of a session.
+    func testLaunchWithAnEntitledReadNeverSyncs() async {
+        let calls = Calls()
+        let model = makeModel(FakeSnapshotReader(.entitled), calls: calls, tracker: EntitlementSyncTracker())
+        model.start()
+
+        XCTAssertFalse(model.entitlementSyncPending)
+        let result = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(result)
+        XCTAssertEqual(calls.count, 0)
+    }
+
+    func testEntitlementArrivingByPushAloneNeverSyncs() async {
+        let reader = FakeSnapshotReader(.notEntitled)
+        let calls = Calls()
+        let model = makeModel(reader, calls: calls, tracker: EntitlementSyncTracker())
+        model.start()
+        reader.publish(.entitled)
+
+        _ = await model.syncEntitlementIfNeeded()
+        XCTAssertEqual(calls.count, 0, "only a purchase, a restore or a 402 arms the sync")
+    }
+
+    func testAPurchaseSyncsOnceBeforeTheNextSubmit() async {
+        let tracker = EntitlementSyncTracker()
+        let calls = Calls()
+        let model = makeModel(FakeSnapshotReader(.entitled), calls: calls, tracker: tracker)
+        model.start()
+        tracker.markPending()
+
+        let first = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(first)
+        XCTAssertEqual(calls.count, 1)
+        _ = await model.syncEntitlementIfNeeded()
+        XCTAssertEqual(calls.count, 1, "a landed sync is not repeated on every submit")
+    }
+
+    func testFailedSyncIsReportedAndRetriedNeverPaywalled() async {
+        let tracker = EntitlementSyncTracker()
+        let calls = Calls()
+        calls.shouldFail = true
+        let model = makeModel(FakeSnapshotReader(.entitled), calls: calls, tracker: tracker)
+        model.start()
+        tracker.markPending()
+
+        let failed = await model.syncEntitlementIfNeeded()
+        XCTAssertFalse(failed)
+        XCTAssertTrue(model.entitlementSyncPending, "kept, so the next call tries again")
+        XCTAssertFalse(model.createPoseNeedsPaywall, "an entitled customer is never sent to the paywall")
+
+        calls.shouldFail = false
+        let retried = await model.syncEntitlementIfNeeded()
+        XCTAssertTrue(retried)
+        XCTAssertEqual(calls.count, 2)
+    }
+
+    func testAnEntitledDeclineRearmsTheSyncAndShowsActivating() async {
+        let tracker = EntitlementSyncTracker()
+        let calls = Calls()
+        let model = makeModel(FakeSnapshotReader(.entitled), calls: calls, tracker: tracker)
+        model.start()
+        let gate = CreatePoseGate(
+            isEntitled: { model.entitlement == .entitled },
+            syncEntitlementIfNeeded: { await model.syncEntitlementIfNeeded() },
+            markEntitlementSyncPending: { model.markEntitlementSyncPending() }
+        )
+
+        XCTAssertEqual(gate.handleServerDeclineKind(), .activating)
+        _ = await model.syncEntitlementIfNeeded()
+        XCTAssertEqual(calls.count, 1)
+    }
+
+    func testSessionChangeDropsAPendingSync() async {
+        let tracker = EntitlementSyncTracker()
+        let model = makeModel(FakeSnapshotReader(.entitled), calls: Calls(), tracker: tracker)
+        model.start()
+        tracker.markPending()
+        model.resetForSessionChange(.signedOut)
+        XCTAssertFalse(tracker.isPending)
+    }
+}

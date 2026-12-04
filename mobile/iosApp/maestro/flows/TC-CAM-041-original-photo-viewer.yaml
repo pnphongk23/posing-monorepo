@@ -1,0 +1,92 @@
+# TC-CAM-041 the original-photo viewer: thumbnail in the top bar → full-screen photo → skeleton → adjust → close
+# Pinch zoom is not drivable from Maestro; the zoom / clamp / badge arithmetic is pinned by CameraReferenceMathTests.
+appId: ${APP_ID}
+tags: [TC-CAM-041, p1]
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/open-camera.yaml
+# No pose, no photo: the thumbnail is there but dead.
+- assertVisible:
+    id: "camera.originalPhoto"
+- tapOn:
+    id: "camera.originalPhoto"
+- assertNotVisible:
+    id: "camera.reference.viewer"
+- runFlow: ../subflows/camera-open-picker.yaml
+- extendedWaitUntil:
+    visible:
+      id: "posePicker.grid"
+    timeout: 20000
+- tapOn: '.*Use .* pose.*'
+- extendedWaitUntil:
+    visible:
+      id: "camera.poseGuide"
+    timeout: 15000
+- takeScreenshot: camera-original-button
+# The thumbnail opens the viewer over the live camera.
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.viewer"
+    timeout: 15000
+- assertVisible: "Original"
+- assertVisible:
+    id: "camera.reference.skeleton"
+- assertVisible:
+    id: "camera.reference.adjust"
+- assertVisible: "Pinch to zoom · Double-tap to reset"
+- assertNotVisible:
+    id: "camera.reference.zoomBadge"
+- takeScreenshot: camera-original-viewer-fit
+# Skeleton on: the line art is laid over the photo.
+- tapOn:
+    id: "camera.reference.skeleton"
+- takeScreenshot: camera-original-viewer-skeleton
+# Double-tap on an unzoomed photo keeps it unzoomed.
+- doubleTapOn:
+    point: "50%,50%"
+- assertNotVisible:
+    id: "camera.reference.zoomBadge"
+# Adjust skeleton closes the viewer and opens the guide-adjust sheet.
+- tapOn:
+    id: "camera.reference.adjust"
+- extendedWaitUntil:
+    visible:
+      id: "camera.guideAdjust"
+    timeout: 10000
+- assertNotVisible:
+    id: "camera.reference.viewer"
+- takeScreenshot: camera-original-adjust
+- tapOn:
+    id: "camera.guideAdjust.done"
+# X closes it and the camera can shoot at once.
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.viewer"
+    timeout: 10000
+- tapOn:
+    id: "camera.reference.close"
+- assertNotVisible:
+    id: "camera.reference.viewer"
+- assertVisible:
+    id: "camera.shutter"
+- assertVisible:
+    id: "camera.poseGuide"
+# Swipe down closes it too.
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.viewer"
+    timeout: 10000
+- swipe:
+    start: "50%,40%"
+    end: "50%,85%"
+    duration: 400
+- assertNotVisible:
+    id: "camera.reference.viewer"
+- assertVisible:
+    id: "camera.shutter"

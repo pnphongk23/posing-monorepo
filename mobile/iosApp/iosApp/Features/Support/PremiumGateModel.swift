@@ -78,6 +78,9 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     /// "signed out" is only the default, so a guest's answer cannot be told from a subscriber's.
     private(set) var isSessionResolved = false
     private var cancellable: AnyCancellable?
+    private let entitlementSync: () async throws -> Void
+    private let syncTracker: EntitlementSyncTracker
+    var entitlementSyncPending: Bool { syncTracker.isPending }
     private var startTask: Task<Void, Never>?
 
     init(
@@ -85,8 +88,13 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
         paywallEnabled: @escaping () -> Bool = { AppConfig.shared.isPaywallEnabled },
         purchasesConfiguredOverride: @escaping () -> Bool?
-            = { PremiumGateDebugOverride.purchasesConfigured }
+            = { PremiumGateDebugOverride.purchasesConfigured },
+        entitlementSync: @escaping () async throws -> Void
+            = { try await ServiceLocator.makePoseAPIService().syncEntitlement() },
+        syncTracker: EntitlementSyncTracker = .shared
     ) {
+        self.syncTracker = syncTracker
+        self.entitlementSync = entitlementSync
         self.gateway = gateway
         self.boundary = boundary
         self.scope = SessionScope.of(boundary)
@@ -184,6 +192,11 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         PremiumGate.captureOutcome(inputs, cameraReady: cameraReady)
     }
 
+    /// Read at tap time, like every other gate input.
+    var createPoseNeedsPaywall: Bool {
+        PremiumGate.createPoseNeedsPaywall(inputs)
+    }
+
     /// The live inputs, read at tap time: the kill switches can arrive on a late Firestore fetch and
     /// the link can land mid-session, so nothing here is cached in a decision.
     private var inputs: PremiumGateInputs {
@@ -207,6 +220,45 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         .eraseToAnyPublisher()
     }
 
+    /// `createPoseNeedsPaywall`, after giving a still-loading entitlement up to `timeout` to answer.
+    /// Right after a sign-in the entitlement is unknown (fail-open); asking at once would let the first
+    /// upload through for a customer the next read would have gated.
+    func createPoseNeedsPaywallAfterSettling(timeout: UInt64 = 3_000_000_000) async -> Bool {
+        if entitlement == .loading {
+            let waiter = Task { @MainActor in
+                for await state in self.$entitlement.values {
+                    if state != .loading { break }
+                }
+            }
+            let timer = Task {
+                try? await Task.sleep(nanoseconds: timeout)
+                waiter.cancel()
+            }
+            await waiter.value
+            timer.cancel()
+        }
+        return createPoseNeedsPaywall
+    }
+
+    /// Tells the server about a purchase it may not have seen, before the next submit. True when nothing
+    /// is pending or the sync landed; false when it failed (the flag stays, so the next call tries again).
+    /// Callers go on regardless: the server re-reads RevenueCat itself, and only its 402 says "wait".
+    func syncEntitlementIfNeeded() async -> Bool {
+        guard entitlementSyncPending else { return true }
+        do {
+            try await entitlementSync()
+            syncTracker.clear()
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// The server declined an entitled customer: its view is behind, so the next tap syncs again.
+    func markEntitlementSyncPending() {
+        syncTracker.markPending()
+    }
+
     // MARK: - Session scope
 
     /// Account-derived state dies with the session. `signedIn` is re-armed on `.signedIn` because the
@@ -221,6 +273,7 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
     func resetForSessionChange(_ event: SessionEvent) {
         isSignedIn = (event == .signedIn)
         isSessionResolved = true
+        syncTracker.clear()
         // UNKNOWN, never a confirmed "no" (P1): the next Account's answer has not arrived, and holding
         // `.notEntitled` here is what paywalled a subscriber who switched accounts.
         if entitlement != .unconfigured {
@@ -228,5 +281,28 @@ final class PremiumGateModel: ObservableObject, PremiumGateProviding, SessionSco
         }
         // The provider still holds the previous Account until the coordinator's clear lands.
         hasObservedEmptyLinkSinceSessionChange = false
+    }
+}
+
+/// Whether the server may not know about a purchase yet. Set only by a purchase or restore that succeeded
+/// in this session and by a 402 for a customer the app sees as entitled — never by the entitlement read at
+/// launch or sign-in, so an ordinary subscriber is never held up by a sync.
+@MainActor
+final class EntitlementSyncTracker {
+    static let shared = EntitlementSyncTracker()
+    private(set) var isPending = false
+    func markPending() { isPending = true }
+    func clear() { isPending = false }
+}
+
+/// The camera is free: its shutter never asks for the paywall. `CameraViewModel` still takes a gate,
+/// so the app hands it this one, which reproduces the pre-gate behaviour (a ready camera captures, an
+/// unready one ignores the press) and never changes.
+@MainActor
+final class FreeCameraGate: PremiumGateProviding {
+    var gateUpdates: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
+
+    func captureOutcome(cameraReady: Bool) -> CaptureGateOutcome {
+        cameraReady ? .capture : .unchanged
     }
 }

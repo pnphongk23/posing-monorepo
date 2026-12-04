@@ -8,9 +8,7 @@ appId: ${APP_ID}
 tags: [TC-PAY-015, p1]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"
@@ -22,15 +20,16 @@ tags: [TC-PAY-015, p1]
 - extendedWaitUntil:
     visible: 'posing.*Terms of Service'
     timeout: 40000
-# Back to the app and the paywall, then the second document.
-- launchApp
+# Back to the app and the paywall, then the second document (the relaunch keeps the Debug switches).
+- launchApp:
+    arguments:
+      AIPosePaywallEnabled: "YES"
+      AIPoseAccountsEnabled: "YES"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
     timeout: 40000
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.close"

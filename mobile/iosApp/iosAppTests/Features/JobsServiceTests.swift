@@ -593,6 +593,25 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertEqual(countAfterStop, countAfterStart, "stopPolling must halt further requests")
     }
 
+    func testPollingContinuesUntilTheLastScreenStops() async {
+        let requestCount = Counter()
+        MockURLProtocol.requestHandler = { request in
+            requestCount.increment()
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        service.startPolling() // Create appears
+        service.startPolling() // Library › Created appears before Create disappears
+        service.stopPolling() // Create disappears
+        let before = requestCount.value
+        try? await Task.sleep(nanoseconds: 5_300_000_000)
+        XCTAssertGreaterThan(requestCount.value, before, "the remaining screen still polls")
+        service.stopPolling()
+    }
+
     func testResumingPollingWithFreshDataDoesNotRefreshAgain() async {
         let requestCount = Counter()
         MockURLProtocol.requestHandler = { request in

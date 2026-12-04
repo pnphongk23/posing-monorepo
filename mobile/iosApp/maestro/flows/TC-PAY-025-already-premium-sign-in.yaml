@@ -1,7 +1,9 @@
 # TC-PAY-025 "Already Premium? Sign in" on the paywall applies the account's Premium
 #
-# A guest opens the paywall, the optional link opens the sign-in sheet, and signing in with account A (which
-# holds Premium) closes the paywall's need: the shutter is no longer gated.
+# A guest opens the paywall (Settings → Premium, the Create pose offer), the optional link opens the sign-in
+# sheet, and signing in with account A (which holds Premium) closes the paywall by itself and Settings reads
+# Active. Account A is made Premium first (bought only if its Premium row is not Active), then signed out so
+# the case starts as a guest.
 appId: ${APP_ID}
 tags: [TC-PAY-025, p0, e2e]
 ---
@@ -9,24 +11,10 @@ tags: [TC-PAY-025, p0, e2e]
     condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
     label: "E2E_EMAIL / E2E_PASSWORD missing - this flow needs account A"
 - runFlow: ../subflows/pay-launch.yaml
-# Make sure account A holds Premium (Test Store subscriptions expire): sign in from Settings, buy only if the
-# shutter is gated, then sign out so the case itself starts as a guest.
 - runFlow: ../subflows/pay-sign-in.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
-- runFlow:
-    when:
-      visible:
-        id: "paywall.cta"
-    commands:
-      - runFlow: ../subflows/pay-buy-monthly.yaml
-- tapOn:
-    id: "camera.close"
+- runFlow: ../subflows/pay-ensure-premium.yaml
 - runFlow: ../subflows/sign-out.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.account.signin"
@@ -56,14 +44,17 @@ tags: [TC-PAY-025, p0, e2e]
 - inputText: ${E2E_PASSWORD}
 - tapOn:
     id: "signin.submit"
-# Account A is entitled: the paywall closes by itself and the camera is usable.
-- extendedWaitUntil:
-    notVisible:
-      id: "paywall.cta"
-    timeout: 60000
+# Account A is entitled: the open paywall applies it at once ("Premium access confirmed.", CTA at rest), and
+# Settings reads the entitlement once the cover is closed.
 - extendedWaitUntil:
     visible:
-      id: "camera.shutter"
-    timeout: 20000
-- assertNotVisible:
-    id: "paywall.cta"
+      id: "paywall.status"
+    timeout: 60000
+- assertVisible: ".*Premium access confirmed.*"
+- tapOn:
+    id: "paywall.close"
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.status"
+      text: "Active"
+    timeout: 30000

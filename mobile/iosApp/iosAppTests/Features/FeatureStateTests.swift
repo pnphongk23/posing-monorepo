@@ -185,9 +185,9 @@ final class FeatureStateTests: XCTestCase {
     }
 
     @MainActor func testAppTabSelection() {
-        var tab = AppTab.poses
-        tab = .gallery
-        XCTAssertEqual(tab, .gallery)
+        var tab = AppTab.create
+        tab = .library
+        XCTAssertEqual(tab, .library)
         tab = .camera
         XCTAssertEqual(tab, .camera)
     }
@@ -1051,7 +1051,7 @@ final class FeatureStateToneMappingTests: XCTestCase {
 /// The app root's state that the browse action writes, outside the view so a test can drive it.
 @MainActor
 final class BrowseStackState: ObservableObject {
-    @Published var tab: AppTab = .poses
+    @Published var tab: AppTab = .explore
     @Published var showsDestination = false
     @Published var showsSaved = false
     @Published var savedAppeared = false

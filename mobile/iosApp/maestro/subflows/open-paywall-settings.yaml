@@ -1,0 +1,16 @@
+# Opens the paywall the user-initiated way: More → Settings → Premium. The camera is free, so the
+# shutter never opens it; Create pose does (TC-PAY-030), and a guest cannot reach that without
+# signing in, so the guest surface cases open it from here.
+appId: ${APP_ID}
+---
+- runFlow: open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.row"
+    timeout: 15000
+- tapOn:
+    id: "settings.premium.row"
+- extendedWaitUntil:
+    visible:
+      id: "paywall.cta"
+    timeout: 30000

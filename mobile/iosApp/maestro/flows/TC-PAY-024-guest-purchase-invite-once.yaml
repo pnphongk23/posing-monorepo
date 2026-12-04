@@ -7,9 +7,7 @@ appId: ${APP_ID}
 tags: [TC-PAY-024, p0]
 ---
 - runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
+- runFlow: ../subflows/open-paywall-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "paywall.cta"
@@ -37,14 +35,11 @@ tags: [TC-PAY-024, p0]
     id: "postpurchase.invite.notnow"
 - extendedWaitUntil:
     visible:
-      id: "camera.shutter"
+      id: "settings.premium.row"
     timeout: 20000
 - assertNotVisible:
     id: "postpurchase.invite"
 # The cover opened again from Settings > Premium: Restore answers, and the invitation is not offered again.
-- tapOn:
-    id: "camera.close"
-- runFlow: ../subflows/open-settings.yaml
 - tapOn:
     id: "settings.premium.row"
 - extendedWaitUntil:

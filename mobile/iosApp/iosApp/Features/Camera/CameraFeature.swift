@@ -21,6 +21,9 @@ final class CameraViewModel: ObservableObject {
     @Published var showPosePicker = false
     /// The guide-adjust sheet. A sheet, not a popover row: the reference's own controls are what it holds.
     @Published var showGuideAdjust = false
+    /// The original-photo viewer, full screen over the live camera. The session keeps running behind it, so
+    /// closing it leaves a camera that can shoot at once.
+    @Published private(set) var showReferenceViewer = false
     /// Visible countdown (`nil` when idle): the number and its Cancel above the shutter.
     @Published private(set) var timerCountdown: Int?
     /// Shutter timer setting (`Off` / `3 s` / `10 s`), persisted like the other settings.
@@ -318,6 +321,7 @@ final class CameraViewModel: ObservableObject {
 
     func openCameraTools() {
         guard cameraControlsEnabled else { return }
+        showReferenceViewer = false
         showCameraTools = true
     }
 
@@ -327,6 +331,7 @@ final class CameraViewModel: ObservableObject {
     func toggleCameraTools() {
         guard cameraControlsEnabled else { return }
         showGuideAdjust = false
+        showReferenceViewer = false
         showCameraTools.toggle()
     }
 
@@ -342,6 +347,7 @@ final class CameraViewModel: ObservableObject {
     func openPosePicker() {
         guard cameraControlsEnabled else { return }
         showGuideAdjust = false
+        showReferenceViewer = false
         showPosePicker = true
     }
 
@@ -353,7 +359,32 @@ final class CameraViewModel: ObservableObject {
     func openGuideAdjust() {
         guard cameraControlsEnabled, hasGuide else { return }
         showCameraTools = false
+        showReferenceViewer = false
         showGuideAdjust = true
+    }
+
+    // MARK: - Original photo
+
+    /// Opens the viewer for the selected pose. A pose without a source photo has nothing to show, so the
+    /// control is dead for it (and for no pose at all).
+    func openReferenceViewer(hasReferenceImage: Bool) {
+        guard hasGuide, hasReferenceImage else { return }
+        // A running countdown would fire the shutter behind the viewer with no way to see or cancel it.
+        if timerMachine.isCountingDown { cancelTimer() }
+        showCameraTools = false
+        showGuideAdjust = false
+        showPosePicker = false
+        showReferenceViewer = true
+    }
+
+    func closeReferenceViewer() {
+        showReferenceViewer = false
+    }
+
+    /// "Adjust skeleton" in the viewer: the viewer goes away and the guide-adjust sheet comes up.
+    func adjustSkeletonFromViewer() {
+        showReferenceViewer = false
+        openGuideAdjust()
     }
 
     func closeGuideAdjust() {
@@ -581,6 +612,8 @@ final class CameraViewModel: ObservableObject {
     /// lives.
     func guideDidChange(hasGuide: Bool) {
         self.hasGuide = hasGuide
+        // A viewer left open would show the previous pose's photo under the new pose's name.
+        showReferenceViewer = false
         guard hasGuide else {
             pendingRestoredTransform = nil
             resetPlacementForPoseChange()
@@ -1199,7 +1232,27 @@ struct CameraScreen: View {
             }
 
             cameraToolsPopup
+
+            // The original photo, full screen. The camera session stays up under it; the chrome and the sheets
+            // above are closed by the model when this opens.
+            if model.showReferenceViewer, let pose = guide, let imageURL = pose.imageURL {
+                CameraReferenceViewer(
+                    urls: CameraReferenceURLs(image: imageURL, guide: pose.guideURL),
+                    topInset: safeAreaInsets.top,
+                    bottomInset: safeAreaInsets.bottom,
+                    refreshURLs: {
+                        guard let fresh = try? await poseService.pose(id: pose.id), let image = fresh.imageURL else { return nil }
+                        return CameraReferenceURLs(image: image, guide: fresh.guideURL)
+                    },
+                    onClose: { model.closeReferenceViewer() },
+                    onAdjustSkeleton: { model.adjustSkeletonFromViewer() }
+                )
+                .id(pose.id)
+                .transition(.opacity)
+                .zIndex(4)
+            }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.showReferenceViewer)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.showPosePicker)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: model.showCameraTools)
         .background(AP.Color.background.ignoresSafeArea())
@@ -1349,6 +1402,38 @@ struct CameraScreen: View {
         }
     }
 
+    /// The selected pose's source photo as a 32 pt thumbnail in a 44 pt glass circle; it opens the viewer. A pose
+    /// without a photo (or no pose) leaves it dimmed and dead.
+    private var originalPhotoButton: some View {
+        let url = guide?.imageURL
+        return Button(action: { model.openReferenceViewer(hasReferenceImage: url != nil) }) {
+            Group {
+                if let url {
+                    KFImage(url)
+                        .setProcessor(AppImage.downsample(squarePoints: 32))
+                        .placeholder { AP.Color.controlFill }
+                        .onFailureView { AP.Color.controlFill }
+                        .loadDiskFileSynchronously(false)
+                        .contentConfigure { image, _ in image.resizable().aspectRatio(contentMode: .fill) }
+                        .frame(width: 32, height: 32)
+                        .clipShape(RoundedRectangle(cornerRadius: AP.Radius.radius8, style: .continuous))
+                } else {
+                    Image(systemName: "photo")
+                        .font(AP.Font.heading)
+                        .foregroundStyle(Color.white)
+                        .opacity(0.35)
+                }
+            }
+            .frame(width: AP.HitTarget.minimum, height: AP.HitTarget.minimum)
+            .background(CameraGlassBackground(shape: .circle))
+        }
+        .buttonStyle(.plain)
+        .disabled(url == nil)
+        .accessibilityLabel("View original photo")
+        .accessibilityValue(url == nil ? "Unavailable. This pose has no photo" : "")
+        .accessibilityIdentifier("camera.originalPhoto")
+    }
+
     /// Close is a glass circle; the guide entry and Tools share the camera's glass capsule.
     private var topControls: some View {
         HStack(alignment: .center, spacing: AP.Space.space8) {
@@ -1364,6 +1449,8 @@ struct CameraScreen: View {
             .accessibilityIdentifier("camera.close")
 
             Spacer(minLength: 0)
+
+            originalPhotoButton
 
             HStack(spacing: 0) {
                 Button(action: { model.openGuideAdjust() }) {

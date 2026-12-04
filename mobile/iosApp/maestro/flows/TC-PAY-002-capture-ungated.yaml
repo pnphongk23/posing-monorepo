@@ -1,15 +1,12 @@
-# TC-PAY-002 capture with the paywall off does not open the paywall
+# TC-PAY-002 the camera is free with the paywall on, and the switch hides the paywall everywhere
 #
-# The switch is the only lever (`paywall_enabled`, default off) and it has to be a real rollback: the
-# shutter captures and the surface is not reachable from Settings either, so a stale or half-built paywall
-# cannot leak in behind the flag.
+# Premium gates Create pose, never the shutter: a customer with no entitlement presses it and the paywall
+# does not open. The paywall switch (`paywall_enabled`, default off) is still a real rollback: with it off
+# Settings has no Premium row either, so a half-built paywall cannot leak in behind the flag.
 appId: ${APP_ID}
 tags: [TC-PAY-002, p0]
 ---
-- runFlow:
-    file: ../subflows/launch-paywall.yaml
-    env:
-      PAYWALL: "NO"
+- runFlow: ../subflows/pay-launch.yaml
 - runFlow: ../subflows/open-camera.yaml
 - tapOn:
     id: "camera.shutter"
@@ -19,9 +16,11 @@ tags: [TC-PAY-002, p0]
     id: "paywall.cta"
 - assertVisible:
     id: "camera.shutter"
-# The switch also hides the user-initiated route in Settings.
-- tapOn:
-    id: "camera.close"
+# Switch off: no paywall route in Settings.
+- runFlow:
+    file: ../subflows/launch-paywall.yaml
+    env:
+      PAYWALL: "NO"
 - runFlow: ../subflows/open-settings.yaml
 - assertVisible:
     id: "settings.saved.row"

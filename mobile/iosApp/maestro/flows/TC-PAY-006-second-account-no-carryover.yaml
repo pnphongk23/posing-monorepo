@@ -1,54 +1,47 @@
 # TC-PAY-006 a second account on the same device gets no entitlement from the first account's purchase
+#
+# Account A holds Premium (bought here only when its Premium row is not Active). After A signs out and B
+# (never purchased) signs in, the Create pose gate must ask B for Premium with the full offer: a carried-over
+# entitlement would have let the tap through or shown the paywall as already confirmed.
 appId: ${APP_ID}
 tags: [TC-PAY-006, p1, e2e]
 ---
-- runFlow: ../subflows/pay-launch.yaml
-- runFlow: ../subflows/pay-sign-in.yaml
-# Account A must hold the entitlement before B arrives. It already does after TC-PAY-004/005 (the
-# Test Store subscription persists on A's RevenueCat customer), so the buy only happens on a first
-# run; a shutter that gates nothing IS the entitled state this case needs.
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
-- runFlow:
-    when:
-      visible:
-        id: "paywall.cta"
-    commands:
-      - runFlow: ../subflows/pay-buy-monthly.yaml
-- runFlow:
-    when:
-      visible:
-        id: "camera.shutter"
-    commands:
-      - tapOn:
-          id: "camera.close"
-# Hand the device to account B.
-- runFlow: ../subflows/open-settings.yaml
-- tapOn:
-    id: "settings.account.row"
-- tapOn: "Sign out"
+- assertTrue:
+    condition: ${E2E_EMAIL_B != null && E2E_EMAIL_B.length > 0 && E2E_PASSWORD_B != null && E2E_PASSWORD_B.length > 0}
+    label: "E2E_EMAIL_B / E2E_PASSWORD_B missing - this flow needs the never-entitled account"
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+      AIPosePaywallEnabled: "YES"
 - extendedWaitUntil:
     visible:
-      id: "signin.emailEntry"
+      id: "create.choosePhoto"
     timeout: 30000
-- tapOn: "Back"
-- tapOn: "Back"
+# Create is the launch tab with extraction on; sign-in lives in Settings, reached from Explore.
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.more"
+    timeout: 20000
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/pay-ensure-premium.yaml
+# Hand the device to account B.
+- runFlow: ../subflows/sign-out.yaml
 - runFlow:
     file: ../subflows/pay-sign-in.yaml
     env:
       E2E_EMAIL: ${E2E_EMAIL_B}
       E2E_PASSWORD: ${E2E_PASSWORD_B}
-- runFlow: ../subflows/open-camera.yaml
-- tapOn:
-    id: "camera.shutter"
-# B is signed in and holds nothing: the gate must ask for Premium *without* the sign-in options, the
-# offering must load for B, and the paywall must not claim access. A carried-over entitlement would
-# have skipped the paywall altogether, so these fail together on a leak.
-- extendedWaitUntil:
-    visible:
-      id: "paywall.cta"
-    timeout: 20000
+# B is signed in and holds nothing: Create pose meets the paywall, the offering loaded for B, the signed-in
+# paywall has no sign-in options and does not claim access.
+- runFlow: ../subflows/pay-create-pose-paywall.yaml
 - scrollUntilVisible:
     element:
       id: "paywall.plan.monthly"
