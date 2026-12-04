@@ -39,7 +39,7 @@
 #                         /tmp/dd-shared-2 so two lanes can never share one DerivedData root.
 #   IOS_VERIFY_TIMEOUT    wall-clock cap in seconds for a single xcodebuild invocation (1400)
 #   IOS_VERIFY_AFFECTED_BASE  git ref; when set (and no explicit selector is given) the unit selection is
-#                         computed from `<ref>...HEAD` by scripts/affected-tests.sh: a class list, FULL
+#                         computed from `<ref>...HEAD` plus uncommitted edits by scripts/affected-tests.sh: a class list, FULL
 #                         (full run) or NONE (docs-only: exit 0 without building). Unset = unchanged.
 #   IOS_VERIFY_ONLY_TESTING  comma-separated test classes/methods for the iterate loop (R3). Each
 #                         entry becomes its own `-only-testing:` selector; a bare class name gets
@@ -141,11 +141,11 @@ for arg in "$@"; do
 done
 
 # --- IOS_VERIFY_AFFECTED_BASE ---------------------------------------------------------------
-# Opt-in: derive the unit selection from the diff `<ref>...HEAD` (scripts/affected-tests.sh +
+# Opt-in: derive the unit selection from the diff `<ref>...HEAD` plus uncommitted edits (scripts/affected-tests.sh +
 # docs/qa/test-impact-map.yaml). Unset = nothing here runs. An explicit IOS_VERIFY_ONLY_TESTING or
-# -only-testing selector wins. FULL keeps the full run; NONE (docs-only diff) exits 0 without building.
+# -only-testing selector wins. FULL keeps the full run; NONE (docs-only diff, nothing uncommitted) exits 0 without building.
 if [[ -n "${IOS_VERIFY_AFFECTED_BASE:-}" && -z "${IOS_VERIFY_ONLY_TESTING:-}" && "${#TEST_ARGS[@]}" -eq 0 ]]; then
-  if ! affected_out="$(cd "$ROOT" && "$ROOT/scripts/affected-tests.sh" "$IOS_VERIFY_AFFECTED_BASE")"; then
+  if ! affected_out="$(cd "$ROOT" && "$ROOT/scripts/affected-tests.sh" "$IOS_VERIFY_AFFECTED_BASE" --worktree)"; then
     echo "ios-verify: cannot compute affected tests for base '$IOS_VERIFY_AFFECTED_BASE'" >&2
     exit 1
   fi
@@ -154,7 +154,7 @@ if [[ -n "${IOS_VERIFY_AFFECTED_BASE:-}" && -z "${IOS_VERIFY_ONLY_TESTING:-}" &&
   case "$affected_sel" in
     FULL) ;;
     NONE)
-      echo "ios-verify: OK (no iOS unit tests affected by $IOS_VERIFY_AFFECTED_BASE...HEAD)"
+      echo "ios-verify: OK (no iOS unit tests affected by $IOS_VERIFY_AFFECTED_BASE...HEAD and the working tree)"
       exit 0
       ;;
     "")
@@ -654,6 +654,7 @@ check_env() {
 check_env
 
 if [[ "$CHECK_ENV_ONLY" -eq 1 ]]; then
+  if [[ "${#TEST_ARGS[@]}" -gt 0 ]]; then echo "selection: ${TEST_ARGS[*]}"; fi
   echo "ios-verify: env check passed (no build executed)"
   exit 0
 fi

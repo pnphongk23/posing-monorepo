@@ -1,36 +1,187 @@
 test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator (test_affected_tests.IosVerifyIntegrationTests.test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator) ... ok
-test_m1_every_tests_entry_resolves_to_a_real_class (test_affected_tests.RealMapTests.test_m1_every_tests_entry_resolves_to_a_real_class) ... ok
+test_n2_nothing_affected_exits_ok_without_touching_any_build_tool (test_affected_tests.IosVerifyIntegrationTests.test_n2_nothing_affected_exits_ok_without_touching_any_build_tool) ... ok
+test_n3_uncommitted_edits_count_as_affected (test_affected_tests.IosVerifyIntegrationTests.test_n3_uncommitted_edits_count_as_affected) ... ok
+test_n4_the_class_list_becomes_only_testing_selectors (test_affected_tests.IosVerifyIntegrationTests.test_n4_the_class_list_becomes_only_testing_selectors) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7oqmap6j/mobile/iosApp/iosAppTests/Features/JobDetailLatencyTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_n5_full_keeps_the_full_run (test_affected_tests.IosVerifyIntegrationTests.test_n5_full_keeps_the_full_run) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpaye8utik/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_n6_unset_variable_and_explicit_selection_leave_behaviour_alone (test_affected_tests.IosVerifyIntegrationTests.test_n6_unset_variable_and_explicit_selection_leave_behaviour_alone) ... ok
+test_r1_shared_areas_are_full_without_an_unmapped_warning (test_affected_tests.RealMapGoldenTests.test_r1_shared_areas_are_full_without_an_unmapped_warning) ... ok
+test_r2_jobs_source_selects_jobs_tests_and_flows_not_camera_or_settings (test_affected_tests.RealMapGoldenTests.test_r2_jobs_source_selects_jobs_tests_and_flows_not_camera_or_settings) ... ok
+test_r3_pose_service_adapter_reaches_tests_outside_its_area (test_affected_tests.RealMapGoldenTests.test_r3_pose_service_adapter_reaches_tests_outside_its_area) ... ok
+test_r4_premium_gate_reaches_camera_and_account (test_affected_tests.RealMapGoldenTests.test_r4_premium_gate_reaches_camera_and_account) ... ok
+test_r5_shared_test_helper_reaches_every_test_using_it (test_affected_tests.RealMapGoldenTests.test_r5_shared_test_helper_reaches_every_test_using_it) ... ok
+test_m1_every_tests_entry_matches_a_real_test_file (test_affected_tests.RealMapTests.test_m1_every_tests_entry_matches_a_real_test_file) ... ok
 test_m2_every_flows_entry_resolves_to_a_real_flow (test_affected_tests.RealMapTests.test_m2_every_flows_entry_resolves_to_a_real_flow) ... ok
 test_m3_every_source_glob_matches_a_real_file (test_affected_tests.RealMapTests.test_m3_every_source_glob_matches_a_real_file) ... ok
 test_m4_every_app_source_file_is_classified (test_affected_tests.RealMapTests.test_m4_every_app_source_file_is_classified) ... ok
-test_a1_feature_source_selects_its_classes_and_flows_not_full (test_affected_tests.SelectionTests.test_a1_feature_source_selects_its_classes_and_flows_not_full) ... ok
-test_b1_core_is_full_with_all_p0_flows (test_affected_tests.SelectionTests.test_b1_core_is_full_with_all_p0_flows) ... ok
-test_b2_pbxproj_is_full (test_affected_tests.SelectionTests.test_b2_pbxproj_is_full) ... ok
-test_b3_root_view_and_verify_script_are_full (test_affected_tests.SelectionTests.test_b3_root_view_and_verify_script_are_full) ... ok
-test_b4_shared_absorbs_area (test_affected_tests.SelectionTests.test_b4_shared_absorbs_area) ... ok
-test_c1_changed_test_file_selects_exactly_that_class (test_affected_tests.SelectionTests.test_c1_changed_test_file_selects_exactly_that_class) ... ok
-test_c2_test_helper_selects_owning_area (test_affected_tests.SelectionTests.test_c2_test_helper_selects_owning_area) ... ok
+test_m5_every_xctestcase_class_is_selectable_by_an_area_always_or_full_only (test_affected_tests.RealMapTests.test_m5_every_xctestcase_class_is_selectable_by_an_area_always_or_full_only) ... ok
+test_a1_feature_source_selects_every_class_of_its_area_plus_always (test_affected_tests.SelectionTests.test_a1_feature_source_selects_every_class_of_its_area_plus_always) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpl8_2d9g7/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b1_core_is_full_with_all_p0_flows (test_affected_tests.SelectionTests.test_b1_core_is_full_with_all_p0_flows) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpauye8skn/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b2_pbxproj_is_full (test_affected_tests.SelectionTests.test_b2_pbxproj_is_full) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp372flwem/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b3_root_view_and_verify_script_are_full_without_unmapped_warning (test_affected_tests.SelectionTests.test_b3_root_view_and_verify_script_are_full_without_unmapped_warning) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpnjr1me9k/mobile/iosApp/iosApp/Features/AppFeatureRoot.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpnjr1me9k/scripts/ios-verify.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b4_shared_absorbs_area (test_affected_tests.SelectionTests.test_b4_shared_absorbs_area) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7dvowyib/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7dvowyib/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_changed_test_file_selects_the_class_it_declares (test_affected_tests.SelectionTests.test_c1_changed_test_file_selects_the_class_it_declares) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpr84qzcjs/mobile/iosApp/iosAppTests/Features/JobDetailLatencyTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c2_helper_with_types_selects_the_tests_that_reference_them (test_affected_tests.SelectionTests.test_c2_helper_with_types_selects_the_tests_that_reference_them) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpq6_107uk/mobile/iosApp/iosAppTests/Features/JobsFixtures.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c3_file_whose_name_matches_no_declared_class_selects_declared_classes (test_affected_tests.SelectionTests.test_c3_file_whose_name_matches_no_declared_class_selects_declared_classes) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp465kz1db/mobile/iosApp/iosAppTests/Features/SignInTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c4_file_with_several_classes_selects_all_of_them (test_affected_tests.SelectionTests.test_c4_file_with_several_classes_selects_all_of_them) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmppspv15fo/mobile/iosApp/iosAppTests/Features/CameraFeatureTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c5_area_selection_covers_classes_in_files_named_by_the_map (test_affected_tests.SelectionTests.test_c5_area_selection_covers_classes_in_files_named_by_the_map) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpes6r83ik/mobile/iosApp/iosApp/Features/Support/SignIn.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c6_class_subclassing_a_declared_test_class_is_still_a_test_class (test_affected_tests.SelectionTests.test_c6_class_subclassing_a_declared_test_class_is_still_a_test_class) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_363sy24/mobile/iosApp/iosAppTests/Features/SignInTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_d1_unmapped_file_is_full_with_warning (test_affected_tests.SelectionTests.test_d1_unmapped_file_is_full_with_warning) ... ok
-test_e1_docs_and_plans_only_is_none (test_affected_tests.SelectionTests.test_e1_docs_and_plans_only_is_none) ... ok
-test_e2_ignored_paths_do_not_widen_selection (test_affected_tests.SelectionTests.test_e2_ignored_paths_do_not_widen_selection) ... ok
-test_f1_server_source_gets_vitest_related (test_affected_tests.SelectionTests.test_f1_server_source_gets_vitest_related) ... ok
-test_f2_server_package_json_runs_full_server_suite (test_affected_tests.SelectionTests.test_f2_server_package_json_runs_full_server_suite) ... ok
-test_g3_pre_merge_with_docs_only_stays_none (test_affected_tests.SelectionTests.test_g3_pre_merge_with_docs_only_stays_none) ... ok
-test_g_pre_merge_adds_every_p0_flow (test_affected_tests.SelectionTests.test_g_pre_merge_adds_every_p0_flow) ... ok
+test_e1_docs_and_plans_only_is_none (test_affected_tests.SelectionTests.test_e1_docs_and_plans_only_is_none) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpng956q4u/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpng956q4u/plans/p.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_e2_ignored_paths_do_not_widen_selection (test_affected_tests.SelectionTests.test_e2_ignored_paths_do_not_widen_selection) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpyksny6_d/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpyksny6_d/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f1_server_source_gets_vitest_related (test_affected_tests.SelectionTests.test_f1_server_source_gets_vitest_related) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpuebfygd5/web/services/pose-extract-server/src/routes/x.ts' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f2_server_package_json_runs_full_server_suite (test_affected_tests.SelectionTests.test_f2_server_package_json_runs_full_server_suite) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7punyn0y/web/services/pose-extract-server/package.json' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_g1_pre_merge_runs_the_full_unit_suite_and_every_p0_flow (test_affected_tests.SelectionTests.test_g1_pre_merge_runs_the_full_unit_suite_and_every_p0_flow) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpayh912ve/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_g3_pre_merge_with_docs_only_stays_none (test_affected_tests.SelectionTests.test_g3_pre_merge_with_docs_only_stays_none) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp8y35x_ev/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_h1_bad_base_ref_fails_and_names_it (test_affected_tests.SelectionTests.test_h1_bad_base_ref_fails_and_names_it) ... ok
-test_h2_unknown_option_exits_2 (test_affected_tests.SelectionTests.test_h2_unknown_option_exits_2) ... ok
-test_i1_file_name_with_spaces (test_affected_tests.SelectionTests.test_i1_file_name_with_spaces) ... ok
+test_h2_unknown_option_exits_2 (test_affected_tests.SelectionTests.test_h2_unknown_option_exits_2) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpoo085ofq/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_i1_file_name_with_spaces (test_affected_tests.SelectionTests.test_i1_file_name_with_spaces) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpqys_5ew5/mobile/iosApp/iosApp/Features/Jobs/Job Row View.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_i2_deleted_source_file_selects_its_area (test_affected_tests.SelectionTests.test_i2_deleted_source_file_selects_its_area) ... ok
-test_i3_deleted_test_file_is_not_selected (test_affected_tests.SelectionTests.test_i3_deleted_test_file_is_not_selected) ... ok
+test_i3_deleted_test_file_is_not_selected (test_affected_tests.SelectionTests.test_i3_deleted_test_file_is_not_selected) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpshrnwtwa/mobile/iosApp/iosAppTests/Features/CameraFeatureTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_i4_rename_across_areas_selects_both (test_affected_tests.SelectionTests.test_i4_rename_across_areas_selects_both) ... ok
-test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes) ... ok
-test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output) ... ok
-test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none) ... ok
-test_o1_changed_flow_file_selects_that_flow_only (test_affected_tests.SelectionTests.test_o1_changed_flow_file_selects_that_flow_only) ... ok
-test_o2_shared_maestro_file_selects_all_p0_flows (test_affected_tests.SelectionTests.test_o2_shared_maestro_file_selects_all_p0_flows) ... ok
+test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpiez8l7se/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp5xjbhvdt/web/services/pose-extract-server/src/routes/x.ts' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp5xjbhvdt/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpf18ixqrb/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_o1_changed_flow_file_selects_that_flow_only (test_affected_tests.SelectionTests.test_o1_changed_flow_file_selects_that_flow_only) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmps1j1p002/mobile/iosApp/maestro/flows/TC-CAM-001-use-pose-opens-camera.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_o2_changed_subflow_selects_flows_that_run_it_plus_p0 (test_affected_tests.SelectionTests.test_o2_changed_subflow_selects_flows_that_run_it_plus_p0) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp478hrfsq/mobile/iosApp/maestro/subflows/launch.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_o3_deleted_flow_file_is_not_selected (test_affected_tests.SelectionTests.test_o3_deleted_flow_file_is_not_selected) ... ok
+test_o4_nested_subflow_change_reaches_the_flow_through_the_outer_subflow (test_affected_tests.SelectionTests.test_o4_nested_subflow_change_reaches_the_flow_through_the_outer_subflow) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpljt8vcsd/mobile/iosApp/maestro/subflows/inner.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_o5_runner_or_unused_subflow_selects_only_p0 (test_affected_tests.SelectionTests.test_o5_runner_or_unused_subflow_selects_only_p0) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpju8r0q8x/mobile/iosApp/maestro/run.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpju8r0q8x/mobile/iosApp/maestro/subflows/unused.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_p1_provider_change_selects_referencing_tests_and_their_areas (test_affected_tests.SelectionTests.test_p1_provider_change_selects_referencing_tests_and_their_areas) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp6tz3mnge/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_p2_test_helper_with_types_selects_tests_using_it (test_affected_tests.SelectionTests.test_p2_test_helper_with_types_selects_tests_using_it) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpdboeaei8/mobile/iosApp/iosAppTests/Helpers/ViewProbe.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_p3_helper_without_declared_types_is_full (test_affected_tests.SelectionTests.test_p3_helper_without_declared_types_is_full) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpsvabf2xe/mobile/iosApp/iosAppTests/Helpers/NoTypes.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_q1_merge_base_ignores_what_main_did_after_the_fork (test_affected_tests.SelectionTests.test_q1_merge_base_ignores_what_main_did_after_the_fork) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp83ci4yvh/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp83ci4yvh/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_s1_changing_the_selector_or_its_tests_prints_the_command_to_run_them (test_affected_tests.SelectionTests.test_s1_changing_the_selector_or_its_tests_prints_the_command_to_run_them) ... /Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpmjim5m1c/scripts/affected-tests.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_t1_source_without_an_eligible_type_is_full (test_affected_tests.SelectionTests.test_t1_source_without_an_eligible_type_is_full) ... ok
+test_t2_extension_only_file_is_full (test_affected_tests.SelectionTests.test_t2_extension_only_file_is_full) ... ok
+test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type (test_affected_tests.SelectionTests.test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type) ... ok
+test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base (test_affected_tests.SelectionTests.test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base) ... ok
+test_t5_renamed_type_selects_users_of_the_old_name (test_affected_tests.SelectionTests.test_t5_renamed_type_selects_users_of_the_old_name) ... ok
+test_t6_types_in_comments_and_strings_are_not_declarations (test_affected_tests.SelectionTests.test_t6_types_in_comments_and_strings_are_not_declarations) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 7.948s
+Ran 59 tests in 25.267s
 
 OK

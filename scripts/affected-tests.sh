@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 
+APP_SRC = "mobile/iosApp/iosApp"
 APP_TESTS = "mobile/iosApp/iosAppTests"
 MAESTRO_DIR = "mobile/iosApp/maestro"
 FLOWS_DIR = MAESTRO_DIR + "/flows"
@@ -182,6 +183,86 @@ def tags_of(path):
     return set()
 
 
+# ---- Swift scanning -------------------------------------------------------------------------
+
+MIN_TYPE_LEN = 4
+DECL = re.compile(r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|final|open|indirect)\s+)*"
+                  r"(?:class|struct|enum|protocol|actor|typealias)\s+(\w+)", re.M)
+EXTENSION = re.compile(r"^(?:(?:public|internal|private|fileprivate)\s+)?extension\s+([\w.]+)", re.M)
+CLASS_DECL = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:public|internal|final|open)\s+)*class\s+(\w+)\s*:\s*([^{]+)\{", re.M)
+BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+LINE_COMMENT = re.compile(r"//[^\n]*")
+
+
+def strip_comments(text):
+    return LINE_COMMENT.sub("", BLOCK_COMMENT.sub("", text))
+
+
+def declared_and_extended(text):
+    code = strip_comments(text)
+    declared = {n for n in DECL.findall(code) if len(n) >= MIN_TYPE_LEN}
+    extended = {e.split(".")[-1] for e in EXTENSION.findall(code)}
+    return declared, {e for e in extended if len(e) >= MIN_TYPE_LEN}
+
+
+def class_bases(text):
+    return {m.group(1): [b.strip() for b in m.group(2).split(",")] for m in CLASS_DECL.finditer(strip_comments(text))}
+
+
+def test_classes_of(decls):
+    """XCTestCase classes: direct subclasses plus classes inheriting from another such class."""
+    found = {n for n, bases in decls.items() if "XCTestCase" in bases}
+    grew = True
+    while grew:
+        grew = False
+        for n, bases in decls.items():
+            if n not in found and any(b in found for b in bases):
+                found.add(n)
+                grew = True
+    return found
+
+
+def read(root, path):
+    try:
+        with open(os.path.join(root, path), errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def show(root, rev, path):
+    res = subprocess.run(["git", "show", "%s:%s" % (rev, path)], cwd=root, capture_output=True)
+    return res.stdout.decode(errors="replace") if res.returncode == 0 else ""
+
+
+YAML_REF = re.compile(r"(?:runFlow|file):\s*['\"]?([^\s'\"]+\.ya?ml)")
+
+
+def flow_closure(root, changed_maestro):
+    """Flow files that run (directly or through nested subflows) any of the changed maestro files."""
+    maestro = os.path.join(root, MAESTRO_DIR)
+    refs = {}
+    for sub in ("flows", "subflows"):
+        d = os.path.join(maestro, sub)
+        for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not name.endswith((".yaml", ".yml")):
+                continue
+            path = os.path.join(d, name)
+            with open(path, errors="replace") as fh:
+                targets = {os.path.normpath(os.path.join(d, t)) for t in YAML_REF.findall(fh.read())}
+            refs[os.path.normpath(path)] = targets
+    hit = {os.path.normpath(os.path.join(root, c)) for c in changed_maestro}
+    grew = True
+    while grew:
+        grew = False
+        for path, targets in refs.items():
+            if path not in hit and targets & hit:
+                hit.add(path)
+                grew = True
+    flows_dir = os.path.normpath(os.path.join(root, FLOWS_DIR))
+    return {os.path.basename(h) for h in hit if os.path.dirname(h) == flows_dir}
+
+
 def main():
     opts = parse_args(sys.argv[1:])
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
@@ -192,28 +273,55 @@ def main():
     ignore = tree.get("ignore", [])
     shared = tree.get("shared", [])
     always = tree.get("always", [])
+    script_tests = tree.get("script_tests", [])
     areas = tree.get("areas", {})
     server_root = (tree.get("server") or {}).get("root", "").rstrip("/")
+    files = changed_files(root, opts["base"], opts["worktree"])
+    mb = subprocess.run(["git", "merge-base", opts["base"], "HEAD"], cwd=root, capture_output=True, text=True)
+    old_rev = mb.stdout.strip() or opts["base"]
 
-    classes_on_disk = set()
-    for dirpath, _, files in os.walk(os.path.join(root, APP_TESTS)):
-        classes_on_disk |= {f[:-6] for f in files if f.endswith("Tests.swift")}
+    # every swift file on disk: sources and tests
+    texts = {}
+    for sub in (APP_SRC, APP_TESTS):
+        for dirpath, _, names in os.walk(os.path.join(root, sub)):
+            for name in names:
+                if name.endswith(".swift"):
+                    rel = os.path.relpath(os.path.join(dirpath, name), root)
+                    texts[rel] = read(root, rel)
+    decls = {}
+    for rel, text in texts.items():
+        if rel.startswith(APP_TESTS + "/"):
+            decls.update(class_bases(text))
+    all_test_classes = test_classes_of(decls)
+    file_classes = {}  # test file -> XCTestCase classes it declares
+    for rel, text in texts.items():
+        if rel.startswith(APP_TESTS + "/"):
+            mine = set(class_bases(text)) & all_test_classes
+            if mine:
+                file_classes[rel] = mine
+
     flows_on_disk = sorted(f for f in os.listdir(os.path.join(root, FLOWS_DIR))
                            if f.endswith(".yaml")) if os.path.isdir(os.path.join(root, FLOWS_DIR)) else []
 
-    def area_tests(area):
+    def area_files(area):
         pats = area.get("tests", [])
-        return {c for c in classes_on_disk if any(fnmatch.fnmatchcase(c, p) for p in pats)}
+        return {rel for rel in file_classes
+                if any(fnmatch.fnmatchcase(os.path.basename(rel)[:-6], p) for p in pats)}
 
     def area_flows(area):
         pats = area.get("flows", [])
         return {f for f in flows_on_disk if any(fnmatch.fnmatchcase(f[:-5], p) for p in pats)}
 
-    full = want_p0 = False
-    hit_areas, direct_classes, direct_flows = set(), set(), set()
+    full = want_p0 = script_flag = False
+    hit_areas, flows = set(), set()
+    test_files = set()           # test files whose classes are selected
+    scan = []                    # (path, is_test_file) changed swift files whose dependents we look up
+    changed_maestro = []
     server_related, server_full = [], False
-    for path in changed_files(root, opts["base"], opts["worktree"]):
+    for path in files:
         exists = os.path.exists(os.path.join(root, path))
+        if matches_any(path, script_tests):
+            script_flag = True
         if matches_any(path, ignore):
             continue
         if server_root and path.startswith(server_root + "/"):
@@ -225,45 +333,93 @@ def main():
             continue
         if path.startswith(FLOWS_DIR + "/") and path.endswith(".yaml"):
             if exists:
-                direct_flows.add(os.path.basename(path))
+                flows.add(os.path.basename(path))
             continue
         if path.startswith(MAESTRO_DIR + "/"):
             want_p0 = True
+            if path.endswith((".yaml", ".yml")):
+                changed_maestro.append(path)
             continue
         if path.startswith(APP_TESTS + "/") and path.endswith(".swift"):
-            name = os.path.basename(path)[:-6]
-            if name.endswith("Tests"):
-                if exists:
-                    direct_classes.add(name)
-                continue
-            owners = {a for a, spec in areas.items()
-                      if any(fnmatch.fnmatchcase(name, p) for p in spec.get("tests", []))}
-            if owners:
-                hit_areas |= owners
-                continue
+            scan.append((path, True))
+            if exists:
+                test_files.add(path)
+            continue
         if matches_any(path, shared):
             full = True
             continue
         owners = {a for a, spec in areas.items() if matches_any(path, spec.get("source", []))}
         if owners:
             hit_areas |= owners
+            if path.endswith(".swift"):
+                scan.append((path, False))
             continue
         print("unmapped: " + path, file=sys.stderr)
         full = True
 
-    classes, flows = set(direct_classes), set(direct_flows)
+    if changed_maestro:
+        flows |= flow_closure(root, changed_maestro)
+
+    # One hop of dependents by type name: tests that mention a type declared (or extended) in a
+    # changed file, and the areas of the source files that mention it.
+    helper_queue = []
+    seen_helpers = set()
+    for path, is_test in scan:
+        versions = [read(root, path), show(root, "HEAD", path), show(root, old_rev, path)]
+        declared, extended = set(), set()
+        declares_tests = False
+        for text in versions:
+            d, e = declared_and_extended(text)
+            declared |= d
+            extended |= e
+            declares_tests = declares_tests or bool(set(class_bases(text)) & all_test_classes) or \
+                any("XCTestCase" in b for b in class_bases(text).values())
+        if not declared and not (is_test and declares_tests):
+            print("no type declared in %s: cannot find its dependents, running FULL" % path, file=sys.stderr)
+            full = True
+            continue
+        helper_queue.append((path, declared | extended))
+
+    while helper_queue:
+        path, names = helper_queue.pop()
+        if not names:
+            continue
+        rx = re.compile(r"\b(?:%s)\b" % "|".join(sorted(map(re.escape, names))))
+        for rel, text in texts.items():
+            if rel == path or not rx.search(text):
+                continue
+            if rel.startswith(APP_TESTS + "/"):
+                if rel in file_classes:
+                    test_files.add(rel)
+                elif rel not in seen_helpers:
+                    seen_helpers.add(rel)
+                    d, _ = declared_and_extended(text)
+                    helper_queue.append((rel, d))
+            elif not matches_any(rel, shared):
+                hit_areas |= {a for a, spec in areas.items() if matches_any(rel, spec.get("source", []))}
+
     for a in hit_areas:
-        classes |= area_tests(areas[a])
+        test_files |= area_files(areas[a])
         flows |= area_flows(areas[a])
     if hit_areas:
-        classes |= {c for c in always if c in classes_on_disk}
+        test_files |= {rel for rel in file_classes
+                       if any(fnmatch.fnmatchcase(os.path.basename(rel)[:-6], p) for p in always)}
+    classes = set()
+    for rel in test_files:
+        if os.path.exists(os.path.join(root, rel)):
+            classes |= file_classes.get(rel, set())
 
     p0 = {f for f in flows_on_disk if "p0" in tags_of(os.path.join(root, FLOWS_DIR, f))}
+    if want_p0:
+        flows |= p0
+    flows = {f for f in flows if f in flows_on_disk}
     if full:
         ios, flows = "FULL", set(p0)
+    elif opts["pre_merge"] and (classes or flows):
+        ios, flows = "FULL", flows | p0
     else:
         ios = ",".join(sorted(classes)) if classes else "NONE"
-        if want_p0 or (opts["pre_merge"] and (classes or flows)):
+        if opts["pre_merge"] and flows:
             flows |= p0
 
     server_cmd = ""
@@ -276,6 +432,7 @@ def main():
         "IOS_VERIFY_ONLY_TESTING": ios,
         "MAESTRO_FLOWS": " ".join(sorted("%s/%s" % (FLOWS_DIR, f) for f in flows)),
         "SERVER_CMD": server_cmd,
+        "SCRIPT_TESTS": "python3 -I -m unittest discover -s scripts/tests" if script_flag else "",
     }
     if opts["json"]:
         print(json.dumps(result, indent=2))

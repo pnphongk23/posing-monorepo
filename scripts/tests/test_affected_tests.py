@@ -138,7 +138,9 @@ class Fixture:
 
     def commit(self, edits=(), deletes=(), moves=()):
         for rel in edits:
-            write(self.root, rel, "changed\n")
+            target = os.path.join(self.root, rel)
+            old = open(target).read() if os.path.exists(target) else ""
+            write(self.root, rel, old + "\n// edit\n")
         for rel in deletes:
             git(self.root, "rm", "-q", rel)
         for old, new in moves:

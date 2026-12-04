@@ -12,4 +12,21 @@ Files: [browse-search](browse-search.md) · [pose-detail](pose-detail.md) · [ca
 
 ## Choosing tests from a diff
 
-`scripts/affected-tests.sh <base-ref> [--worktree] [--pre-merge] [--json]` reads `git diff <base-ref>...HEAD` and the hand-kept [test-impact-map](../test-impact-map.yaml), then prints `IOS_VERIFY_ONLY_TESTING` (unit classes, `FULL` for shared code or any unmapped file, `NONE` for docs-only), `MAESTRO_FLOWS` and `SERVER_CMD` (`npx vitest related`). `IOS_VERIFY_AFFECTED_BASE=<ref> scripts/ios-verify.sh` applies the unit selection; `mobile/iosApp/maestro/run.sh <udid> $MAESTRO_FLOWS` runs the flows. Use `--pre-merge` to add every p0 flow before a merge, and run the full suite once before release. A new source file or test class that the script reports as `unmapped:` needs a line in the map; `python3 -I -m unittest discover -s scripts/tests` checks the map against the real tree.
+`scripts/affected-tests.sh <base-ref> [--worktree] [--pre-merge] [--json]` reads `git diff <base-ref>...HEAD` (plus uncommitted and untracked files with `--worktree`) and the hand-kept [test-impact-map](../test-impact-map.yaml), then prints:
+
+- `IOS_VERIFY_ONLY_TESTING`: unit classes, `FULL` (shared code, a Swift file with no findable dependents, or any unmapped file) or `NONE` (docs/plans only);
+- `MAESTRO_FLOWS`: flow files (repo-relative); an empty value means none, so do not pass it to `run.sh` blank, which runs every flow;
+- `SERVER_CMD`: `npx vitest related` for changed server source, a full `vitest run` for server config;
+- `SCRIPT_TESTS`: set when the selector, its tests or the map changed; run `python3 -I -m unittest discover -s scripts/tests`.
+
+`IOS_VERIFY_AFFECTED_BASE=<ref> scripts/ios-verify.sh` applies the unit selection (committed range plus uncommitted edits); `mobile/iosApp/maestro/run.sh <udid> $MAESTRO_FLOWS` runs the flows.
+
+**Before merging to main use `--pre-merge`**: it forces `IOS_VERIFY_ONLY_TESTING=FULL` (the full unit suite) and adds every p0 flow to the affected ones. Docs-only diffs stay `NONE`.
+
+How dependents are found, and where it can miss or over-select:
+- A changed Swift file selects every XCTestCase class declared in the test files its area lists, plus the test files and source-file areas that mention a type it declares or extends, by name. This is **one hop**: a test that only reaches the changed type through an intermediate source file is not found, which is why `--pre-merge` runs everything.
+- Matching is by name (type names of 4+ characters, comments included), so a generic type name selects more than needed. Over-selection is accepted; missing a test is not.
+- Shared files (Core, DesignSystem, root view, project files, `ios-verify.sh`) and Swift files declaring no eligible type (extensions only, free functions, globals) always run FULL. Shared files that merely mention a changed type are not followed.
+- Changing a flow runs that flow; changing a subflow runs every flow that reaches it through `runFlow` plus every p0 flow; `run.sh`/config run p0.
+
+A new source file or test class that the script reports as `unmapped:` or that `test_m5` rejects needs a line in the map. `python3 -I -m unittest discover -s scripts/tests` checks the map against the real tree.
