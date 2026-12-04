@@ -382,6 +382,46 @@ class SelectionTests(unittest.TestCase):
         _, out = self.fx.run(base="main")
         self.assertEqual(classes(out), sorted(JOBS + ARCH))
 
+    # --- files whose dependents cannot be found by name ------------------------------------
+    def test_t1_source_without_an_eligible_type_is_full(self):
+        for rel, body in (("Jobs/FreeFuncs.swift", "func helper() {}\n"),
+                          ("Jobs/Tiny.swift", "struct Abc {}\n"),
+                          ("Jobs/Globals.swift", "let jobsLimit = 3\n")):
+            write(self.fx.root, f"{APP}/Features/{rel}", body)
+            self.fx.commit()
+            self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL", rel)
+
+    def test_t2_extension_only_file_is_full(self):
+        write(self.fx.root, f"{APP}/Features/Poses/PoseExtOnly.swift", "extension PoseFilterState {}\n")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/JobsExt.swift",
+              "struct JobsExtThing {}\nextension PoseFilterState {}\n")
+        self.fx.commit()
+        _, out = self.fx.run()
+        self.assertIn("FeatureStateTests", classes(out))      # references PoseFilterState, in no area
+        self.assertIn("CameraFeatureTests", classes(out))     # camera source references PoseFilterState
+        self.assertIn("JobsServiceTests", classes(out))       # the file's own area
+
+    def test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base(self):
+        self.fx.commit(deletes=[f"{APP}/Features/Poses/PoseServiceAdapter.swift"])
+        _, out = self.fx.run()
+        self.assertIn("FeatureStateTests", classes(out))
+        self.assertIn("CameraFeatureTests", classes(out))
+
+    def test_t5_renamed_type_selects_users_of_the_old_name(self):
+        write(self.fx.root, f"{APP}/Features/Poses/PoseServiceAdapter.swift", "final class PoseFilterStateV2 {}\n")
+        self.fx.commit()
+        self.assertIn("FeatureStateTests", classes(self.fx.run()[1]))
+
+    def test_t6_types_in_comments_and_strings_are_not_declarations(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/Commented.swift",
+              "// final class PoseFilterState {}\nstruct CommentedThing {}\n")
+        self.fx.commit()
+        self.assertNotIn("FeatureStateTests", classes(self.fx.run()[1]))
+
     # --- maestro ---------------------------------------------------------------------------
     def test_o1_changed_flow_file_selects_that_flow_only(self):
         self.fx.commit(edits=[f"{FLOWS}/TC-CAM-001-use-pose-opens-camera.yaml"])
