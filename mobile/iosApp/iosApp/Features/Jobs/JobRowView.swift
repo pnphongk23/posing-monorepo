@@ -63,6 +63,10 @@ struct JobRowView: View {
 
     private static let thumbnailSize: CGFloat = 56
 
+    /// What the thumbnail decodes through.
+    @MainActor
+    static var thumbnailProcessor: DownsamplingImageProcessor { AppImage.downsample(squarePoints: thumbnailSize) }
+
     var body: some View {
         HStack(alignment: .top, spacing: AP.Space.space12) {
             thumbnailView
@@ -148,12 +152,18 @@ struct JobRowView: View {
         "jobRow.name.\(jobId)"
     }
 
+    /// The row's image request: decoded at the drawn size, not at the full-size skeleton asset.
+    @MainActor
+    static func thumbnail(url: URL) -> KFImage {
+        KFImage(url).setProcessor(thumbnailProcessor)
+    }
+
     @ViewBuilder
     private var thumbnailView: some View {
         Group {
             if let urlString = row.thumbnailUrl,
                let url = CommunityPoseMapper.resolveURL(urlString, baseURL: AppConfig.shared.SERVER_BASE_URL) {
-                KFImage(url)
+                Self.thumbnail(url: url)
                     .placeholder {
                         thumbnailPlaceholder
                     }
