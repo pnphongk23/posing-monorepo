@@ -281,6 +281,24 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("npx vitest related", data["SERVER_CMD"])
         self.assertIn("MAESTRO_FLOWS", data)
 
+    def test_o1_changed_flow_file_selects_that_flow_only(self):
+        self.fx.commit(edits=[f"{FLOWS}/TC-CAM-001-use-pose-opens-camera.yaml"])
+        _, out = self.fx.run()
+        self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
+        self.assertEqual(flows(out), ["TC-CAM-001-use-pose-opens-camera.yaml"])
+
+    def test_o2_shared_maestro_file_selects_all_p0_flows(self):
+        self.fx.commit(edits=["mobile/iosApp/maestro/subflows/launch.yaml"])
+        _, out = self.fx.run()
+        self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
+        self.assertEqual(flows(out), ["TC-CAM-001-use-pose-opens-camera.yaml", "TC-EXT-001-consent-cancel.yaml",
+                                      "TC-EXT-003-extract-flag-off.yaml"])
+
+    def test_o3_deleted_flow_file_is_not_selected(self):
+        self.fx.commit(deletes=[f"{FLOWS}/TC-SET-001-settings-about.yaml"])
+        _, out = self.fx.run()
+        self.assertEqual(flows(out), [])
+
     def test_l1_empty_diff_is_none(self):
         self.fx.commit(edits=["docs/readme.md"])
         proc, out = self.fx.run(base="HEAD")
