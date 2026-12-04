@@ -112,10 +112,12 @@ class Fixture:
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "change")
 
-    def run(self, *args, base="HEAD~1"):
+    def run(self, *args, base="HEAD~1", ok=True):
         proc = subprocess.run(
             ["bash", SCRIPT, base, "--map", self.map_path, *args],
             cwd=self.root, capture_output=True, text=True)
+        if ok and proc.returncode != 0:
+            raise AssertionError(f"affected-tests.sh exited {proc.returncode}: {proc.stderr.strip()}")
         out = {}
         for line in proc.stdout.splitlines():
             if "=" in line:
@@ -229,13 +231,13 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(out["MAESTRO_FLOWS"], "")
 
     def test_h1_bad_base_ref_fails_and_names_it(self):
-        proc, _ = self.fx.run(base="no-such-ref")
+        proc, _ = self.fx.run(base="no-such-ref", ok=False)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("no-such-ref", proc.stderr)
 
     def test_h2_unknown_option_exits_2(self):
         self.fx.commit(edits=["docs/readme.md"])
-        proc, _ = self.fx.run("--frobnicate")
+        proc, _ = self.fx.run("--frobnicate", ok=False)
         self.assertEqual(proc.returncode, 2)
 
     def test_i1_file_name_with_spaces(self):
@@ -371,13 +373,24 @@ class RealMapTests(unittest.TestCase):
 
 
 class IosVerifyIntegrationTests(unittest.TestCase):
-    def test_n1_bad_affected_base_fails_fast_and_names_it(self):
-        env = {**os.environ, "IOS_VERIFY_AFFECTED_BASE": "no-such-ref-ap012"}
-        env.pop("IOS_VERIFY_ONLY_TESTING", None)
-        proc = subprocess.run(["bash", IOS_VERIFY, "--check-env"], cwd=REPO, env=env,
-                              capture_output=True, text=True)
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("no-such-ref-ap012", proc.stderr)
+    def test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator(self):
+        # xcodebuild/xcrun/maestro are replaced by stubs that record a call and fail, so the test
+        # proves the failure happens before any build or simulator work, not just that it fails.
+        with tempfile.TemporaryDirectory() as stubs:
+            marker = os.path.join(stubs, "called")
+            for tool in ("xcodebuild", "xcrun", "maestro", "simctl"):
+                path = os.path.join(stubs, tool)
+                with open(path, "w") as fh:
+                    fh.write(f"#!/bin/sh\necho {tool} >> '{marker}'\nexit 99\n")
+                os.chmod(path, 0o755)
+            env = {**os.environ, "IOS_VERIFY_AFFECTED_BASE": "no-such-ref-ap012",
+                   "PATH": stubs + os.pathsep + os.environ["PATH"]}
+            env.pop("IOS_VERIFY_ONLY_TESTING", None)
+            proc = subprocess.run(["bash", IOS_VERIFY, "--check-env"], cwd=REPO, env=env,
+                                  capture_output=True, text=True)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("no-such-ref-ap012", proc.stderr)
+            self.assertFalse(os.path.exists(marker), "a build/simulator tool was invoked")
 
 
 if __name__ == "__main__":

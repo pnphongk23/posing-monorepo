@@ -41,3 +41,7 @@ Real-map integrity (`docs/qa/test-impact-map.yaml` vs the real tree):
 
 Integration (no sim): N1 `IOS_VERIFY_AFFECTED_BASE=<bad>` makes `ios-verify.sh --check-env` fail fast; N2 with the variable unset the
 selection code path is untouched (diff review + `--check-env` output identical to before).
+
+N1 safety: `xcodebuild`, `xcrun`, `maestro` and `simctl` are replaced on PATH by stubs that record a call and exit 99; the test asserts
+the stubs were never called, so it can only pass if the failure happens before any build or simulator work. `ios-verify.sh --check-env`
+is the entry point; the variable must be resolved before slot/simulator logic.
