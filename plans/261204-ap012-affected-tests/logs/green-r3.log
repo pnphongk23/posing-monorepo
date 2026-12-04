@@ -1,0 +1,167 @@
+.../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp4inacuav/mobile/iosApp/iosAppTests/Features/JobDetailLatencyTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmplan_y0n3/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpdbu4aj4k/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpowx4z3x7/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpqi0ms5__/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp6bszftmf/mobile/iosApp/iosApp/Features/AppFeatureRoot.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp6bszftmf/scripts/ios-verify.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp53xmrh_i/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp53xmrh_i/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpsxlm2_og/mobile/iosApp/iosAppTests/Features/JobDetailLatencyTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7zcbix0i/mobile/iosApp/iosAppTests/Features/JobsFixtures.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp9zb6lmix/mobile/iosApp/iosAppTests/Features/SignInTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmprrkv8g2a/mobile/iosApp/iosAppTests/Features/CameraFeatureTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpacmlbpsb/mobile/iosApp/iosApp/Features/Support/SignIn.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp6yvktw9h/mobile/iosApp/iosAppTests/Features/SignInTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpfyv5_tno/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpfyv5_tno/plans/p.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp1xsqztxi/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp1xsqztxi/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpm4c5mism/web/services/pose-extract-server/src/routes/x.ts' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpny8z2nnh/web/services/pose-extract-server/package.json' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp63n7em38/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmprzeub7ue/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmprexny16l/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp79zdnglw/mobile/iosApp/iosApp/Features/Jobs/Job Row View.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp7a5nwwd3/mobile/iosApp/iosAppTests/Features/CameraFeatureTests.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpjnhwq9h7/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_8fsetz1/web/services/pose-extract-server/src/routes/x.ts' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_8fsetz1/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpccw009nu/docs/readme.md' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmprp_qnm8h/mobile/iosApp/maestro/flows/TC-CAM-001-use-pose-opens-camera.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_sdgpzfw/mobile/iosApp/maestro/subflows/launch.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpqdblmn13/mobile/iosApp/maestro/subflows/inner.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpcjrunfhm/mobile/iosApp/maestro/run.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpcjrunfhm/mobile/iosApp/maestro/subflows/unused.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpp5w_gpt1/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmplwr22bu2/mobile/iosApp/iosAppTests/Helpers/ViewProbe.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpg4nnwurt/mobile/iosApp/iosAppTests/Helpers/NoTypes.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpxn0en5sz/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpxn0en5sz/mobile/iosApp/iosApp/Features/Camera/CameraFeature.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpvtr2zirn/scripts/affected-tests.sh' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpc35iuqcz/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpc35iuqcz/mobile/iosApp/maestro/flows/TC-ACC-001-account-signed-out.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpcwfd7cbl/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpcwfd7cbl/mobile/iosApp/maestro/subflows/launch.yaml' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpcwfd7cbl/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:535: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp51g9s7c2/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  text = open(path).read().replace("\t\tAA01 /* JobsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB01 /* JobsScreen.swift */; };\n", "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:542: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmph9_sft_x/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  write(self.fx.root, PBXPROJ, open(path).read().replace("SWIFT_VERSION = 5.0;", "SWIFT_VERSION = 6.0;"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_wtcgo5k/mobile/iosApp/iosApp/Core/Network/APIClient.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpg1g2bj2u/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:561: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmpdnx309j0/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  text = open(path).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:561: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmppudh29ds/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  text = open(path).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_ak_0oeg/mobile/iosApp/iosApp/Features/Jobs/JobsScreen.swift' mode='r' encoding='UTF-8'>
+  old = open(target).read() if os.path.exists(target) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py:587: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/tmp_ak_0oeg/mobile/iosApp/iosApp.xcodeproj/project.pbxproj' mode='r' encoding='UTF-8'>
+  write(self.fx.root, PBXPROJ, open(path).read().replace("SWIFT_VERSION = 5.0;", "SWIFT_VERSION = 6.0;"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..
+----------------------------------------------------------------------
+Ran 80 tests in 34.725s
+
+OK

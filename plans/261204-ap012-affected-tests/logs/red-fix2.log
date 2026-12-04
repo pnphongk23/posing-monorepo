@@ -1,0 +1,52 @@
+FFFFF.
+======================================================================
+FAIL: test_t1_source_without_an_eligible_type_is_full (test_affected_tests.SelectionTests.test_t1_source_without_an_eligible_type_is_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 392, in test_t1_source_without_an_eligible_type_is_full
+    self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL", rel)
+AssertionError: 'ArchitectureTests,JobDetailLatencyTests,JobsScreenModelTests,JobsServiceTests' != 'FULL'
+- ArchitectureTests,JobDetailLatencyTests,JobsScreenModelTests,JobsServiceTests
++ FULL
+ : Jobs/FreeFuncs.swift
+
+======================================================================
+FAIL: test_t2_extension_only_file_is_full (test_affected_tests.SelectionTests.test_t2_extension_only_file_is_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 397, in test_t2_extension_only_file_is_full
+    self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+AssertionError: 'ArchitectureTests,PoseTests' != 'FULL'
+- ArchitectureTests,PoseTests
++ FULL
+
+
+======================================================================
+FAIL: test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type (test_affected_tests.SelectionTests.test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 404, in test_t3_extension_of_a_type_declared_elsewhere_counts_as_changing_that_type
+    self.assertIn("FeatureStateTests", classes(out))      # references PoseFilterState, in no area
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FeatureStateTests' not found in ['ArchitectureTests', 'JobDetailLatencyTests', 'JobsScreenModelTests', 'JobsServiceTests']
+
+======================================================================
+FAIL: test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base (test_affected_tests.SelectionTests.test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 411, in test_t4_deleted_source_keeps_the_types_it_declared_at_the_merge_base
+    self.assertIn("FeatureStateTests", classes(out))
+AssertionError: 'FeatureStateTests' not found in ['ArchitectureTests', 'PoseTests']
+
+======================================================================
+FAIL: test_t5_renamed_type_selects_users_of_the_old_name (test_affected_tests.SelectionTests.test_t5_renamed_type_selects_users_of_the_old_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 417, in test_t5_renamed_type_selects_users_of_the_old_name
+    self.assertIn("FeatureStateTests", classes(self.fx.run()[1]))
+AssertionError: 'FeatureStateTests' not found in ['ArchitectureTests', 'PoseTests']
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.962s
+
+FAILED (failures=5)

@@ -1,0 +1,280 @@
+test_n1_bad_affected_base_fails_fast_and_names_it (test_affected_tests.IosVerifyIntegrationTests.test_n1_bad_affected_base_fails_fast_and_names_it) ... FAIL
+setUpClass (test_affected_tests.RealMapTests) ... ERROR
+test_a1_feature_source_selects_its_classes_and_flows_not_full (test_affected_tests.SelectionTests.test_a1_feature_source_selects_its_classes_and_flows_not_full) ... FAIL
+test_b1_core_is_full_with_all_p0_flows (test_affected_tests.SelectionTests.test_b1_core_is_full_with_all_p0_flows) ... ERROR
+test_b2_pbxproj_is_full (test_affected_tests.SelectionTests.test_b2_pbxproj_is_full) ... ERROR
+test_b3_root_view_and_verify_script_are_full (test_affected_tests.SelectionTests.test_b3_root_view_and_verify_script_are_full) ... ERROR
+test_b4_shared_absorbs_area (test_affected_tests.SelectionTests.test_b4_shared_absorbs_area) ... ERROR
+test_c1_changed_test_file_selects_exactly_that_class (test_affected_tests.SelectionTests.test_c1_changed_test_file_selects_exactly_that_class) ... ERROR
+test_c2_test_helper_selects_owning_area (test_affected_tests.SelectionTests.test_c2_test_helper_selects_owning_area) ... ERROR
+test_d1_unmapped_file_is_full_with_warning (test_affected_tests.SelectionTests.test_d1_unmapped_file_is_full_with_warning) ... ERROR
+test_e1_docs_and_plans_only_is_none (test_affected_tests.SelectionTests.test_e1_docs_and_plans_only_is_none) ... FAIL
+test_e2_ignored_paths_do_not_widen_selection (test_affected_tests.SelectionTests.test_e2_ignored_paths_do_not_widen_selection) ... ERROR
+test_f1_server_source_gets_vitest_related (test_affected_tests.SelectionTests.test_f1_server_source_gets_vitest_related) ... ERROR
+test_f2_server_package_json_runs_full_server_suite (test_affected_tests.SelectionTests.test_f2_server_package_json_runs_full_server_suite) ... ERROR
+test_g3_pre_merge_with_docs_only_stays_none (test_affected_tests.SelectionTests.test_g3_pre_merge_with_docs_only_stays_none) ... ERROR
+test_g_pre_merge_adds_every_p0_flow (test_affected_tests.SelectionTests.test_g_pre_merge_adds_every_p0_flow) ... ERROR
+test_h1_bad_base_ref_fails_and_names_it (test_affected_tests.SelectionTests.test_h1_bad_base_ref_fails_and_names_it) ... FAIL
+test_h2_unknown_option_exits_2 (test_affected_tests.SelectionTests.test_h2_unknown_option_exits_2) ... FAIL
+test_i1_file_name_with_spaces (test_affected_tests.SelectionTests.test_i1_file_name_with_spaces) ... FAIL
+test_i2_deleted_source_file_selects_its_area (test_affected_tests.SelectionTests.test_i2_deleted_source_file_selects_its_area) ... ERROR
+test_i3_deleted_test_file_is_not_selected (test_affected_tests.SelectionTests.test_i3_deleted_test_file_is_not_selected) ... ERROR
+test_i4_rename_across_areas_selects_both (test_affected_tests.SelectionTests.test_i4_rename_across_areas_selects_both) ... ERROR
+test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes) ... ERROR
+test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output) ... ERROR
+test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none) ... FAIL
+
+======================================================================
+ERROR: setUpClass (test_affected_tests.RealMapTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 342, in setUpClass
+    raise AssertionError("docs/qa/test-impact-map.yaml is missing")
+AssertionError: docs/qa/test-impact-map.yaml is missing
+
+======================================================================
+ERROR: test_b1_core_is_full_with_all_p0_flows (test_affected_tests.SelectionTests.test_b1_core_is_full_with_all_p0_flows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 154, in test_b1_core_is_full_with_all_p0_flows
+    self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL")
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_b2_pbxproj_is_full (test_affected_tests.SelectionTests.test_b2_pbxproj_is_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 160, in test_b2_pbxproj_is_full
+    self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_b3_root_view_and_verify_script_are_full (test_affected_tests.SelectionTests.test_b3_root_view_and_verify_script_are_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 164, in test_b3_root_view_and_verify_script_are_full
+    self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_b4_shared_absorbs_area (test_affected_tests.SelectionTests.test_b4_shared_absorbs_area)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 170, in test_b4_shared_absorbs_area
+    self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_c1_changed_test_file_selects_exactly_that_class (test_affected_tests.SelectionTests.test_c1_changed_test_file_selects_exactly_that_class)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 175, in test_c1_changed_test_file_selects_exactly_that_class
+    self.assertEqual(classes(out), ["JobDetailLatencyTests"])
+                     ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_c2_test_helper_selects_owning_area (test_affected_tests.SelectionTests.test_c2_test_helper_selects_owning_area)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 181, in test_c2_test_helper_selects_owning_area
+    self.assertEqual(classes(out), ["JobDetailLatencyTests", "JobsScreenModelTests", "JobsServiceTests"])
+                     ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_d1_unmapped_file_is_full_with_warning (test_affected_tests.SelectionTests.test_d1_unmapped_file_is_full_with_warning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 186, in test_d1_unmapped_file_is_full_with_warning
+    self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL")
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_e2_ignored_paths_do_not_widen_selection (test_affected_tests.SelectionTests.test_e2_ignored_paths_do_not_widen_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 200, in test_e2_ignored_paths_do_not_widen_selection
+    self.assertEqual(classes(out), ["CameraFeatureTests"])
+                     ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_f1_server_source_gets_vitest_related (test_affected_tests.SelectionTests.test_f1_server_source_gets_vitest_related)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 205, in test_f1_server_source_gets_vitest_related
+    self.assertIn("npx vitest related", out["SERVER_CMD"])
+                                        ~~~^^^^^^^^^^^^^^
+KeyError: 'SERVER_CMD'
+
+======================================================================
+ERROR: test_f2_server_package_json_runs_full_server_suite (test_affected_tests.SelectionTests.test_f2_server_package_json_runs_full_server_suite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 212, in test_f2_server_package_json_runs_full_server_suite
+    self.assertIn("npx vitest run", out["SERVER_CMD"])
+                                    ~~~^^^^^^^^^^^^^^
+KeyError: 'SERVER_CMD'
+
+======================================================================
+ERROR: test_g3_pre_merge_with_docs_only_stays_none (test_affected_tests.SelectionTests.test_g3_pre_merge_with_docs_only_stays_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 228, in test_g3_pre_merge_with_docs_only_stays_none
+    self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "NONE")
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_g_pre_merge_adds_every_p0_flow (test_affected_tests.SelectionTests.test_g_pre_merge_adds_every_p0_flow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 219, in test_g_pre_merge_adds_every_p0_flow
+    self.assertNotIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(plain))
+                                                              ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 131, in flows
+    return sorted(os.path.basename(p) for p in out["MAESTRO_FLOWS"].split() if p)
+                                               ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'MAESTRO_FLOWS'
+
+======================================================================
+ERROR: test_i2_deleted_source_file_selects_its_area (test_affected_tests.SelectionTests.test_i2_deleted_source_file_selects_its_area)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 250, in test_i2_deleted_source_file_selects_its_area
+    self.assertIn("JobsServiceTests", classes(out))
+                                      ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_i3_deleted_test_file_is_not_selected (test_affected_tests.SelectionTests.test_i3_deleted_test_file_is_not_selected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 256, in test_i3_deleted_test_file_is_not_selected
+    self.assertEqual(classes(out), ["CameraFeatureTests"])
+                     ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_i4_rename_across_areas_selects_both (test_affected_tests.SelectionTests.test_i4_rename_across_areas_selects_both)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 261, in test_i4_rename_across_areas_selects_both
+    self.assertIn("JobsServiceTests", classes(out))
+                                      ^^^^^^^^^^^^
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 135, in classes
+    return out["IOS_VERIFY_ONLY_TESTING"].split(",")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 270, in test_j_worktree_flag_controls_uncommitted_changes
+    self.assertEqual(committed["IOS_VERIFY_ONLY_TESTING"], "NONE")
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'IOS_VERIFY_ONLY_TESTING'
+
+======================================================================
+ERROR: test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 277, in test_k1_json_output
+    data = json.loads(proc.stdout)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+FAIL: test_n1_bad_affected_base_fails_fast_and_names_it (test_affected_tests.IosVerifyIntegrationTests.test_n1_bad_affected_base_fails_fast_and_names_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 379, in test_n1_bad_affected_base_fails_fast_and_names_it
+    self.assertNotEqual(proc.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_a1_feature_source_selects_its_classes_and_flows_not_full (test_affected_tests.SelectionTests.test_a1_feature_source_selects_its_classes_and_flows_not_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 146, in test_a1_feature_source_selects_its_classes_and_flows_not_full
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+AssertionError: 127 != 0 : bash: /Users/phamnhuphong/Git/ai-pose-ap012/scripts/affected-tests.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_e1_docs_and_plans_only_is_none (test_affected_tests.SelectionTests.test_e1_docs_and_plans_only_is_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 192, in test_e1_docs_and_plans_only_is_none
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+AssertionError: 127 != 0 : bash: /Users/phamnhuphong/Git/ai-pose-ap012/scripts/affected-tests.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_h1_bad_base_ref_fails_and_names_it (test_affected_tests.SelectionTests.test_h1_bad_base_ref_fails_and_names_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 234, in test_h1_bad_base_ref_fails_and_names_it
+    self.assertIn("no-such-ref", proc.stderr)
+AssertionError: 'no-such-ref' not found in 'bash: /Users/phamnhuphong/Git/ai-pose-ap012/scripts/affected-tests.sh: No such file or directory\n'
+
+======================================================================
+FAIL: test_h2_unknown_option_exits_2 (test_affected_tests.SelectionTests.test_h2_unknown_option_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 239, in test_h2_unknown_option_exits_2
+    self.assertEqual(proc.returncode, 2)
+AssertionError: 127 != 2
+
+======================================================================
+FAIL: test_i1_file_name_with_spaces (test_affected_tests.SelectionTests.test_i1_file_name_with_spaces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 244, in test_i1_file_name_with_spaces
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+AssertionError: 127 != 0 : bash: /Users/phamnhuphong/Git/ai-pose-ap012/scripts/affected-tests.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/phamnhuphong/Git/ai-pose-ap012/scripts/tests/test_affected_tests.py", line 285, in test_l1_empty_diff_is_none
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+AssertionError: 127 != 0 : bash: /Users/phamnhuphong/Git/ai-pose-ap012/scripts/affected-tests.sh: No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 4.484s
+
+FAILED (failures=7, errors=18)

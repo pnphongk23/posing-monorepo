@@ -79,3 +79,6 @@ GoogleService-Info.plist
 mobile/iosApp/Config/*.local.xcconfig
 # local-only Maestro E2E credentials, never commit
 mobile/iosApp/maestro/*.local.env
+
+# python bytecode
+**/__pycache__/
