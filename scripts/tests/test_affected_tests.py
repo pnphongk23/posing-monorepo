@@ -290,12 +290,17 @@ class SelectionTests(unittest.TestCase):
 
 def parse_map_lists(path):
     """Minimal reader for the map's list values (patterns), independent of the script under test."""
-    text = open(path).read()
+    with open(path) as fh:
+        text = fh.read()
     patterns = {"source": [], "tests": [], "flows": [], "shared": [], "ignore": []}
     section = None
     for raw in text.splitlines():
         line = raw.split(" #")[0].rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        always = re.match(r"^always:\s*\[(.*)\]\s*$", line)
+        if always:
+            patterns["tests"] += [x.strip() for x in always.group(1).split(",") if x.strip()]
             continue
         top = re.match(r"^(shared|ignore):\s*$", line)
         if top:

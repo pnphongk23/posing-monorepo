@@ -1,0 +1,33 @@
+test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator (test_affected_tests.IosVerifyIntegrationTests.test_n1_bad_affected_base_fails_fast_before_any_build_or_simulator) ... ok
+test_m1_every_tests_entry_resolves_to_a_real_class (test_affected_tests.RealMapTests.test_m1_every_tests_entry_resolves_to_a_real_class) ... ok
+test_m2_every_flows_entry_resolves_to_a_real_flow (test_affected_tests.RealMapTests.test_m2_every_flows_entry_resolves_to_a_real_flow) ... ok
+test_m3_every_source_glob_matches_a_real_file (test_affected_tests.RealMapTests.test_m3_every_source_glob_matches_a_real_file) ... ok
+test_m4_every_app_source_file_is_classified (test_affected_tests.RealMapTests.test_m4_every_app_source_file_is_classified) ... ok
+test_a1_feature_source_selects_its_classes_and_flows_not_full (test_affected_tests.SelectionTests.test_a1_feature_source_selects_its_classes_and_flows_not_full) ... ok
+test_b1_core_is_full_with_all_p0_flows (test_affected_tests.SelectionTests.test_b1_core_is_full_with_all_p0_flows) ... ok
+test_b2_pbxproj_is_full (test_affected_tests.SelectionTests.test_b2_pbxproj_is_full) ... ok
+test_b3_root_view_and_verify_script_are_full (test_affected_tests.SelectionTests.test_b3_root_view_and_verify_script_are_full) ... ok
+test_b4_shared_absorbs_area (test_affected_tests.SelectionTests.test_b4_shared_absorbs_area) ... ok
+test_c1_changed_test_file_selects_exactly_that_class (test_affected_tests.SelectionTests.test_c1_changed_test_file_selects_exactly_that_class) ... ok
+test_c2_test_helper_selects_owning_area (test_affected_tests.SelectionTests.test_c2_test_helper_selects_owning_area) ... ok
+test_d1_unmapped_file_is_full_with_warning (test_affected_tests.SelectionTests.test_d1_unmapped_file_is_full_with_warning) ... ok
+test_e1_docs_and_plans_only_is_none (test_affected_tests.SelectionTests.test_e1_docs_and_plans_only_is_none) ... ok
+test_e2_ignored_paths_do_not_widen_selection (test_affected_tests.SelectionTests.test_e2_ignored_paths_do_not_widen_selection) ... ok
+test_f1_server_source_gets_vitest_related (test_affected_tests.SelectionTests.test_f1_server_source_gets_vitest_related) ... ok
+test_f2_server_package_json_runs_full_server_suite (test_affected_tests.SelectionTests.test_f2_server_package_json_runs_full_server_suite) ... ok
+test_g3_pre_merge_with_docs_only_stays_none (test_affected_tests.SelectionTests.test_g3_pre_merge_with_docs_only_stays_none) ... ok
+test_g_pre_merge_adds_every_p0_flow (test_affected_tests.SelectionTests.test_g_pre_merge_adds_every_p0_flow) ... ok
+test_h1_bad_base_ref_fails_and_names_it (test_affected_tests.SelectionTests.test_h1_bad_base_ref_fails_and_names_it) ... ok
+test_h2_unknown_option_exits_2 (test_affected_tests.SelectionTests.test_h2_unknown_option_exits_2) ... ok
+test_i1_file_name_with_spaces (test_affected_tests.SelectionTests.test_i1_file_name_with_spaces) ... ok
+test_i2_deleted_source_file_selects_its_area (test_affected_tests.SelectionTests.test_i2_deleted_source_file_selects_its_area) ... ok
+test_i3_deleted_test_file_is_not_selected (test_affected_tests.SelectionTests.test_i3_deleted_test_file_is_not_selected) ... ok
+test_i4_rename_across_areas_selects_both (test_affected_tests.SelectionTests.test_i4_rename_across_areas_selects_both) ... ok
+test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes) ... ok
+test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output) ... ok
+test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 6.943s
+
+OK

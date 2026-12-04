@@ -1,0 +1,92 @@
+# Test impact map — read by scripts/affected-tests.sh to pick tests from a git diff.
+#
+# Supported YAML subset (the script has its own small reader, no PyYAML needed):
+#   - 2-space indentation; `#` starts a comment; values are plain or "quoted" strings
+#   - `key:` followed by a block list (`  - item`) or by nested keys
+#   - `key: [a, b, c]` inline lists of plain strings (no nesting, no commas inside an item)
+# Globs: `*` = any run inside one path segment, `**` = anything including `/`, `?` = one character.
+#
+# Rules (first match wins, in this order):
+#   ignore  -> nothing to run (docs, plans, ops, marketing, notes)
+#   server  -> the pose-extract server: `npx vitest related` for changed src files, else the full server suite
+#   shared  -> iOS FULL unit run + every p0 flow
+#   areas   -> source globs select that area's unit classes + Maestro flows
+# A changed file under iosAppTests selects its own `*Tests` class (a helper file selects the classes
+# of the area whose `tests` patterns match its name). Anything else is "unmapped": FULL + a warning.
+#   tests:  patterns against test class names (the *.swift file name without extension)
+#   flows:  patterns against flow file names without `.yaml` (TC-XXX-NNN-slug)
+#   always: classes added to every area selection (source-scanning architecture tests)
+
+ignore:
+  - docs/**
+  - plans/**
+  - ops/**
+  - marketing/**
+  - "**/*.md"
+  - .gitignore
+  - scripts/affected-tests.sh
+  - scripts/tests/**
+  - web/services/pose-extract-server/docs/**
+  - web/services/pose-extract-server/plans/**
+  - mobile/iosApp/iosApp/AppIcon.svg
+  - mobile/iosApp/iosApp/GoogleService-Info.plist.example
+  - mobile/iosApp/AppIconSource.png
+
+server:
+  root: web/services/pose-extract-server
+
+shared:
+  - mobile/iosApp/iosApp/Core/**
+  - mobile/iosApp/iosApp/Features/AppFeatureRoot.swift
+  - mobile/iosApp/iosApp/ContentView.swift
+  - mobile/iosApp/iosApp/AppDelegate.swift
+  - mobile/iosApp/iosApp/Info.plist
+  - mobile/iosApp/iosApp/*.entitlements
+  - mobile/iosApp/iosApp/LaunchScreen.storyboard
+  - mobile/iosApp/iosApp/Assets.xcassets/**
+  - "**/*.pbxproj"
+  - mobile/iosApp/iosApp.xcodeproj/**
+  - mobile/iosApp/iosApp.xcworkspace/**
+  - mobile/iosApp/project.yml
+  - mobile/iosApp/Config/**
+  - scripts/ios-verify.sh
+
+always: [SessionMutationArchitectureTests, SessionScopedArchitectureTests]
+
+areas:
+  camera:
+    source: [mobile/iosApp/iosApp/Features/Camera/**, mobile/iosApp/iosApp/CameraViewController.swift]
+    tests: [Camera*, CaptureImageStorageTests]
+    flows: [TC-CAM-*]
+  create:
+    source: [mobile/iosApp/iosApp/Features/Create/**]
+    tests: [CreateHomeStateTests, CreatePoseDecisionTests, CreatePaywallTests]
+    flows: [TC-PAY-030-*]
+  gallery:
+    source: [mobile/iosApp/iosApp/Features/Gallery/**]
+    tests: [GalleryFeatureTests, GalleryPhotoDeletionTests]
+    flows: [TC-GAL-*]
+  jobs:
+    source: [mobile/iosApp/iosApp/Features/Jobs/**]
+    tests: [AddPose*, Job*, Jobs*]
+    flows: [TC-EXT-*]
+  library:
+    source: [mobile/iosApp/iosApp/Features/Library/**]
+    tests: [LibrarySegmentTests]
+    flows: [TC-GAL-*, TC-SAV-*]
+  poses:
+    source: [mobile/iosApp/iosApp/Features/Poses/**]
+    tests: [AP*, Pose*, Poses*, AppTabRoutingTests]
+    flows: [TC-BRW-*, TC-DET-*, TC-SAV-*]
+  account:
+    source: [mobile/iosApp/iosApp/Features/Support/AccountScreen.swift, mobile/iosApp/iosApp/Features/Support/AccountSessionModel.swift, mobile/iosApp/iosApp/Features/Support/AppleSignIn.swift, mobile/iosApp/iosApp/Features/Support/SessionPresenceModel.swift, mobile/iosApp/iosApp/Features/Support/SignIn.swift, mobile/iosApp/iosApp/OAuthHandoff.swift]
+    tests: [AccountSessionTests, AppleSignInTests, DeleteAccountTests, SignInTests, PaywallAppleSignInTests, OAuthCallbackParserTests]
+    flows: [TC-ACC-*]
+  paywall:
+    source: [mobile/iosApp/iosApp/Features/Support/CreatePoseGate.swift, mobile/iosApp/iosApp/Features/Support/Paywall*.swift, mobile/iosApp/iosApp/Features/Support/PostPurchaseInvite.swift, mobile/iosApp/iosApp/Features/Support/PremiumGate*.swift, mobile/iosApp/iosApp/RevenueCatAdapter.swift]
+    tests: [Paywall*, PremiumGate*, PurchaseEntitlementFlowTests, RevenueCatAdapterTests, CreatePaywallTests]
+    flows: [TC-PAY-*]
+  settings:
+    source: [mobile/iosApp/iosApp/Features/Support/SettingsScreen.swift, mobile/iosApp/iosApp/Features/Support/SupportScreens.swift]
+    tests: [SupportDestinationsTests, FeatureStateTests]
+    flows: [TC-SET-*]

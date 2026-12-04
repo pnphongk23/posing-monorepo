@@ -38,6 +38,9 @@
 #   IOS_VERIFY_DD         slot 1 DerivedData path (default: /tmp/dd-shared). Slot 2 always uses
 #                         /tmp/dd-shared-2 so two lanes can never share one DerivedData root.
 #   IOS_VERIFY_TIMEOUT    wall-clock cap in seconds for a single xcodebuild invocation (1400)
+#   IOS_VERIFY_AFFECTED_BASE  git ref; when set (and no explicit selector is given) the unit selection is
+#                         computed from `<ref>...HEAD` by scripts/affected-tests.sh: a class list, FULL
+#                         (full run) or NONE (docs-only: exit 0 without building). Unset = unchanged.
 #   IOS_VERIFY_ONLY_TESTING  comma-separated test classes/methods for the iterate loop (R3). Each
 #                         entry becomes its own `-only-testing:` selector; a bare class name gets
 #                         the `iosAppTests/` test-target prefix, a selector that already starts with
@@ -136,6 +139,31 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+# --- IOS_VERIFY_AFFECTED_BASE ---------------------------------------------------------------
+# Opt-in: derive the unit selection from the diff `<ref>...HEAD` (scripts/affected-tests.sh +
+# docs/qa/test-impact-map.yaml). Unset = nothing here runs. An explicit IOS_VERIFY_ONLY_TESTING or
+# -only-testing selector wins. FULL keeps the full run; NONE (docs-only diff) exits 0 without building.
+if [[ -n "${IOS_VERIFY_AFFECTED_BASE:-}" && -z "${IOS_VERIFY_ONLY_TESTING:-}" && "${#TEST_ARGS[@]}" -eq 0 ]]; then
+  if ! affected_out="$(cd "$ROOT" && "$ROOT/scripts/affected-tests.sh" "$IOS_VERIFY_AFFECTED_BASE")"; then
+    echo "ios-verify: cannot compute affected tests for base '$IOS_VERIFY_AFFECTED_BASE'" >&2
+    exit 1
+  fi
+  affected_sel="$(sed -n 's/^IOS_VERIFY_ONLY_TESTING=//p' <<<"$affected_out")"
+  echo "affected (base $IOS_VERIFY_AFFECTED_BASE): ${affected_sel:-?}"
+  case "$affected_sel" in
+    FULL) ;;
+    NONE)
+      echo "ios-verify: OK (no iOS unit tests affected by $IOS_VERIFY_AFFECTED_BASE...HEAD)"
+      exit 0
+      ;;
+    "")
+      echo "ios-verify: affected-tests.sh printed no selection" >&2
+      exit 1
+      ;;
+    *) IOS_VERIFY_ONLY_TESTING="$affected_sel" ;;
+  esac
+fi
 
 # --- IOS_VERIFY_ONLY_TESTING (R3) ----------------------------------------------------------
 # One selector per entry, target-prefixed when the caller passed a bare class or method path.
