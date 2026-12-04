@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: [SHOTS_DIR=<dir>] run.sh <simulator-udid> [flow-file ...]   (default: every flow in flows/)
+# Flow files may be given relative to this directory or repo-relative (`$MAESTRO_FLOWS` of scripts/affected-tests.sh).
 # With SHOTS_DIR set, flows run one by one and the final screen of each is saved as <flow>.png.
 # Flows tagged `e2e` sign in with the real QA account and need the gitignored credentials; without
 # E2E_EMAIL in the environment they are excluded, so the default run stays green with no credentials
@@ -8,6 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 udid=${1:?simulator udid}; shift || true
+# Flow paths from scripts/affected-tests.sh are repo-relative; this script runs from its own directory.
+flow_args=(); for a in "$@"; do flow_args+=("${a#mobile/iosApp/maestro/}"); done
+set -- ${flow_args[@]+"${flow_args[@]}"}
 # Disk gate: the lane-2 simulator accumulates XCTest attachments fast enough to fill the volume (it
 # happened on 1.1 build 17), and an ENOSPC mid-run reads as random test failures. Refuse to start
 # below the floor instead of discovering it halfway through a suite.
