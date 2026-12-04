@@ -1,0 +1,29 @@
+# Account A is signed in on Settings → makes sure it holds Premium: reads the Premium row, and buys the
+# Monthly plan through the Test Store only when the row is not Active (a Test Store subscription persists on
+# the account's customer between runs but expires eventually). Ends on Poses.
+appId: ${APP_ID}
+---
+- runFlow: open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.status"
+      text: "Active"
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "settings.premium.status"
+        text: "Active"
+    commands:
+      - tapOn:
+          id: "settings.premium.row"
+      - runFlow: pay-buy-monthly.yaml
+- assertVisible:
+    id: "settings.premium.status"
+    text: "Active"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
