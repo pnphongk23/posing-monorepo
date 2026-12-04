@@ -28,7 +28,8 @@ import subprocess
 import sys
 
 APP_TESTS = "mobile/iosApp/iosAppTests"
-FLOWS_DIR = "mobile/iosApp/maestro/flows"
+MAESTRO_DIR = "mobile/iosApp/maestro"
+FLOWS_DIR = MAESTRO_DIR + "/flows"
 USAGE = ("usage: affected-tests.sh <base-ref> [--worktree] [--pre-merge] [--json] [--map <file>]")
 
 
@@ -208,7 +209,7 @@ def main():
         pats = area.get("flows", [])
         return {f for f in flows_on_disk if any(fnmatch.fnmatchcase(f[:-5], p) for p in pats)}
 
-    full = False
+    full = want_p0 = False
     hit_areas, direct_classes, direct_flows = set(), set(), set()
     server_related, server_full = [], False
     for path in changed_files(root, opts["base"], opts["worktree"]):
@@ -221,6 +222,13 @@ def main():
                 server_related.append(rel)
             else:
                 server_full = True
+            continue
+        if path.startswith(FLOWS_DIR + "/") and path.endswith(".yaml"):
+            if exists:
+                direct_flows.add(os.path.basename(path))
+            continue
+        if path.startswith(MAESTRO_DIR + "/"):
+            want_p0 = True
             continue
         if path.startswith(APP_TESTS + "/") and path.endswith(".swift"):
             name = os.path.basename(path)[:-6]
@@ -255,7 +263,7 @@ def main():
         ios, flows = "FULL", set(p0)
     else:
         ios = ",".join(sorted(classes)) if classes else "NONE"
-        if opts["pre_merge"] and (classes or flows):
+        if want_p0 or (opts["pre_merge"] and (classes or flows)):
             flows |= p0
 
     server_cmd = ""

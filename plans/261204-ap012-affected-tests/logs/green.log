@@ -26,8 +26,11 @@ test_i4_rename_across_areas_selects_both (test_affected_tests.SelectionTests.tes
 test_j_worktree_flag_controls_uncommitted_changes (test_affected_tests.SelectionTests.test_j_worktree_flag_controls_uncommitted_changes) ... ok
 test_k1_json_output (test_affected_tests.SelectionTests.test_k1_json_output) ... ok
 test_l1_empty_diff_is_none (test_affected_tests.SelectionTests.test_l1_empty_diff_is_none) ... ok
+test_o1_changed_flow_file_selects_that_flow_only (test_affected_tests.SelectionTests.test_o1_changed_flow_file_selects_that_flow_only) ... ok
+test_o2_shared_maestro_file_selects_all_p0_flows (test_affected_tests.SelectionTests.test_o2_shared_maestro_file_selects_all_p0_flows) ... ok
+test_o3_deleted_flow_file_is_not_selected (test_affected_tests.SelectionTests.test_o3_deleted_flow_file_is_not_selected) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 6.943s
+Ran 31 tests in 7.948s
 
 OK
