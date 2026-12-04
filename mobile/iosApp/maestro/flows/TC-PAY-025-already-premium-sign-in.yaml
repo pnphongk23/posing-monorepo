@@ -44,13 +44,15 @@ tags: [TC-PAY-025, p0, e2e]
 - inputText: ${E2E_PASSWORD}
 - tapOn:
     id: "signin.submit"
-# Account A is entitled: the paywall closes by itself and Settings reads the entitlement.
+# Account A is entitled: the open paywall applies it at once ("Premium access confirmed.", CTA at rest), and
+# Settings reads the entitlement once the cover is closed.
 - extendedWaitUntil:
-    notVisible:
-      id: "paywall.cta"
+    visible:
+      id: "paywall.status"
     timeout: 60000
-- assertNotVisible:
-    id: "paywall.cta"
+- assertVisible: ".*Premium access confirmed.*"
+- tapOn:
+    id: "paywall.close"
 - extendedWaitUntil:
     visible:
       id: "settings.premium.status"

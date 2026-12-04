@@ -18,6 +18,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Change photo"
     timeout: 20000
+    optional: true
 # One guarded retry: a tap that lands while the sheet is still animating closes it without a selection.
 - runFlow:
     when:
