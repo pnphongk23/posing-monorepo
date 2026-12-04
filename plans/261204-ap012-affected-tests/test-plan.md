@@ -45,3 +45,10 @@ selection code path is untouched (diff review + `--check-env` output identical t
 N1 safety: `xcodebuild`, `xcrun`, `maestro` and `simctl` are replaced on PATH by stubs that record a call and exit 99; the test asserts
 the stubs were never called, so it can only pass if the failure happens before any build or simulator work. `ios-verify.sh --check-env`
 is the entry point; the variable must be resolved before slot/simulator logic.
+
+## Round 2 cases (red commit 5f5e2b7b, `logs/red-r2.log`: 12 FAIL; green `logs/green-r2.log`: 75/75)
+- u1/u2 FULL keeps the affected flows (changed non-p0 flow, changed subflow, area flow), with and without `--pre-merge`.
+- v1/v1b top-level `func`/`let`/`var` names are followed; v2 type name under 4 chars -> FULL; v3 `extension URL` -> FULL; v4 extension of a repo type is not FULL; v5 (added with the green change) `private extension URL` is file-scoped -> not FULL. v5 exists because the real tree has `private extension URLError/NSLock`, which a blanket "external extension -> FULL" rule would send to FULL.
+- w1-w6 `project.pbxproj`: file-ref-only changes analyse those files (w1 new file, w2 existing file with spaces, w3 removal); build setting (w4), resource/unknown line (w5), and a pbxproj combined with a shared file (w6) stay FULL.
+- x1/p1/r4 flows do not follow type references; unit tests still do.
+- r6 (golden `routeTryPoseToCamera` in PosesFeature.swift -> CameraLastPoseTests, FeatureStateTests) passed in the red run only by coincidence of the pre-existing type scan; it is a regression golden, not a red test. The red proof for name tracking is v1/v1b.

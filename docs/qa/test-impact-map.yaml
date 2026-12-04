@@ -20,10 +20,12 @@
 #   full_only: test file patterns that only a FULL run executes (Core/service tests); listing them
 #           keeps "is every test class reachable" checkable
 #   script_tests: paths whose change prints SCRIPT_TESTS (the selector's own unittest command)
-# Dependents are found by type name, one hop: a changed Swift file's top-level types (name length >= 4,
-# plus types it extends) select the test files and the source-file areas that mention them. A changed
-# Swift file that declares no such type (only extensions, free functions, globals) runs FULL. Shared
-# files that mention a type are not followed (they run FULL anyway when they change).
+# Dependents are found by name, one hop: a changed Swift file's top-level types, `func`/`let`/`var`
+# names (length >= 4) and the types it extends select the test files that mention them; source files
+# that mention them add their area's unit tests (never flows). FULL when the file declares no eligible
+# type, a type shorter than 4 characters, or a non-private extension of a type not declared in the repo.
+# A `project.pbxproj` diff that only registers .swift files is replaced by those files; any other
+# pbxproj change is FULL (it is in `shared`). Shared files that mention a type are not followed.
 
 script_tests: [docs/qa/test-impact-map.yaml, scripts/affected-tests.sh, scripts/tests/**]
 

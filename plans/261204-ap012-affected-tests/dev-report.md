@@ -43,3 +43,38 @@ The last row is the visible cost of type-reference selection: it was 12 classes 
 - Clean tree, `BASE=HEAD` -> NONE, exit 0, no build tool called (n2). Dirty Jobs file, `BASE=HEAD` -> the Jobs classes, not NONE (n3). FULL keeps the full run (n5). Bad ref -> exit 1 naming the ref (n1).
 - `run.sh` keeps its default; repo-relative flow paths are rewritten. Not run against a simulator. `check-traceability.sh`: OK (76 flows).
 - `npx vitest related` was not executed (command string only).
+
+## Round 2 (reviewer: CHANGES REQUIRED, 2 MAJOR)
+Red `5f5e2b7b` (`logs/red-r2.log`: 74 tests, 12 FAIL). Green `621cc5c1` + docs (`logs/green-r2.log`: 75/75).
+- R2-M1: FULL no longer overwrites flows (`flows | p0`), also with `--pre-merge`; u1/u2.
+- R2-M2: top-level `func`/`let`/`var` names (>= 4 chars) are tracked next to the types; type name < 4 chars -> FULL; non-private `extension` of a type not declared in the repo -> FULL; `private`/`fileprivate` extensions are file-scoped and do not force FULL (the real tree has `private extension URLError` in PosesFeature.swift and `NSLock` in PoseServiceAdapter.swift; blanket FULL would have sent both files to FULL). Golden r6 `routeTryPoseToCamera` -> CameraLastPoseTests + FeatureStateTests on the real map. r6 is a regression golden, not a red test (it was already green in the red run); the red proof is v1/v1b (option 1 of the TL note).
+- PM over-selection items: (1) `project.pbxproj` that only registers .swift files -> those files analysed, else FULL; (2) flows come from the changed file's area and runFlow chains only, unit tests keep the type-reference hop; (3) infrastructure types are still scanned.
+
+### Acceptance: 17 most recent iOS commits (`git log --no-merges -n 17 5b156171 -- mobile/iosApp/iosApp`) + 9402c2c5, a8869970, 6d474461, da2fcccf
+Each row is `affected-tests.sh <commit>~1` run from a detached checkout of the commit (script and map copied from this branch). Percent = classes / 115, flows / 76.
+| Commit | Subject | Unit | Classes | Flows |
+|--------|---------|------|---------|-------|
+| fbea5359 | chore(release): bump to 1.1.1 build 32 | FULL | 115 (100%) | 35 (46%) |
+| 04a7ebe1 | test(ios): assert the row's image request carries the d | sel | 12 (10%) | 4 (5%) |
+| 6d474461 | fix(ios): clamp the resume wait to one poll interval an | sel | 42 (36%) | 4 (5%) |
+| 405d89da | fix(ios): original-photo viewer draws the skeleton in t | sel | 102 (88%) | 22 (28%) |
+| bf4da8ba | feat(ios): original-photo viewer over the camera with a | sel | 87 (75%) | 21 (27%) |
+| c2034b24 | feat(ios): camera original-photo viewer state and zoom/ | sel | 87 (75%) | 21 (27%) |
+| e34d0190 | fix(ios): arm the entitlement sync only after a purchas | sel | 106 (92%) | 45 (59%) |
+| 302b7da2 | test(maestro): Create pose paywall flow retries a lost  | FULL | 115 (100%) | 45 (59%) |
+| 8415d6e4 | fix(ios): scope the job detail presenter to the session | sel | 12 (10%) | 4 (5%) |
+| 09f545c0 | fix(ios): signed-out Create state, card camera returns  | FULL | 115 (100%) | 52 (68%) |
+| f7f57180 | fix(ios): open the job pose detail at once, refresh Job | sel | 97 (84%) | 4 (5%) |
+| a7d2750b | test(ios): jobs detail latency tests against the curren | sel | 42 (36%) | 4 (5%) |
+| 3b84b03b | chore(release): bump to 1.1.1 build 31 | FULL | 115 (100%) | 34 (44%) |
+| 8605dc54 | feat(ios): real photo-to-outline hero, compact Create c | FULL | 115 (100%) | 40 (52%) |
+| b0c92e6d | feat(ios): handle 503 entitlement unavailable and retry | FULL | 115 (100%) | 34 (44%) |
+| a8869970 | fix(ios): keep the Premium tag whole at accessibility t | sel | 14 (12%) | 0 (0%) |
+| 34ca1233 | feat(ios): gate Create pose behind Premium, free camera | FULL | 115 (100%) | 44 (57%) |
+| 9402c2c5 | test(ios): cover the cross-detail late guide race and t | sel | 1 (0%) | 0 (0%) |
+| da2fcccf | fix(camera): give the adjust-guide button a pose glyph | sel | 61 (53%) | 21 (27%) |
+
+
+### Timing full vs selective: NOT measured
+Attempt at 6d474461 (42 classes / 4 flows vs full / p0) under a slot-1 lease failed before any test ran: `build-for-testing` stops with `GoogleService-Info.plist` missing (gitignored file, absent in a fresh worktree), and the Maestro calls used the old `run.sh` without repo-relative path support. After the attempt `df` was 3 GiB (< 5 GiB rule), so I did not retry. Lease returned. Reference only: a full unit run executed 1250 tests in about 93 s of test time (stale log from another run, not a measurement of this change).
+To measure: copy the plist into the worktree, free disk to >= 5 GiB, rerun `/tmp/meas.sh`-style sequence (selective first, then full).
