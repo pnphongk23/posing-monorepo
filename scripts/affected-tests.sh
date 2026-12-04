@@ -188,7 +188,9 @@ def tags_of(path):
 MIN_TYPE_LEN = 4
 DECL = re.compile(r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|final|open|indirect)\s+)*"
                   r"(?:class|struct|enum|protocol|actor|typealias)\s+(\w+)", re.M)
-EXTENSION = re.compile(r"^(?:(?:public|internal|private|fileprivate)\s+)?extension\s+([\w.]+)", re.M)
+TOP_NAME = re.compile(r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|final|open|static|nonisolated)\s+)*"
+                      r"(?:func|let|var)\s+(\w+)", re.M)
+EXTENSION = re.compile(r"^(?:(public|internal|private|fileprivate)\s+)?extension\s+([\w.]+)", re.M)
 CLASS_DECL = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:public|internal|final|open)\s+)*class\s+(\w+)\s*:\s*([^{]+)\{", re.M)
 BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 LINE_COMMENT = re.compile(r"//[^\n]*")
@@ -201,8 +203,50 @@ def strip_comments(text):
 def declared_and_extended(text):
     code = strip_comments(text)
     declared = {n for n in DECL.findall(code) if len(n) >= MIN_TYPE_LEN}
-    extended = {e.split(".")[-1] for e in EXTENSION.findall(code)}
+    extended = {m.group(2).split(".")[-1] for m in EXTENSION.finditer(code)}
     return declared, {e for e in extended if len(e) >= MIN_TYPE_LEN}
+
+
+def short_types(text):
+    return {n for n in DECL.findall(strip_comments(text)) if len(n) < MIN_TYPE_LEN}
+
+
+def extended_visible(text):
+    """Extended type names whose members can be used outside the file (not private/fileprivate)."""
+    return {m.group(2).split(".")[-1] for m in EXTENSION.finditer(strip_comments(text))
+            if m.group(1) not in ("private", "fileprivate")}
+
+
+def top_level_names(text):
+    return {n for n in TOP_NAME.findall(strip_comments(text)) if len(n) >= MIN_TYPE_LEN}
+
+
+# project.pbxproj lines that only register a .swift file (build file, file reference, group child, sources phase)
+PBX_NAME = r"([^/*]+?\.swift)"
+PBX_FILE_LINES = [re.compile(x) for x in (
+    r"^\w+ /\* %s in Sources \*/ = \{isa = PBXBuildFile; fileRef = \w+ /\* .+? \*/; \};$" % PBX_NAME,
+    r"^\w+ /\* %s \*/ = \{isa = PBXFileReference;.*\};$" % PBX_NAME,
+    r"^\w+ /\* %s \*/,$" % PBX_NAME,
+    r"^\w+ /\* %s in Sources \*/,$" % PBX_NAME,
+)]
+
+
+def pbxproj_files(old, new):
+    """Basenames of the .swift files whose registration lines changed, or None if anything else changed."""
+    from collections import Counter
+    if not old or not new:
+        return None
+    a, b = Counter(l.strip() for l in old.splitlines()), Counter(l.strip() for l in new.splitlines())
+    names = set()
+    for line in list((a - b).elements()) + list((b - a).elements()):
+        for rx in PBX_FILE_LINES:
+            m = rx.match(line)
+            if m:
+                names.add(m.group(1).strip())
+                break
+        else:
+            return None
+    return names
 
 
 def class_bases(text):
@@ -313,7 +357,27 @@ def main():
         return {f for f in flows_on_disk if any(fnmatch.fnmatchcase(f[:-5], p) for p in pats)}
 
     full = want_p0 = script_flag = False
-    hit_areas, flows = set(), set()
+    hit_areas, dep_areas, flows = set(), set(), set()
+    extra = []
+    for path in files:
+        if not path.endswith(".pbxproj") or not matches_any(path, shared):
+            continue
+        new_text = read(root, path) if opts["worktree"] else show(root, "HEAD", path)
+        names = pbxproj_files(show(root, old_rev, path), new_text)
+        paths = set()
+        for name in names or ():
+            found = {r for r in texts if os.path.basename(r) == name} | \
+                    {f for f in files if os.path.basename(f) == name}
+            if not found:
+                names = None
+                break
+            paths |= found
+        if names is None:
+            continue
+        extra.append(path)
+        files = sorted(set(files) | paths)
+    files = [f for f in files if f not in extra]
+
     test_files = set()           # test files whose classes are selected
     scan = []                    # (path, is_test_file) changed swift files whose dependents we look up
     changed_maestro = []
@@ -364,6 +428,9 @@ def main():
     # changed file, and the areas of the source files that mention it.
     helper_queue = []
     seen_helpers = set()
+    repo_types = set()
+    for text in texts.values():
+        repo_types |= set(DECL.findall(strip_comments(text)))
     for path, is_test in scan:
         versions = [read(root, path), show(root, "HEAD", path), show(root, old_rev, path)]
         declared, extended = set(), set()
@@ -378,7 +445,24 @@ def main():
             print("no type declared in %s: cannot find its dependents, running FULL" % path, file=sys.stderr)
             full = True
             continue
-        helper_queue.append((path, declared | extended))
+        names = set(declared)
+        if not is_test:
+            shorts = set().union(*(short_types(t) for t in versions))
+            if shorts:
+                print("type name under %d characters in %s (%s): cannot find its dependents, running FULL"
+                      % (MIN_TYPE_LEN, path, ", ".join(sorted(shorts))), file=sys.stderr)
+                full = True
+                continue
+            for t in versions:
+                names |= top_level_names(t)
+            external = {e for t in versions for e in extended_visible(t)
+                        if len(e) < MIN_TYPE_LEN or e not in repo_types}
+            if external:
+                print("extension of a type outside the repo in %s (%s): running FULL"
+                      % (path, ", ".join(sorted(external))), file=sys.stderr)
+                full = True
+                continue
+        helper_queue.append((path, names | extended))
 
     while helper_queue:
         path, names = helper_queue.pop()
@@ -396,12 +480,13 @@ def main():
                     d, _ = declared_and_extended(text)
                     helper_queue.append((rel, d))
             elif not matches_any(rel, shared):
-                hit_areas |= {a for a, spec in areas.items() if matches_any(rel, spec.get("source", []))}
+                dep_areas |= {a for a, spec in areas.items() if matches_any(rel, spec.get("source", []))}
 
     for a in hit_areas:
-        test_files |= area_files(areas[a])
         flows |= area_flows(areas[a])
-    if hit_areas:
+    for a in hit_areas | dep_areas:
+        test_files |= area_files(areas[a])
+    if hit_areas | dep_areas:
         test_files |= {rel for rel in file_classes
                        if any(fnmatch.fnmatchcase(os.path.basename(rel)[:-6], p) for p in always)}
     classes = set()
@@ -414,7 +499,7 @@ def main():
         flows |= p0
     flows = {f for f in flows if f in flows_on_disk}
     if full:
-        ios, flows = "FULL", set(p0)
+        ios, flows = "FULL", flows | p0
     elif opts["pre_merge"] and (classes or flows):
         ios, flows = "FULL", flows | p0
     else:

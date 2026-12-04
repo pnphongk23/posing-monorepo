@@ -501,6 +501,13 @@ class SelectionTests(unittest.TestCase):
         self.fx.commit()
         self.assertNotEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
 
+    def test_v5_private_extension_of_an_outside_type_is_file_scoped_and_not_full(self):
+        self._holder("struct ReviewHolder {}\nprivate extension URL { var reviewFlag: Int { 1 } }\n")
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift",
+              "struct ReviewHolder {}\nprivate extension URL { var reviewFlag: Int { 2 } }\n")
+        self.fx.commit()
+        self.assertNotEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
     # --- project.pbxproj: file bookkeeping only -------------------------------------------
     def _pbx_add(self, name, uid="CC01"):
         with open(os.path.join(self.fx.root, PBXPROJ), "a") as fh:
@@ -515,7 +522,7 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn("unmapped", proc.stderr)
 
     def test_w2_pbxproj_ref_change_for_an_existing_file_selects_that_file(self):
-        self._pbx_add("JobRowView.swift", "DD01")
+        self._pbx_add("Job Row View.swift", "DD01")
         self.fx.commit()
         self.assertEqual(classes(self.fx.run()[1]), sorted(JOBS + ARCH))
 
