@@ -61,6 +61,31 @@ areas:
 """
 
 XC = "import XCTest\n"
+PBXPROJ = "mobile/iosApp/iosApp.xcodeproj/project.pbxproj"
+PBX_BASE = (
+    "/* Begin PBXBuildFile section */\n"
+    "\t\tAA01 /* JobsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB01 /* JobsScreen.swift */; };\n"
+    "/* End PBXBuildFile section */\n"
+    "/* Begin PBXFileReference section */\n"
+    '\t\tBB01 /* JobsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobsScreen.swift; sourceTree = "<group>"; };\n'
+    "/* End PBXFileReference section */\n"
+    "/* Begin PBXGroup section */\n"
+    "\t\t\t\tBB01 /* JobsScreen.swift */,\n"
+    "/* End PBXGroup section */\n"
+    "/* Begin PBXSourcesBuildPhase section */\n"
+    "\t\t\t\tAA01 /* JobsScreen.swift in Sources */,\n"
+    "/* End PBXSourcesBuildPhase section */\n"
+    "\t\t\t\tSWIFT_VERSION = 5.0;\n"
+)
+
+
+def pbx_lines(name, uid):
+    return [
+        f"\t\t{uid}A /* {name} in Sources */ = {{isa = PBXBuildFile; fileRef = {uid}B /* {name} */; }};\n",
+        f'\t\t{uid}B /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }};\n',
+        f"\t\t\t\t{uid}B /* {name} */,\n",
+        f"\t\t\t\t{uid}A /* {name} in Sources */,\n",
+    ]
 FIXTURE_FILES = {
     f"{APP}/Core/Network/APIClient.swift": "struct APIClientCore {}\n",
     f"{APP}/Features/AppFeatureRoot.swift": "struct AppFeatureRoot {}\n",
@@ -102,7 +127,7 @@ FIXTURE_FILES = {
     "plans/p.md": "a",
     "scripts/ios-verify.sh": "a",
     "scripts/affected-tests.sh": "a",
-    "mobile/iosApp/iosApp.xcodeproj/project.pbxproj": "a",
+    "mobile/iosApp/iosApp.xcodeproj/project.pbxproj": PBX_BASE,
 }
 
 
@@ -367,7 +392,7 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("FeatureStateTests", classes(out))      # in no area, found by type reference
         self.assertIn("CameraFeatureTests", classes(out))     # camera source uses PoseFilterState
         self.assertIn("PoseCatalogTests", classes(out))       # the file's own area
-        self.assertIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(out))
+        self.assertNotIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(out))
         self.assertNotIn("JobsServiceTests", classes(out))
 
     def test_p2_test_helper_with_types_selects_tests_using_it(self):
@@ -423,6 +448,108 @@ class SelectionTests(unittest.TestCase):
               "// final class PoseFilterState {}\nstruct CommentedThing {}\n")
         self.fx.commit()
         self.assertNotIn("FeatureStateTests", classes(self.fx.run()[1]))
+
+    # --- review round 2: FULL keeps affected flows; names that are not types ---------------
+    def test_u1_full_keeps_a_changed_non_p0_flow_with_and_without_pre_merge(self):
+        self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift", f"{FLOWS}/TC-ACC-001-account-signed-out.yaml"])
+        for extra in ((), ("--pre-merge",)):
+            _, out = self.fx.run(*extra)
+            self.assertEqual(out["IOS_VERIFY_ONLY_TESTING"], "FULL")
+            self.assertIn("TC-ACC-001-account-signed-out.yaml", flows(out), extra)
+            self.assertIn("TC-CAM-001-use-pose-opens-camera.yaml", flows(out), extra)
+
+    def test_u2_full_keeps_flows_reached_through_a_changed_subflow_and_area_flows(self):
+        self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift", f"{MAESTRO}/subflows/launch.yaml",
+                              f"{APP}/Features/Jobs/JobsScreen.swift"])
+        _, out = self.fx.run()
+        self.assertIn("TC-SET-001-settings-about.yaml", flows(out))
+        self.assertIn("TC-EXT-005-add-pose-form-validation.yaml", flows(out))
+
+    def _holder(self, body):
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift", body)
+        write(self.fx.root, f"{TESTS}/Camera/RouteUserTests.swift",
+              XC + "final class RouteUserTests: XCTestCase { func t() { reviewRoute(); _ = Zq(); _ = URL(string: \"x\")?.reviewFlag } }\n")
+        self.fx.commit()
+
+    def test_v1_top_level_function_names_are_followed(self):
+        self._holder("struct ReviewHolder {}\nfunc reviewRoute() {}\n")
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift", "struct ReviewHolder {}\nfunc reviewRoute() { print(1) }\n")
+        self.fx.commit()
+        self.assertIn("RouteUserTests", classes(self.fx.run()[1]))
+
+    def test_v1b_top_level_let_and_var_names_are_followed(self):
+        self._holder("struct ReviewHolder {}\nlet reviewRoute = 1\n")
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift", "struct ReviewHolder {}\nlet reviewRoute = 2\n")
+        self.fx.commit()
+        self.assertIn("RouteUserTests", classes(self.fx.run()[1]))
+
+    def test_v2_a_type_name_under_four_characters_is_full(self):
+        self._holder("struct ReviewHolder {}\nstruct Zq {}\n")
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift", "struct ReviewHolder {}\nstruct Zq { var a = 1 }\n")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_v3_extension_of_a_type_outside_the_repo_is_full(self):
+        self._holder("struct ReviewHolder {}\nextension URL { var reviewFlag: Int { 1 } }\n")
+        write(self.fx.root, f"{APP}/Features/Poses/Holder.swift",
+              "struct ReviewHolder {}\nextension URL { var reviewFlag: Int { 2 } }\n")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_v4_extension_of_a_type_declared_in_the_repo_is_not_full(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/JobsExt.swift", "struct JobsExtThing {}\nextension PoseFilterState {}\n")
+        self.fx.commit()
+        self.assertNotEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    # --- project.pbxproj: file bookkeeping only -------------------------------------------
+    def _pbx_add(self, name, uid="CC01"):
+        with open(os.path.join(self.fx.root, PBXPROJ), "a") as fh:
+            fh.writelines(pbx_lines(name, uid))
+
+    def test_w1_pbxproj_that_only_adds_a_swift_file_selects_that_file_not_full(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/NewThing.swift", "struct NewJobThing {}\n")
+        self._pbx_add("NewThing.swift")
+        self.fx.commit()
+        proc, out = self.fx.run()
+        self.assertEqual(classes(out), sorted(JOBS + ARCH))
+        self.assertNotIn("unmapped", proc.stderr)
+
+    def test_w2_pbxproj_ref_change_for_an_existing_file_selects_that_file(self):
+        self._pbx_add("JobRowView.swift", "DD01")
+        self.fx.commit()
+        self.assertEqual(classes(self.fx.run()[1]), sorted(JOBS + ARCH))
+
+    def test_w3_pbxproj_removing_a_file_reference_is_not_full(self):
+        path = os.path.join(self.fx.root, PBXPROJ)
+        text = open(path).read().replace("\t\tAA01 /* JobsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB01 /* JobsScreen.swift */; };\n", "")
+        write(self.fx.root, PBXPROJ, text)
+        self.fx.commit(deletes=[f"{APP}/Features/Jobs/JobsScreen.swift"])
+        self.assertNotEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_w4_pbxproj_build_setting_change_is_full(self):
+        path = os.path.join(self.fx.root, PBXPROJ)
+        write(self.fx.root, PBXPROJ, open(path).read().replace("SWIFT_VERSION = 5.0;", "SWIFT_VERSION = 6.0;"))
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_w5_pbxproj_non_swift_resource_or_unrecognised_line_is_full(self):
+        with open(os.path.join(self.fx.root, PBXPROJ), "a") as fh:
+            fh.write("\t\tEE01 /* Logo.png in Resources */ = {isa = PBXBuildFile; fileRef = EE02 /* Logo.png */; };\n")
+        self.fx.commit()
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    def test_w6_pbxproj_together_with_a_shared_file_is_still_full(self):
+        write(self.fx.root, f"{APP}/Features/Jobs/NewThing.swift", "struct NewJobThing {}\n")
+        self._pbx_add("NewThing.swift")
+        self.fx.commit(edits=[f"{APP}/Core/Network/APIClient.swift"])
+        self.assertEqual(self.fx.run()[1]["IOS_VERIFY_ONLY_TESTING"], "FULL")
+
+    # --- flows follow the changed file's area and runFlow, not type references --------------
+    def test_x1_type_reference_selects_unit_tests_but_not_the_referencing_areas_flows(self):
+        self.fx.commit(edits=[f"{APP}/Features/Poses/PoseServiceAdapter.swift"])
+        _, out = self.fx.run()
+        self.assertIn("CameraFeatureTests", classes(out))
+        self.assertEqual(flows(out), ["TC-BRW-001-launch-catalogue.yaml"])
 
     # --- maestro ---------------------------------------------------------------------------
     def test_o1_changed_flow_file_selects_that_flow_only(self):
@@ -636,7 +763,14 @@ class RealMapGoldenTests(unittest.TestCase):
         selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
         self.assertIn("CameraFeatureTests", selected)
         names = [os.path.basename(p) for p in out["MAESTRO_FLOWS"].split()]
-        self.assertTrue(any(n.startswith("TC-CAM-") for n in names))
+        self.assertTrue(any(n.startswith("TC-PAY-") for n in names))
+        self.assertFalse(any(n.startswith("TC-CAM-") for n in names), "flows must not follow type references")
+
+    def test_r6_top_level_function_is_followed_on_the_real_tree(self):
+        _, out = self.select("mobile/iosApp/iosApp/Features/Poses/PosesFeature.swift")
+        selected = out["IOS_VERIFY_ONLY_TESTING"].split(",")
+        self.assertIn("CameraLastPoseTests", selected)
+        self.assertIn("FeatureStateTests", selected)
 
     def test_r5_shared_test_helper_reaches_every_test_using_it(self):
         _, out = self.select("mobile/iosApp/iosAppTests/DesignSystem/APViewProbe.swift")
