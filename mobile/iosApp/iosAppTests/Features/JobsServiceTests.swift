@@ -593,6 +593,95 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertEqual(countAfterStop, countAfterStart, "stopPolling must halt further requests")
     }
 
+    func testResumingPollingWithFreshDataDoesNotRefreshAgain() async {
+        let requestCount = Counter()
+        MockURLProtocol.requestHandler = { request in
+            requestCount.increment()
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let clock = TestClock()
+        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now })
+
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 1)
+
+        // Pushing a detail stops polling; popping back one second later restarts it.
+        service.stopPolling()
+        clock.advance(1)
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 1, "data one second old is fresh: no refresh, no .loading flash")
+        XCTAssertEqual(service.loadState, .loaded)
+
+        // Back after the poll interval has passed: the data is stale, so it refreshes at once.
+        service.stopPolling()
+        clock.advance(10)
+        service.startPolling()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(requestCount.value, 2)
+        service.stopPolling()
+    }
+
+    func testBackwardsClockDoesNotStretchTheResumeWait() async {
+        let requestCount = Counter()
+        MockURLProtocol.requestHandler = { request in
+            requestCount.increment()
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let clock = TestClock()
+        let sleeper = RecordingSleeper(immediateCalls: 1)
+        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
+        await service.refresh()
+
+        // The wall clock jumps back an hour while polling is stopped.
+        clock.advance(-3600)
+        service.startPolling()
+        await waitUntil { sleeper.durations.count >= 1 }
+        service.stopPolling()
+
+        XCTAssertLessThanOrEqual(sleeper.durations[0], 5_000_000_000, "the resume wait never exceeds one poll interval")
+    }
+
+    func testPollingContinuesAfterTheFreshnessWait() async {
+        let requestCount = Counter()
+        MockURLProtocol.requestHandler = { request in
+            requestCount.increment()
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let clock = TestClock()
+        let sleeper = RecordingSleeper(immediateCalls: 1)
+        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
+        await service.refresh()
+        XCTAssertEqual(requestCount.value, 1)
+
+        clock.advance(1)
+        service.startPolling()
+        // The first sleep is the 4 s freshness wait (returns at once here); then the loop refreshes
+        // and goes back to its 5 s interval.
+        await waitUntil { requestCount.value == 2 && sleeper.durations.count >= 2 }
+        service.stopPolling()
+
+        XCTAssertEqual(sleeper.durations.first, 4_000_000_000)
+        XCTAssertEqual(requestCount.value, 2, "polling resumes after the wait, it is not just deferred")
+        XCTAssertEqual(sleeper.durations[1], 5_000_000_000)
+    }
+
+    private func waitUntil(_ condition: @escaping () -> Bool) async {
+        for _ in 0..<200 where !condition() {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
+
     func testSessionTeardownStopsPollingAndClearsState() async {
         MockURLProtocol.requestHandler = { request in
             return (
@@ -724,5 +813,31 @@ private final class Counter: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return count
+    }
+}
+
+private final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current = Date(timeIntervalSince1970: 1_800_000_000)
+    var now: Date { lock.lock(); defer { lock.unlock() }; return current }
+    func advance(_ seconds: TimeInterval) { lock.lock(); current += seconds; lock.unlock() }
+}
+
+/// Records every requested sleep; the first `immediateCalls` return at once, later ones park until
+/// the polling task is cancelled.
+private final class RecordingSleeper: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [UInt64] = []
+    private let immediateCalls: Int
+    init(immediateCalls: Int) { self.immediateCalls = immediateCalls }
+    var durations: [UInt64] { lock.lock(); defer { lock.unlock() }; return recorded }
+    private func record(_ nanoseconds: UInt64) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        recorded.append(nanoseconds)
+        return recorded.count <= immediateCalls
+    }
+    func sleep(_ nanoseconds: UInt64) async {
+        let immediate = record(nanoseconds)
+        if !immediate { try? await Task.sleep(nanoseconds: 3_600_000_000_000) }
     }
 }

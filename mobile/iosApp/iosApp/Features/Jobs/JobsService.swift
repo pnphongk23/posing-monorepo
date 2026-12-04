@@ -216,13 +216,20 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     /// the rows and a request that crossed it can no longer write.
     private let scope: SessionScope
     private var pollingTask: Task<Void, Never>?
+    private let now: @Sendable () -> Date
+    private let sleep: @Sendable (UInt64) async -> Void
+    private var lastRefreshAt: Date?
 
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
-        boundary: SessionBoundary = ServiceLocator.sessionBoundary
+        boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        now: @escaping @Sendable () -> Date = { Date() },
+        sleep: @escaping @Sendable (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) {
         self.api = api
         self.boundary = boundary
+        self.now = now
+        self.sleep = sleep
         self.scope = SessionScope.of(boundary)
         scope.adopt(self)
     }
@@ -242,6 +249,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             activeCount = 0
             isOffline = false
             loadState = .idle
+            lastRefreshAt = nil
         case .signedIn:
             Task { @MainActor [weak self] in
                 await self?.refresh()
@@ -279,6 +287,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         do {
             let response = try await api.listMyExtractJobs(limit: 50)
             guard await scope.isValid(ticket) else { return }
+            lastRefreshAt = now()
             isOffline = false
             let allRows = response.data.map(JobRow.init(item:))
             var nextInProgress: [JobRow] = []
@@ -323,12 +332,26 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         guard AppConfig.canExtractPose(isEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
         guard pollingTask == nil else { return }
         pollingTask = Task { [weak self] in
+            // Restarting after a detail was popped must not repeat a refresh that just landed.
+            if let wait = self?.secondsUntilStale(), wait > 0, let sleep = self?.sleep {
+                await sleep(UInt64(wait * 1_000_000_000))
+            }
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.refresh()
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                await self.sleep(Self.pollIntervalNanoseconds)
             }
         }
+    }
+
+    private static let pollIntervalNanoseconds: UInt64 = 5_000_000_000
+
+    /// How long the last successful refresh stays fresh; `nil` when there is none.
+    private func secondsUntilStale() -> TimeInterval? {
+        guard let lastRefreshAt else { return nil }
+        let interval = TimeInterval(Self.pollIntervalNanoseconds) / 1_000_000_000
+        // A wall clock that moved backwards must not stretch the wait beyond one poll interval.
+        return min(interval - now().timeIntervalSince(lastRefreshAt), interval)
     }
 
     func stopPolling() {
