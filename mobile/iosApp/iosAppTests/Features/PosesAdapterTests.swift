@@ -645,6 +645,37 @@ final class PosesAdapterTests: XCTestCase {
         XCTAssertEqual(relaunchScheduler.pendingCount, 1, "and is revalidated behind the answer")
     }
 
+    /// A background revalidation that left before an unsave still lists the pose; once it lands, the next
+    /// Saved read must ask the server instead of answering from rows that revalidation just wrote.
+    func testAnUnsaveDuringARevalidationIsNotUndoneByItsOlderList() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = InMemorySavedConfirmation()
+        let first = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(), savedConfirmation: confirmation
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "x"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        _ = try await savedAdapter(remote: remote, cache: first).poses(query: nil)
+
+        let scheduler = ManualPoseRefreshScheduler()
+        let relaunched = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: scheduler, savedConfirmation: confirmation
+        )
+        let adapter = savedAdapter(remote: remote, cache: relaunched)
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(scheduler.pendingCount, 1, "the confirmed answer is revalidated behind it")
+
+        await relaunched.handleBookmarkChange(poseId: "x", isSaved: false)
+        await scheduler.runAll()
+        remote.savedItems = [try stubPose("a", name: "Pose a", uploadedAt: "2024-03-02T00:00:00Z")]
+        let afterwards = try await adapter.poses(query: nil)
+
+        XCTAssertEqual(afterwards.map(\.id), ["a"], "the pose that was just unsaved does not come back")
+        XCTAssertEqual(remote.savedCallCount, 3, "the read after the stale revalidation asks the server")
+    }
+
     /// A session change before the relaunch takes the confirmation with it.
     func testASessionChangeBeforeARelaunchForgetsTheConfirmation() async throws {
         let temp = try TempPoseDatabase()
