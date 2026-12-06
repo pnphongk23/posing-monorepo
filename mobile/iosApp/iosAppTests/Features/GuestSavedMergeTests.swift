@@ -248,7 +248,6 @@ final class FakeSavedServer: @unchecked Sendable {
     private var putLog: [String] = []
     private var deletes = 0
     private var pending: [CheckedContinuation<Void, Never>] = []
-    private var heldSignal: [CheckedContinuation<Void, Never>] = []
     private var released = false
 
     var script: [String: Result<Void, Error>] {
@@ -272,9 +271,6 @@ final class FakeSavedServer: @unchecked Sendable {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 lock.withLock {
                     if released { continuation.resume() } else { pending.append(continuation) }
-                    let waiters = heldSignal
-                    heldSignal = []
-                    waiters.forEach { $0.resume() }
                 }
             }
         }
@@ -285,11 +281,12 @@ final class FakeSavedServer: @unchecked Sendable {
         afterPut?()
     }
 
-    func waitUntilHeld(count: Int) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            lock.withLock {
-                if pending.count >= count { continuation.resume() } else { heldSignal.append(continuation) }
-            }
+    /// Bounded so a merger that never reaches the server fails the test instead of hanging the run.
+    func waitUntilHeld(count: Int, timeout: TimeInterval = 3) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if lock.withLock({ pending.count }) >= count { return }
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
     }
 
