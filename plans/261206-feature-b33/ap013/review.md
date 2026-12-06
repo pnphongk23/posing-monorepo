@@ -71,3 +71,7 @@ Không có BLOCKER. Có 4 MAJOR, mục nào cũng sửa được ít dòng. Ph�
 ## Deferred (PM đưa vào backlog, không sửa ở build 33)
 - MINOR-9: Kingfisher vẫn giữ ảnh private của tài khoản A sau khi đăng xuất (hero đã có từ trước AP-013; AP-013 thêm cỡ fullscreen). B không xem được qua UI. Hướng sửa: xoá các entry Kingfisher của pose private khi đổi session, hoặc dùng cache namespace riêng cho ảnh private.
 - MINOR-8: bucket created chưa gắn account. Tính đúng chỉ dựa vào việc `clearSavedState` thành công. Hướng sửa (schema đang đóng băng): lưu hash account vào UserDefaults lúc ghi, kiểm lại trước `restoreKeptPoses`.
+
+## Maestro chờ
+
+CHỜ (credential rotation): TC-OFF-003, TC-OFF-004, TC-OFF-010 — các flow đăng nhập bằng tài khoản QA, tạm dừng theo PM; chạy bù khi có mật khẩu mới. Đường màn kết quả: chỉ unit test + checklist trên máy của chủ (docs/qa/test-cases/offline-poses.md).

@@ -1,0 +1,203 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/JobsServiceTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+
+2026-12-06 16:50:41.501575+0700 posing[10926:46511569] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 16:50:41.520441+0700 posing[10926:46511867] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 16:50:41.520592+0700 posing[10926:46511867] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 16:50:41.521908+0700 posing[10926:46511871] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 16:50:41.535747+0700 posing[10926:46511569] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 16:50:41.572127+0700 posing[10926:46511875] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 16:50:41.577425+0700 posing[10926:46511867] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 16:50:41.584858+0700 posing[10926:46511828] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 16:50:41.585924+0700 posing[10926:46511866] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 16:50:41.586021+0700 posing[10926:46511866] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 16:50:41.608728+0700 posing[10926:46511569] AIPOSE_PERF launch_first_paint ms=46 endpoint_source=cache-or-default
+2026-12-06 16:50:41.631058+0700 posing[10926:46511867] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+2026-12-06 16:50:41.631350+0700 posing[10926:46511867] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+Test Suite 'Selected tests' started at 2026-12-06 16:50:42.733.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 16:50:42.733.
+Test Suite 'JobsServiceTests' started at 2026-12-06 16:50:42.733.
+Test Case '-[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading]' started.
+2026-12-06 16:50:42.772866+0700 posing[10926:46511569] AIPOSE_PERF endpoint_finalized source=default ms=1211
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:1127: error: -[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading] : XCTAssertEqual failed: ("loading") is not equal to ("loaded") - a cancelled refresh must hand back the settled state, not stay loading
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:1128: error: -[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading] : XCTAssertEqual failed: ("loading") is not equal to ("loaded")
+Test Case '-[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading]' failed (0.789 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testBackwardsClockDoesNotStretchTheResumeWait]' started.
+Test Case '-[iosAppTests.JobsServiceTests testBackwardsClockDoesNotStretchTheResumeWait]' passed (0.029 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testColdStartOfflineRestoresFinishedRowsFromTheCreatedBucket]' started.
+2026-12-06 16:50:43.594063+0700 posing[10926:46511862] [Default] Task <1A9BA290-4C94-46C9-99B8-5CD359735D17>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <1A9BA290-4C94-46C9-99B8-5CD359735D17>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <1A9BA290-4C94-46C9-99B8-5CD359735D17>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testColdStartOfflineRestoresFinishedRowsFromTheCreatedBucket]' passed (0.028 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testColdStartThatTheServerRefusesDoesNotRestoreKeptRows]' started.
+Test Case '-[iosAppTests.JobsServiceTests testColdStartThatTheServerRefusesDoesNotRestoreKeptRows]' passed (0.041 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline]' started.
+2026-12-06 16:50:43.650859+0700 posing[10926:46511862] [Default] Task <9D72B744-EF37-4F1C-99D1-AE7690EA2354>.<1> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <9D72B744-EF37-4F1C-99D1-AE7690EA2354>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <9D72B744-EF37-4F1C-99D1-AE7690EA2354>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows]' started.
+2026-12-06 16:50:43.657020+0700 posing[10926:46511829] [Default] Task <28CD48A2-D585-4991-8367-CD780270FDE1>.<2> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <28CD48A2-D585-4991-8367-CD780270FDE1>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <28CD48A2-D585-4991-8367-CD780270FDE1>.<2>}
+2026-12-06 16:50:43.657785+0700 posing[10926:46511829] [Default] Task <CE0C437F-D902-4B9E-86F3-EF00D91BEF46>.<3> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <CE0C437F-D902-4B9E-86F3-EF00D91BEF46>.<3>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <CE0C437F-D902-4B9E-86F3-EF00D91BEF46>.<3>}
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobList]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobList]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobListItemWithNullPoseDraft]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobListItemWithNullPoseDraft]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeFailedJobStatusWithError]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeFailedJobStatusWithError]' passed (0.006 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeGuidePoseDetail]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeGuidePoseDetail]' passed (0.007 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeProcessingJobStatus]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeProcessingJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeQueuedJobStatus]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeQueuedJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobStatusWithPoseId]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobStatusWithPoseId]' passed (0.014 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobWithOmittedProcessingTimeAndImages]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobWithOmittedProcessingTimeAndImages]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testExtractKillSwitchBlocksServiceRetryWithoutRequest]' started.
+2026-12-06 16:50:43.758858+0700 posing[10926:46511569] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+2026-12-06 16:50:43.759102+0700 posing[10926:46511867] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+Test Case '-[iosAppTests.JobsServiceTests testExtractKillSwitchBlocksServiceRetryWithoutRequest]' passed (0.096 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testFailedRefreshKeepsRowsAndTheCreatedBucket]' started.
+2026-12-06 16:50:43.831366+0700 posing[10926:46511829] [Default] Task <25E59F5A-44BF-47FD-AD2F-1D6DAD421E16>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <25E59F5A-44BF-47FD-AD2F-1D6DAD421E16>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <25E59F5A-44BF-47FD-AD2F-1D6DAD421E16>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testFailedRefreshKeepsRowsAndTheCreatedBucket]' passed (0.046 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnRefreshIssuesNoNetworkRequests]' started.
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnRefreshIssuesNoNetworkRequests]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnWritePathsThrowsSignInRequired]' started.
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnWritePathsThrowsSignInRequired]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobMovingFromProcessingToSucceededMovesToFinished]' started.
+Test Case '-[iosAppTests.JobsServiceTests testJobMovingFromProcessingToSucceededMovesToFinished]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobRowStatusAndActionMapping]' started.
+Test Case '-[iosAppTests.JobsServiceTests testJobRowStatusAndActionMapping]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testNotConnectedIsOfflineAfterASingleRequest]' started.
+2026-12-06 16:50:43.852691+0700 posing[10926:46511867] [Default] Task <978ADE5E-9EA1-4534-83D3-CB50E5D1831A>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <978ADE5E-9EA1-4534-83D3-CB50E5D1831A>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <978ADE5E-9EA1-4534-83D3-CB50E5D1831A>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testNotConnectedIsOfflineAfterASingleRequest]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' started.
+2026-12-06 16:50:43.857753+0700 posing[10926:46511829] [Default] Task <5FBE9414-CC93-466E-96F1-B1C6334C20D8>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <5FBE9414-CC93-466E-96F1-B1C6334C20D8>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <5FBE9414-CC93-466E-96F1-B1C6334C20D8>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' passed (0.025 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' started.
+2026-12-06 16:50:43.883401+0700 posing[10926:46511939] [Default] Task <3B974914-2222-436A-B3AB-54A25CD52C96>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <3B974914-2222-436A-B3AB-54A25CD52C96>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <3B974914-2222-436A-B3AB-54A25CD52C96>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineWithNothingKeptLeadsToTheOfflineEmptyCopy]' started.
+2026-12-06 16:50:43.898320+0700 posing[10926:46511938] [Default] Task <0C4A285C-0EAF-4412-A68E-52B29ABA2E90>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <0C4A285C-0EAF-4412-A68E-52B29ABA2E90>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <0C4A285C-0EAF-4412-A68E-52B29ABA2E90>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineWithNothingKeptLeadsToTheOfflineEmptyCopy]' passed (0.020 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesAfterTheFreshnessWait]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesAfterTheFreshnessWait]' passed (0.014 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesUntilTheLastScreenStops]' started.
+2026-12-06 16:50:44.226030+0700 posing[10926:46511828] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesUntilTheLastScreenStops]' passed (5.379 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingLifecycleAndIdempotency]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPollingLifecycleAndIdempotency]' passed (0.155 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPoseExtractionJobStatusEnvelopeSymmetry]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPoseExtractionJobStatusEnvelopeSymmetry]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testRefreshSplitsInProgressAndFinished]' started.
+Test Case '-[iosAppTests.JobsServiceTests testRefreshSplitsInProgressAndFinished]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testResumingPollingWithFreshDataDoesNotRefreshAgain]' started.
+Test Case '-[iosAppTests.JobsServiceTests testResumingPollingWithFreshDataDoesNotRefreshAgain]' passed (0.312 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSessionChangeClearsMemoryAndTheCreatedBucket]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSessionChangeClearsMemoryAndTheCreatedBucket]' passed (0.028 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSessionTeardownStopsPollingAndClearsState]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSessionTeardownStopsPollingAndClearsState]' passed (0.060 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionExactMultipartPayloadAndNilDraft]' started.
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionExactMultipartPayloadAndNilDraft]' passed (0.012 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionIncludesDraftFields]' started.
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionIncludesDraftFields]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' started.
+2026-12-06 16:50:49.879732+0700 posing[10926:46513968] [Default] Task <F7926C7E-C8CA-4555-B0D9-2FBE6C225C35>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <F7926C7E-C8CA-4555-B0D9-2FBE6C225C35>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <F7926C7E-C8CA-4555-B0D9-2FBE6C225C35>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshWritesFinishedPosesToTheCreatedBucket]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshWritesFinishedPosesToTheCreatedBucket]' passed (0.014 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows]' started.
+Test Case '-[iosAppTests.JobsServiceTests testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline]' started.
+2026-12-06 16:50:49.899015+0700 posing[10926:46511861] [Default] Task <C87E6CB7-4BC3-4A41-8757-939AD062A886>.<1> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <C87E6CB7-4BC3-4A41-8757-939AD062A886>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <C87E6CB7-4BC3-4A41-8757-939AD062A886>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTransientFailureIsNotRetriedAfterTheSessionChanged]' started.
+2026-12-06 16:50:49.903074+0700 posing[10926:46511871] [Default] Task <1FDFA480-A74C-4B48-9225-BA2148E1165F>.<1> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <1FDFA480-A74C-4B48-9225-BA2148E1165F>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <1FDFA480-A74C-4B48-9225-BA2148E1165F>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testTransientFailureIsNotRetriedAfterTheSessionChanged]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobEarlyStreamTerminationCancelsInternalPollingTask]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobEarlyStreamTerminationCancelsInternalPollingTask]' passed (0.104 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobRecoversFromOfflineAndEmitsOnline]' started.
+2026-12-06 16:50:50.010312+0700 posing[10926:46513967] [Default] Task <EF150D15-9310-4A6B-A9FF-98B174588DD4>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <EF150D15-9310-4A6B-A9FF-98B174588DD4>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <EF150D15-9310-4A6B-A9FF-98B174588DD4>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobRecoversFromOfflineAndEmitsOnline]' passed (5.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnFailed]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnFailed]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnSucceeded]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnSucceeded]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' passed (0.001 seconds).
+Test Suite 'JobsServiceTests' failed at 2026-12-06 16:50:55.018.
+	 Executed 50 tests, with 2 failures (0 unexpected) in 12.262 (12.285) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 16:50:55.018.
+	 Executed 50 tests, with 2 failures (0 unexpected) in 12.262 (12.285) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 16:50:55.019.
+	 Executed 50 tests, with 2 failures (0 unexpected) in 12.262 (12.286) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796550657.028711 46511569 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 16:51:27.059 xcodebuild[10456:46508212] [MT] IDETestOperationsObserverDebug: 78.304 elapsed -- Testing started completed.
+2026-12-06 16:51:27.059 xcodebuild[10456:46508212] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 16:51:27.059 xcodebuild[10456:46508212] [MT] IDETestOperationsObserverDebug: 78.304 sec, +78.304 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_16-50-07-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

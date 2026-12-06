@@ -1,0 +1,15 @@
+AP-013 fix round (review CHANGES_REQUESTED) — commits 137fbede test, a7828003 fix, 7228ada8 test, 7adac8c4 fix (HEAD)
+
+Red: red-minor11.log (failureTitle on old behavior: "Couldn't load this pose" != "You're offline").
+Focused set (9 classes, 162 tests): 0 failures (fix-focus.log).
+Affected on final HEAD (IOS_VERIFY_AFFECTED_BASE=main): 1345 tests, 0 failures (fix-affected.log).
+
+Mutations (break one line, group's own test red, revert; git diff empty after):
+  art store: remove generation check        -> mutation-art-generation.log (PoseCreatedArtStoreTests.testAWriteThatBeganBeforeAWipeLeavesNothingBehind, PoseOfflinePrefetchTests.testAPersistThatBeganBeforeAWipeWritesNothing)
+  JobsService: cache write before decrement -> mutation-refresh-state.log (JobsServiceTests.testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading)
+  prefetch: drop .waitForCache              -> mutation-wait-for-cache.log (PoseOfflinePrefetchTests.testPrefetchFetchesEachPhotoOnce...: 3 requests != 2)
+  camera note flag forced off               -> mutation-camera-note.log (JobDetailOfflineTests.testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection)
+
+Maestro (sim 7CC9393C, final HEAD build): TC-OFF-001 PASS (exit 0), TC-OFF-002 PASS (exit 0).
+  First TC-OFF-002 run FAILED at camera.guide.offline: the connectivity-only note was set from the image's failure view, built before the failure was classified. No unit test saw it (flag lived in view @State). Fixed: note drawn from canvas state (GuideOutlineStatus), unit tests added.
+CHỜ (credential rotation): TC-OFF-003, TC-OFF-004, TC-OFF-010.
