@@ -307,9 +307,10 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         }
         guard await scope.isValid(ticket) else { return }
 
+        let stateBeforeRequest = loadState
         loadState = .loading
         do {
-            let response = try await api.listMyExtractJobs(limit: 50)
+            let response = try await listJobsRetryingTransientFailure(ticket: ticket)
             guard await scope.isValid(ticket) else { return }
             lastRefreshAt = now()
             isOffline = false
@@ -338,15 +339,41 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             } else {
                 loadState = .failed(error.message)
             }
-        } catch is URLError {
+        } catch let error as URLError {
             guard await scope.isValid(ticket) else { return }
+            // A refresh that SwiftUI or the poll loop cancelled never reached the network, so it says
+            // nothing about connectivity: leave the banner, the rows and the load state as they were.
+            if error.code == .cancelled || Task.isCancelled {
+                loadState = stateBeforeRequest
+                return
+            }
             isOffline = true
             // Preserve cached inProgress and finished rows
             loadState = .loaded
+        } catch is CancellationError {
+            guard await scope.isValid(ticket) else { return }
+            loadState = stateBeforeRequest
         } catch {
             guard await scope.isValid(ticket) else { return }
             loadState = .failed(error.localizedDescription)
         }
+    }
+
+    /// A request fired as the app comes back often rides a keep-alive connection iOS has already
+    /// dropped (`-1005`) or times out while the radio wakes (`-1001`). Those heal on the next request,
+    /// so the list is asked once more before the failure counts as offline. A failure that is certain
+    /// to be a missing network (`notConnectedToInternet`, `dataNotAllowed`, host unreachable…) is not retried.
+    private func listJobsRetryingTransientFailure(ticket: SessionTicket) async throws -> ExtractionJobListResponse {
+        do {
+            return try await api.listMyExtractJobs(limit: 50)
+        } catch let error as URLError where Self.isTransient(error) && !Task.isCancelled {
+            guard await scope.isValid(ticket) else { throw error }
+            return try await api.listMyExtractJobs(limit: 50)
+        }
+    }
+
+    private static func isTransient(_ error: URLError) -> Bool {
+        error.code == .networkConnectionLost || error.code == .timedOut
     }
 
     /// Create and Library › Created both poll; SwiftUI does not order one's `onDisappear` before the
