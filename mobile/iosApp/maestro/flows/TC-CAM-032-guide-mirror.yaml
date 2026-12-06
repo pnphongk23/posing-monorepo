@@ -1,4 +1,4 @@
-# TC-CAM-032 the Mirror row flips the pose GUIDE only, and says so in words
+# TC-CAM-032 the guide settings Mirror button flips the pose GUIDE only, and says so in words
 appId: ${APP_ID}
 tags: [TC-CAM-032, p1]
 ---
@@ -10,31 +10,45 @@ tags: [TC-CAM-032, p1]
     visible:
       id: "camera.poseGuide"
     timeout: 20000
+# Mirror lives in the guide-adjust sheet (the eye), not in the tools popover.
 - tapOn:
-    id: "camera.tools"
+    id: "camera.guideToggle"
+- extendedWaitUntil:
+    visible:
+      id: "camera.guideAdjust"
+    timeout: 15000
 - assertVisible:
-    id: "camera.tools.mirror"
-- assertVisible: "Mirror pose guide"
-- assertVisible:
-    id: "camera.tools.mirror.switch"
-# Off by default; the switch reports its own state as a word, not only a colour.
+    id: "camera.guideAdjust.flip"
+- assertVisible: "Mirror guide"
+# Off by default; the button reports its own state as a word, not only a colour.
 - assertVisible: "Normal"
 - tapOn:
-    id: "camera.tools.mirror.switch"
+    id: "camera.guideAdjust.flip"
 - assertVisible: "Mirrored"
+- tapOn:
+    id: "camera.guideAdjust.done"
+- assertNotVisible:
+    id: "camera.guideAdjust"
 # The guide is still drawn (mirrored, not removed) and the camera itself is untouched.
 - assertVisible:
     id: "camera.poseGuide"
 - assertVisible:
     id: "camera.shutter"
-# Back to Normal, then close the panel.
+# Reopened it still says Mirrored; back to Normal, then close the sheet.
 - tapOn:
-    id: "camera.tools.mirror.switch"
+    id: "camera.guideToggle"
+- extendedWaitUntil:
+    visible:
+      id: "camera.guideAdjust.flip"
+    timeout: 15000
+- assertVisible: "Mirrored"
+- tapOn:
+    id: "camera.guideAdjust.flip"
 - assertVisible: "Normal"
 - tapOn:
-    point: "20%,45%"
+    id: "camera.guideAdjust.done"
 - assertNotVisible:
-    id: "camera.tools.mirror"
+    id: "camera.guideAdjust"
 - assertVisible:
     id: "camera.poseGuide"
 # `camera.pickerStripToggle` used to be asserted here; it is in `retiredIdentifiers` (CameraFeature.swift:1813-1817)
