@@ -280,6 +280,9 @@ final class APSavedFilterRestore: ObservableObject {
 
     /// Follows the details on screen over `model`, wherever they were pushed from.
     func attach(model: PosesViewModel) {
+        // A detail that appeared before this surface mounted (the resumed detail after the camera) sent its
+        // event to nobody, so what is on screen now is read here rather than waited for.
+        detailVisible = model.hasVisibleDetail
         guard self.model !== model else { return }
         self.model = model
         detailObserver = model.detailVisibilityChanges.sink { [weak self, weak model] in
