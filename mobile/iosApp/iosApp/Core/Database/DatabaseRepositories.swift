@@ -72,6 +72,7 @@ struct PhotoRepository: Sendable {
 enum PoseCatalogBucket: String, CaseIterable, Sendable {
     case community = "cache:community"
     case saved = "cache:saved"
+    case created = "cache:created"
 }
 
 struct PoseRepository: Sendable {

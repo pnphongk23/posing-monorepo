@@ -195,6 +195,8 @@ enum DebugLaunchArgumentOverride {
     /// (`-AIPosePagingFixture loading|failed|end`). Compiled out of Release with the rest.
     static let pagingFixtureFlag = "-AIPosePagingFixture"
     static let accountsEnabledFlag = "-AIPoseAccountsEnabled"
+    /// Evidence runs only: every API call fails as offline and images load from the device cache.
+    static let offlineFixtureFlag = "-AIPoseOfflineFixture"
     static let purchasesConfiguredFlag = "-AIPosePurchasesConfigured"
 
     static func stringValue(

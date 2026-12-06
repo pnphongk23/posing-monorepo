@@ -24,6 +24,7 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
 
     private let loadGuide: @MainActor (String) async throws -> GuidePose
     private let baseURL: String
+    private let cache: (any CreatedGuideCaching)?
     /// The open detail names one Account's pose, so a session change closes it and drops a guide still
     /// on the wire.
     private let scope: SessionScope
@@ -31,9 +32,11 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
     init(
         baseURL: String = AppConfig.shared.SERVER_BASE_URL,
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        cache: (any CreatedGuideCaching)? = nil,
         loadGuide: @escaping @MainActor (String) async throws -> GuidePose
     ) {
         self.baseURL = baseURL
+        self.cache = cache
         self.loadGuide = loadGuide
         self.scope = SessionScope.of(boundary)
         scope.adopt(self)

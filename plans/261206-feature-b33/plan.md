@@ -27,3 +27,14 @@ Phạm vi: list, detail (ảnh + skeleton), dùng trong camera khi offline. Comm
 ## AP-014 [M] Save → Library › Saved
 (chi tiết TC viết sau khi scout xong)
 Phương án (a): khách lưu local; đăng nhập thì gộp lên tài khoản, không mất; Save miễn phí. Server/API hiện tại phải đủ — nếu không, báo PM trước.
+
+### AP-013 — TL chốt sau chẩn đoán (2026-12-06, ap013/diagnosis.md)
+- Hỏng: (1) Created khi mở lại app offline trống (JobsService chỉ giữ trong RAM); (2) pose private chỉ có trên mạng (JobPoseDetailLoader) → detail + camera private không vào được; (3) pose community chưa mở không có trạng thái offline; key Kingfisher khác nhau theo size → mở rồi vẫn có thể hụt ở camera.
+- Thiết kế duyệt = diagnosis §6, mục 1–6 và 8. Mục 7 (Created trong camera picker): NGOÀI PHẠM VI. Pose private vào camera bằng "Try this pose" từ detail là đủ.
+- Pose tự tạo: bản downsample lưu ở Application Support theo tài khoản, không backup, trần 50 MB hoặc 30 pose, xoá cái xem lâu nhất trước. Không lưu skeleton gốc full-size. Community giữ Kingfisher (Caches, 200 MB/30 ngày).
+- Copy offline tiếng Anh theo diagnosis §6.6.
+- Maestro offline: launch arg debug (theo tiền lệ -AIPoseSavedOfflineFixture), chỉ có trong DEBUG, Release không có.
+- TC: TC-OFF-001..009 + unit trong diagnosis §7.
+- Ảnh: commit tối đa ~6 ảnh chính đã nén vào plans/.../ap013/; bộ đầy đủ để ở ~/ai-pose-evidence/ap013/.
+- Thứ tự: AP-013 rebase lên main sau khi AP-015 merge (cả hai cùng sửa JobsService). Hai Dev dùng chung một slot build, lần lượt.
+- Copy (PM 2026-12-06, thay §6.6): pose có cache luôn hiện. Có rows khi offline → "You're offline. Showing poses saved on this device."; Created trống khi offline → "You're offline. Poses you create will be kept here once they load online."; pose chưa tải (detail/camera/private) → "Available when you're back online."

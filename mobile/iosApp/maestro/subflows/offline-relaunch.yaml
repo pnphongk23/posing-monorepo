@@ -1,0 +1,15 @@
+# Terminate and start the app again WITHOUT clearing its data, with every API call failing as offline and
+# images served from the device only (`-AIPoseOfflineFixture`, DEBUG only, compiled out of Release).
+# This is the cold-offline start: nothing in memory, only what an earlier online run left on disk.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+    clearState: false
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+      AIPoseOfflineFixture: "YES"
+- tapOn:
+    text: "Explore"
+    optional: true

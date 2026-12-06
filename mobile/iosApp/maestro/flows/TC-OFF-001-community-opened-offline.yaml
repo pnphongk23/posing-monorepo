@@ -1,0 +1,91 @@
+# TC-OFF-001 a community pose opened online still shows in detail, camera overlay and viewer after an offline cold start
+appId: ${APP_ID}
+tags: [TC-OFF-001, p0]
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+- tapOn:
+    text: "Explore"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 40000
+# Online: open the first pose, its camera and the original-photo viewer once, so every size is fetched.
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.use"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.use"
+- extendedWaitUntil:
+    visible:
+      id: "camera.poseGuide"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "camera.originalPhoto"
+    timeout: 20000
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.viewer"
+    timeout: 15000
+- tapOn:
+    id: "camera.reference.close"
+- tapOn:
+    id: "camera.close"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.title"
+    timeout: 10000
+# Offline cold start, same pose.
+- runFlow: ../subflows/offline-relaunch.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.use"
+    timeout: 20000
+# The hero is the photo, not the grey person placeholder, and nothing says it is missing.
+- assertNotVisible:
+    id: "poseDetail.offlineNote"
+- tapOn:
+    id: "poseDetail.use"
+- extendedWaitUntil:
+    visible:
+      id: "camera.poseGuide"
+    timeout: 20000
+- assertNotVisible:
+    id: "camera.guide.offline"
+- extendedWaitUntil:
+    visible:
+      id: "camera.originalPhoto"
+    timeout: 20000
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.viewer"
+    timeout: 15000
+- assertNotVisible:
+    id: "camera.reference.offline"
+- assertNotVisible: "Couldn't load the original photo"
+- tapOn:
+    id: "camera.reference.skeleton"
+- assertNotVisible:
+    id: "camera.reference.offline"

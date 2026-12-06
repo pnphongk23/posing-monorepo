@@ -81,6 +81,13 @@ enum JobsCopy {
     /// The second half of a queued row's status line while the list cannot reach the server.
     static let waitingForConnection = "waiting for connection"
     static let offlineBanner = "You're offline. Progress resumes when you reconnect."
+    /// The finished tab's empty state while offline with no created pose kept on this device.
+    static let finishedEmptyOffline = ""
+
+    /// The banner on Created: poses kept on this device are shown, so it says that instead of promising progress.
+    static func offlineBanner(showingKeptPoses: Bool) -> String {
+        offlineBanner
+    }
 
     /// Board separator between the stage and its detail.
     static let statusSeparator = " · "
@@ -241,6 +248,8 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
 
     private let api: PoseAPIService
     private let boundary: SessionBoundary
+    /// Where finished poses are kept so Created still lists them offline.
+    private let cache: PoseCatalogCacheStore
     /// One fan-out per boundary: this service is one of its adopted models, so a session change clears
     /// the rows and a request that crossed it can no longer write.
     private let scope: SessionScope
@@ -253,11 +262,13 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        cache: PoseCatalogCacheStore = .shared,
         now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) {
         self.api = api
         self.boundary = boundary
+        self.cache = cache
         self.now = now
         self.sleep = sleep
         self.scope = SessionScope.of(boundary)

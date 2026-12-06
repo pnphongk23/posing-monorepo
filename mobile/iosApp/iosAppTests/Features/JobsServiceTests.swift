@@ -992,6 +992,127 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertFalse(service.isOffline)
     }
 
+    // MARK: - Created poses kept for offline
+
+    private let warriorJobId = "550e8400-e29b-41d4-a716-446655440002"
+    private let warriorPoseId = "550e8400-e29b-41d4-a716-446655440003"
+
+    private func answerOffline() {
+        MockURLProtocol.requestHandler = { _ in throw URLError(.notConnectedToInternet) }
+    }
+
+    private func createdBucket(_ temp: OfflineTempDatabase) -> PoseCatalogCacheStore {
+        PoseCatalogCacheStore(repository: temp.repository, scheduler: DetachedPoseRefreshScheduler())
+    }
+
+    private func seedCreated(_ store: PoseCatalogCacheStore, _ guides: [GuidePose]) async {
+        _ = await store.cacheCreatedGuides(guides, replacingAll: true, epoch: store.beginAccountScopedOperation())
+    }
+
+    func testColdStartOfflineRestoresFinishedRowsFromTheCreatedBucket() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = createdBucket(temp)
+        await seedCreated(store, [makeCreatedGuide("p1", name: "Tree", job: "job-p1")])
+        answerOffline()
+
+        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        await service.refresh()
+
+        XCTAssertEqual(service.finished.map(\.jobId), ["job-p1"], "a cold offline launch still lists the poses kept earlier")
+        XCTAssertEqual(service.finished.first?.name, "Tree")
+        XCTAssertEqual(service.finished.first?.poseId, "p1")
+        XCTAssertEqual(service.finished.first?.status, .succeeded)
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    func testFailedRefreshKeepsRowsAndTheCreatedBucket() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = createdBucket(temp)
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        await service.refresh()
+        let before = service.finished
+        XCTAssertFalse(before.isEmpty)
+
+        answerOffline()
+        await service.refresh()
+
+        XCTAssertEqual(service.finished, before, "a failed refresh never wipes the rows on screen")
+        XCTAssertTrue(service.isOffline)
+        let kept = await store.cachedCreatedGuides()
+        XCTAssertEqual(kept.map(\.poseId), [warriorPoseId], "a failed refresh never empties the kept poses either")
+    }
+
+    func testOfflineWithNothingKeptLeadsToTheOfflineEmptyCopy() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        answerOffline()
+
+        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: createdBucket(temp))
+        await service.refresh()
+
+        XCTAssertTrue(service.finished.isEmpty)
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(service.loadState, .loaded, "offline is an empty state, not a failure to retry")
+        XCTAssertEqual(
+            JobsCopy.finishedEmptyOffline,
+            "You're offline. Poses you create will be kept here once they load online."
+        )
+    }
+
+    func testSessionChangeClearsMemoryAndTheCreatedBucket() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = createdBucket(temp)
+        await seedCreated(store, [makeCreatedGuide("p1")])
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        await service.refresh()
+        XCTAssertFalse(service.finished.isEmpty)
+
+        await sessionBoundary.signOut()
+        for _ in 0..<200 {
+            let left = await store.cachedCreatedGuides()
+            if left.isEmpty && service.finished.isEmpty { break }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertTrue(service.finished.isEmpty)
+        let left = await store.cachedCreatedGuides()
+        XCTAssertTrue(left.isEmpty, "the previous Account's created poses must not survive on disk")
+    }
+
+    func testSuccessfulRefreshWritesFinishedPosesToTheCreatedBucket() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = createdBucket(temp)
+        answerWithJobList()
+
+        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        await service.refresh()
+
+        let kept = await store.cachedCreatedGuides()
+        XCTAssertEqual(kept.map(\.poseId), [warriorPoseId], "only the succeeded job has a pose to keep")
+        XCTAssertEqual(kept.first?.name, "Completed Warrior Pose")
+        XCTAssertEqual(kept.first?.currentJobId, warriorJobId)
+        XCTAssertEqual(kept.first?.thumbnailUrl, "https://example.com/thumb.jpg")
+    }
+
+    func testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows() {
+        XCTAssertEqual(
+            JobsCopy.offlineBanner(showingKeptPoses: true),
+            "You're offline. Showing poses saved on this device."
+        )
+        XCTAssertEqual(
+            JobsCopy.offlineBanner(showingKeptPoses: false),
+            "You're offline. Progress resumes when you reconnect.",
+            "no kept rows: the banner keeps the progress message"
+        )
+    }
+
     // MARK: - 8. Multipart Body Verification
     func testStartPoseExtractionIncludesDraftFields() async throws {
         var capturedBodyData: Data?
