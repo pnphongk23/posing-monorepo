@@ -278,4 +278,48 @@ final class JobDetailOfflineTests: XCTestCase {
         XCTAssertFalse(OfflineFailure.isConnectivity(KingfisherError.responseError(reason: .URLSessionError(error: URLError(.secureConnectionFailed)))),
                        "a TLS failure underneath is a real error")
     }
+
+    // MARK: - Camera outline note
+
+    func testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection() {
+        let kinds: [Error] = [
+            URLError(.notConnectedToInternet),
+            KingfisherError.responseError(reason: .URLSessionError(error: URLError(.networkConnectionLost))),
+            KingfisherError.cacheError(reason: .imageNotExisting(key: "k"))
+        ]
+        for error in kinds {
+            var status = GuideOutlineStatus()
+            status.loadFailed(error)
+            XCTAssertTrue(status.showsOfflineNote, "\(error)")
+        }
+    }
+
+    func testTheCameraOutlineNoteStaysHiddenForAnyOtherFailure() {
+        let broken = KingfisherError.processorError(reason: .processingFailed(
+            processor: DefaultImageProcessor.default, item: .data(Data([1]))
+        ))
+        let refused = KingfisherError.responseError(reason: .invalidHTTPStatusCode(response: HTTPURLResponse(
+            url: URL(string: "https://api.test/x")!, statusCode: 404, httpVersion: nil, headerFields: nil
+        )!))
+        let tls = KingfisherError.responseError(reason: .URLSessionError(error: URLError(.secureConnectionFailed)))
+        for error in [broken, refused, tls] as [Error] {
+            var status = GuideOutlineStatus()
+            status.loadFailed(error)
+            XCTAssertFalse(status.showsOfflineNote, "\(error)")
+        }
+    }
+
+    func testTheCameraOutlineNoteClearsOnceTheOutlineLoads() {
+        var status = GuideOutlineStatus()
+        status.loadFailed(URLError(.notConnectedToInternet))
+        status.loadSucceeded()
+        XCTAssertFalse(status.showsOfflineNote)
+    }
+
+    func testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne() {
+        var status = GuideOutlineStatus()
+        status.loadFailed(URLError(.notConnectedToInternet))
+        status.loadFailed(URLError(.badServerResponse))
+        XCTAssertFalse(status.showsOfflineNote)
+    }
 }
