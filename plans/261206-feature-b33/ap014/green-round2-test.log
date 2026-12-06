@@ -1,0 +1,462 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/PosesAdapterTests" "-only-testing:iosAppTests/PosesPaginationTests" "-only-testing:iosAppTests/PoseSessionBookmarkTests" "-only-testing:iosAppTests/SessionScopeCoordinatorTests" "-only-testing:iosAppTests/GuestSavedMergeTests" "-only-testing:iosAppTests/GuestSavedStoreTests" "-only-testing:iosAppTests/PoseCatalogCreatedBucketTests" "-only-testing:iosAppTests/FeatureStateTests" "-only-testing:iosAppTests/PosesSessionBoundaryTests" "-only-testing:iosAppTests/PoseOfflinePrefetchTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+
+2026-12-06 21:07:23.155576+0700 posing[33374:48041417] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 21:07:23.168286+0700 posing[33374:48041468] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 21:07:23.168459+0700 posing[33374:48041468] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 21:07:23.169781+0700 posing[33374:48041469] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 21:07:23.185564+0700 posing[33374:48041417] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 21:07:23.192651+0700 posing[33374:48041490] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 21:07:23.212621+0700 posing[33374:48041417] [configure] WARN: ⚠️ Using a Test Store API key.
+The Test Store is for development only. Never use a Test Store API key in production. Test Store purchases are simulated, do not use StoreKit, and generate no revenue. Apps submitted with a Test Store API key will be rejected during App Review.
+2026-12-06 21:07:23.218605+0700 posing[33374:48041494] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 21:07:23.233841+0700 posing[33374:48041489] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 21:07:23.234455+0700 posing[33374:48041489] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 21:07:23.234533+0700 posing[33374:48041489] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 21:07:23.282650+0700 posing[33374:48041489] [Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 21:07:23.282855+0700 posing[33374:48041489] [Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 21:07:23.285308+0700 posing[33374:48041490] [Default] Error enumerating all transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 21:07:23.327582+0700 posing[33374:48041417] AIPOSE_PERF launch_first_paint ms=41 endpoint_source=cache-or-default
+2026-12-06 21:07:23.723795+0700 posing[33374:48041493] [connection] nw_connection_get_connected_socket_block_invoke [C2] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 21:07:23.723733+0700 posing[33374:48041480] [connection] nw_endpoint_flow_failed_with_error [C2 2404:6800:4008:c07::5f.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 21:07:23.723949+0700 posing[33374:48041493] [Default] TCP Conn 0x600003320140 Failed : error 0:50 [50]
+Test Suite 'Selected tests' started at 2026-12-06 21:07:23.754.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 21:07:23.754.
+Test Suite 'FeatureStateTests' started at 2026-12-06 21:07:23.754.
+Test Case '-[iosAppTests.FeatureStateTests testAccountAndSignInStateCopyMatchPrototypes]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAccountAndSignInStateCopyMatchPrototypes]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testAccountSignInCardSelectsCopyFromTheInstallHistory]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAccountSignInCardSelectsCopyFromTheInstallHistory]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testAppTabSelection]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAppTabSelection]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testASessionChangeSettlesTheListInsteadOfLeavingItIdle]' started.
+Test Case '-[iosAppTests.FeatureStateTests testASessionChangeSettlesTheListInsteadOfLeavingItIdle]' passed (0.029 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testASignedOutSearchReadsTheCatalogueAndRendersItsEmptyState]' started.
+Test Case '-[iosAppTests.FeatureStateTests testASignedOutSearchReadsTheCatalogueAndRendersItsEmptyState]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testBrowsePosesPrefersTheAppRootAndKeepsADismissFallback]' started.
+Test Case '-[iosAppTests.FeatureStateTests testBrowsePosesPrefersTheAppRootAndKeepsADismissFallback]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testBrowsingLeavesTheRealSavedStackAtItsRoot]' started.
+2026-12-06 21:07:23.864040+0700 posing[33374:48041489] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C5] Connection has no local endpoint
+2026-12-06 21:07:23.864252+0700 posing[33374:48041489] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C5] Connection has no local endpoint
+2026-12-06 21:07:24.177451+0700 posing[33374:48041417] AIPOSE_PERF endpoint_finalized source=default ms=891
+2026-12-06 21:07:24.378649+0700 posing[33374:48041417] [Invalid Configuration] The `navigationDestination` modifier only works inside a `NavigationStack` or `NavigationSplitView`. There's a misplaced `navigationDestination(isPresented:destination:)` modifier presenting `ModifiedContent<ModifiedContent<SavedPosesScreen, _AppearanceActionModifier>, _AppearanceActionModifier>`. It will be ignored.
+Test Case '-[iosAppTests.FeatureStateTests testBrowsingLeavesTheRealSavedStackAtItsRoot]' passed (0.592 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testEmptyPoseResultMapsToEmptyState]' started.
+Test Case '-[iosAppTests.FeatureStateTests testEmptyPoseResultMapsToEmptyState]' passed (0.006 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testFailedPoseLoadMapsToFailedState]' started.
+Test Case '-[iosAppTests.FeatureStateTests testFailedPoseLoadMapsToFailedState]' passed (0.039 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryDeleteReloadsItems]' started.
+2026-12-06 21:07:24.437037+0700 posing[33374:48041417] AIPOSE_PERF gallery_load_ms=3 items=1
+Test Case '-[iosAppTests.FeatureStateTests testGalleryDeleteReloadsItems]' passed (0.007 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryNavigationSelectionIndex]' started.
+2026-12-06 21:07:24.438736+0700 posing[33374:48041417] AIPOSE_PERF gallery_load_ms=0 items=2
+Test Case '-[iosAppTests.FeatureStateTests testGalleryNavigationSelectionIndex]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryStateCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testGalleryStateCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryTimeFilterToday]' started.
+2026-12-06 21:07:24.440964+0700 posing[33374:48041417] AIPOSE_PERF gallery_load_ms=0 items=2
+Test Case '-[iosAppTests.FeatureStateTests testGalleryTimeFilterToday]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testOpeningTheRealSearchScreenReadsTheListOnce]' started.
+Test Case '-[iosAppTests.FeatureStateTests testOpeningTheRealSearchScreenReadsTheListOnce]' passed (0.525 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkDownsampleBoundsUseUnpaddedColumnWidth]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkDownsampleBoundsUseUnpaddedColumnWidth]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkIsCachedAtDrawnSizeNotFileSize]' started.
+PERF pose cell drawn at 176x220pt (source image 4032x3024)
+PERF   before: UIImage(contentsOfFile:) + full-res decode+draw on the main thread, one cell(ms) = 16.9
+PERF   after:  kingfisher downsample, cached load on the main thread, one cell(ms) = 0.16
+PERF   after:  kingfisher downsample, cold load (off the main thread)(ms) = 17.6 first run, 14.5 steady state
+PERF   decoded bitmap px = 663 (requested box 221pt at scale 3.0 = 663px), isCached = true
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkIsCachedAtDrawnSizeNotFileSize]' passed (0.128 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseAspectRatioCacheKeepsRealImageRatio]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseAspectRatioCacheKeepsRealImageRatio]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseDetailAvailabilityFollowsDefinitiveCatalogSignal]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseDetailAvailabilityFollowsDefinitiveCatalogSignal]' passed (0.004 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroAspectRatioFollowsCachedPhotoRatio]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroAspectRatioFollowsCachedPhotoRatio]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroCardMetricsUseFullBleedWidthAndFillArtwork]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroCardMetricsUseFullBleedWidthAndFillArtwork]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseMasonryAssignsNextCardToShortestColumn]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseMasonryAssignsNextCardToShortestColumn]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseResultsStateCopyMatchesSearchAndSavedPrototypes]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseResultsStateCopyMatchesSearchAndSavedPrototypes]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPosesListStateCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPosesListStateCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testRecentSearchChipFillsQueryAndSearchesImmediately]' started.
+Test Case '-[iosAppTests.FeatureStateTests testRecentSearchChipFillsQueryAndSearchesImmediately]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSavedSignInGateCopyNeverAsksToSignInAgain]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSavedSignInGateCopyNeverAsksToSignInAgain]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchDebounceSchedulesLoad]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchDebounceSchedulesLoad]' passed (0.086 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchResultsCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchResultsCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchScreenUsesPrototypeDiscoveryContract]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchScreenUsesPrototypeDiscoveryContract]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheAllRouteAsksTheServerWhenTheLocalCatalogCannotMatchASearch]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheAllRouteAsksTheServerWhenTheLocalCatalogCannotMatchASearch]' passed (0.049 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheBrowseActionReachesAPushedDestination]' started.
+2026-12-06 21:07:25.696080+0700 posing[33374:48041471] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+Test Case '-[iosAppTests.FeatureStateTests testTheBrowseActionReachesAPushedDestination]' passed (0.871 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheCollectionAndTheQueryEachTriggerExactlyOneRead]' started.
+2026-12-06 21:07:26.172340+0700 posing[33374:48041480] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C5] Connection has no local endpoint
+Test Case '-[iosAppTests.FeatureStateTests testTheCollectionAndTheQueryEachTriggerExactlyOneRead]' passed (0.518 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadKeepsTheAccountRoutesWithASession]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadKeepsTheAccountRoutesWithASession]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadMatchesWhatSearchShows]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadMatchesWhatSearchShows]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTryPoseOpensCameraWithoutPremium]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTryPoseOpensCameraWithoutPremium]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTypingThroughUpdateQueryDebounces]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTypingThroughUpdateQueryDebounces]' passed (0.123 seconds).
+Test Suite 'FeatureStateTests' passed at 2026-12-06 21:07:26.768.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 3.001 (3.014) seconds
+Test Suite 'GuestSavedMergeTests' started at 2026-12-06 21:07:26.768.
+Test Case '-[iosAppTests.GuestSavedMergeTests testAPoseSavedAgainWhileItsPutWasOutStaysOnTheDevice]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testAPoseSavedAgainWhileItsPutWasOutStaysOnTheDevice]' passed (0.023 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testConcurrentRunsShareOneMerge]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testConcurrentRunsShareOneMerge]' passed (0.004 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testEmptyGuestCopyWaitsForNothing]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testEmptyGuestCopyWaitsForNothing]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testFirstNetworkErrorLetsTheReadGoAtOnce]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testFirstNetworkErrorLetsTheReadGoAtOnce]' passed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedNothingStaysSilent]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedNothingStaysSilent]' passed (0.307 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo]' passed (0.006 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes]' passed (0.006 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testNotFoundWithABodyThatIsNotJSONThroughTheRealClientKeepsThePose]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testNotFoundWithABodyThatIsNotJSONThroughTheRealClientKeepsThePose]' passed (0.008 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated]' passed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testReadDoesNotWaitOnAnEarlierSessionsPutPastTheWait]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testReadDoesNotWaitOnAnEarlierSessionsPutPastTheWait]' passed (0.070 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest]' passed (0.005 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundThroughTheRealClientDropsThePose]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundThroughTheRealClientDropsThePose]' passed (0.011 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSecondSessionMergesWhatTheFirstOneLeftBehind]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSecondSessionMergesWhatTheFirstOneLeftBehind]' passed (0.016 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut]' passed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait]' passed (0.058 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount]' passed (0.005 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnknownRouteNotFoundThroughTheRealClientKeepsThePose]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnknownRouteNotFoundThroughTheRealClientKeepsThePose]' passed (0.003 seconds).
+Test Suite 'GuestSavedMergeTests' passed at 2026-12-06 21:07:27.316.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.539 (0.547) seconds
+Test Suite 'GuestSavedStoreTests' started at 2026-12-06 21:07:27.316.
+Test Case '-[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testAWriteThatFailsIsReportedAndLeavesTheListAsItWas]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testAWriteThatFailsIsReportedAndLeavesTheListAsItWas]' passed (0.001 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testCorruptFileReadsAsEmptyAndStaysUsable]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testCorruptFileReadsAsEmptyAndStaysUsable]' passed (0.004 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testRemovalSurvivesARelaunch]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testRemovalSurvivesARelaunch]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavedPosesSurviveARelaunch]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavedPosesSurviveARelaunch]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavingTheSamePoseTwiceKeepsOneRow]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavingTheSamePoseTwiceKeepsOneRow]' passed (0.002 seconds).
+Test Suite 'GuestSavedStoreTests' passed at 2026-12-06 21:07:27.336.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.018 (0.020) seconds
+Test Suite 'PoseCatalogCreatedBucketTests' started at 2026-12-06 21:07:27.336.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAnUnknownPoseHasNoCachedGuide]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAnUnknownPoseHasNoCachedGuide]' passed (0.014 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAPoseLookupDoesNotAnswerWithAKeptCreatedPose]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAPoseLookupDoesNotAnswerWithAKeptCreatedPose]' passed (0.013 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAServerStatusTheCacheCannotStoreStillKeepsTheGuide]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAServerStatusTheCacheCannotStoreStillKeepsTheGuide]' passed (0.012 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASessionChangeLandingBetweenFetchAndCommitDoesNotRepopulateTheOldAccount]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASessionChangeLandingBetweenFetchAndCommitDoesNotRepopulateTheOldAccount]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASingleDetailWriteIsAlsoGuardedByTheEpoch]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASingleDetailWriteIsAlsoGuardedByTheEpoch]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAWriteThatStartedBeforeASessionChangeCommitsNothing]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAWriteThatStartedBeforeASessionChangeCommitsNothing]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testClearSavedStateRemovesCreatedRowsButNotLegacyLocalPoses]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testClearSavedStateRemovesCreatedRowsButNotLegacyLocalPoses]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedGuidesRoundTripThroughTheCreatedBucket]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedGuidesRoundTripThroughTheCreatedBucket]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedRowsAreInvisibleToTheCommunityAndSavedCatalogue]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedRowsAreInvisibleToTheCommunityAndSavedCatalogue]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testReplacingAllDropsCreatedPosesTheServerNoLongerListsButKeepsOthersWhenMerging]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testReplacingAllDropsCreatedPosesTheServerNoLongerListsButKeepsOthersWhenMerging]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testTheCatalogueCountDoesNotIncludeKeptCreatedPoses]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testTheCatalogueCountDoesNotIncludeKeptCreatedPoses]' passed (0.009 seconds).
+Test Suite 'PoseCatalogCreatedBucketTests' passed at 2026-12-06 21:07:27.445.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.105 (0.109) seconds
+Test Suite 'PoseOfflinePrefetchTests' started at 2026-12-06 21:07:27.445.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' passed (0.017 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedBeforeASignOutLeavesNoArtOnTheDevice]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedBeforeASignOutLeavesNoArtOnTheDevice]' passed (0.064 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedWithoutASignOutIsKeptOnTheDevice]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedWithoutASignOutIsKeptOnTheDevice]' passed (0.059 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' passed (0.035 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' passed (0.016 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' passed (0.035 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' passed (0.001 seconds).
+Test Suite 'PoseOfflinePrefetchTests' passed at 2026-12-06 21:07:27.703.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.252 (0.258) seconds
+Test Suite 'PoseSessionBookmarkTests' started at 2026-12-06 21:07:27.703.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCameraPickerSavedChipReadsTheSameGuestCopy]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCameraPickerSavedChipReadsTheSameGuestCopy]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityReadDoesNotWaitForTheMerge]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityReadDoesNotWaitForTheMerge]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityRowsShowGuestSavedPosesAsSaved]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityRowsShowGuestSavedPosesAsSaved]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestCameraPickerSavedChipShowsTheGuestRows]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestCameraPickerSavedChipShowsTheGuestRows]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveThatCannotBeWrittenIsReportedByTheModel]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveThatCannotBeWrittenIsReportedByTheModel]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testMergeThatLandsWhileTheListIsStillLoadingReadsAgain]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testMergeThatLandsWhileTheListIsStillLoadingReadsAgain]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testPickerSavedChipReloadsWhenTheSessionChangesWithTheSheetOpen]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testPickerSavedChipReloadsWhenTheSessionChangesWithTheSheetOpen]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' passed (0.056 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInReaderDoesNotSeeTheGuestCopyAsSaved]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInReaderDoesNotSeeTheGuestCopyAsSaved]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveOrUnsaveRetiresTheGuestCopyOfThatPose]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveOrUnsaveRetiresTheGuestCopyOfThatPose]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignOutShowsTheGuestListNotTheAccountOne]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignOutShowsTheGuestListNotTheAccountOne]' passed (0.001 seconds).
+Test Suite 'PoseSessionBookmarkTests' passed at 2026-12-06 21:07:27.808.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.100 (0.105) seconds
+Test Suite 'PosesAdapterTests' started at 2026-12-06 21:07:27.808.
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterFetchesBothEndpointsCommunityFirst]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterFetchesBothEndpointsCommunityFirst]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterForwardsQueryToCommunityOnly]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterForwardsQueryToCommunityOnly]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterKeepsCommunityResultsWhenSavedEndpointFails]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAllFilterKeepsCommunityResultsWhenSavedEndpointFails]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testAnAllReadThatCouldNotReadSavedDoesNotConfirmTheCatalogue]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAnAllReadThatCouldNotReadSavedDoesNotConfirmTheCatalogue]' passed (0.013 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testAnotherAccountDoesNotInheritTheConfirmation]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAnotherAccountDoesNotInheritTheConfirmation]' passed (0.016 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testAReadThatStartedBeforeABookmarkChangeDoesNotConfirmTheCatalogue]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testAReadThatStartedBeforeABookmarkChangeDoesNotConfirmTheCatalogue]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testASessionChangeBeforeARelaunchForgetsTheConfirmation]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testASessionChangeBeforeARelaunchForgetsTheConfirmation]' passed (0.012 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testASessionChangeForgetsWhichSavedRowsTheServerConfirmed]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testASessionChangeForgetsWhichSavedRowsTheServerConfirmed]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testASessionThatNamesNoAccountIsNeverConfirmed]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testASessionThatNamesNoAccountIsNeverConfirmed]' passed (0.013 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testBookmarkToggleUpdatesCatalogCacheWithoutRefetching]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testBookmarkToggleUpdatesCatalogCacheWithoutRefetching]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCacheFirstColdReadFetchesOnceAndPersistsCatalogToDatabase]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCacheFirstColdReadFetchesOnceAndPersistsCatalogToDatabase]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCacheFirstSecondReadIsMemoryOnly]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCacheFirstSecondReadIsMemoryOnly]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCatalogBucketsDoNotLeakAcrossFilters]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCatalogBucketsDoNotLeakAcrossFilters]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCatalogRoundTripKeepsThumbAndGuideSeparate]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCatalogRoundTripKeepsThumbAndGuideSeparate]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityFilterPassesSearchQuery]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityFilterPassesSearchQuery]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityFirstMergeDedupesSavedDuplicates]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityFirstMergeDedupesSavedDuplicates]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityPoseMappingResolvesRelativeThumbnail]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCommunityPoseMappingResolvesRelativeThumbnail]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testCommunitySearchIsAnsweredFromCachedCatalogOffline]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testCommunitySearchIsAnsweredFromCachedCatalogOffline]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testFailedPoseLoadMapsToFailedState]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testFailedPoseLoadMapsToFailedState]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testOfflineCatalogHitIsFasterThanNetworkMiss]' started.
+POSE CACHE TIMING: cold/offline miss = 0.3217020034790039s, catalog hit = 0.0009540319442749023s
+Test Case '-[iosAppTests.PosesAdapterTests testOfflineCatalogHitIsFasterThanNetworkMiss]' passed (0.336 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testOfflineCatalogReResolvesImageURLAgainstCurrentBaseURL]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testOfflineCatalogReResolvesImageURLAgainstCurrentBaseURL]' passed (0.015 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testPoseServiceBootstrapWiresBundle]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testPoseServiceBootstrapWiresBundle]' passed (0.023 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testRelaunchOfflineAnswersFromDatabaseWithoutCallingRemote]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testRelaunchOfflineAnswersFromDatabaseWithoutCallingRemote]' passed (0.011 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavedFilterAppliesLocalQueryFiltering]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavedFilterAppliesLocalQueryFiltering]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavedFilterRoutesToSavedEndpoint]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavedFilterRoutesToSavedEndpoint]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsTheServerConfirmedAreServedWithoutAnotherRead]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsTheServerConfirmedAreServedWithoutAnotherRead]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsTheServerConfirmedAreStillTrustedAfterARelaunch]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsTheServerConfirmedAreStillTrustedAfterARelaunch]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsWrittenLocallyAreNotTheWholeListUntilTheServerConfirmsThem]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavedRowsWrittenLocallyAreNotTheWholeListUntilTheServerConfirmsThem]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAPoseTheCatalogueDoesNotHoldForgetsTheConfirmation]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAPoseTheCatalogueDoesNotHoldForgetsTheConfirmation]' passed (0.014 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchDebounceSchedulesLoad]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchDebounceSchedulesLoad]' passed (0.086 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchMotionIsLowIntensityAndReducedMotionAware]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchMotionIsLowIntensityAndReducedMotionAware]' passed (0.013 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyEmptyStateCopyIsContextAware]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyEmptyStateCopyIsContextAware]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyHeadingReflectsConfirmedQuery]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyHeadingReflectsConfirmedQuery]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved]' passed (0.011 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testTheConfirmationIsSetOnlyAfterTheSavedRowsAreCommitted]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testTheConfirmationIsSetOnlyAfterTheSavedRowsAreCommitted]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testUnconfirmedSavedRowsStillAnswerWhenTheServerIsUnreachable]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testUnconfirmedSavedRowsStillAnswerWhenTheServerIsUnreachable]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testUnmatchedQueryProducesEmptyStateWithoutFabricatedResults]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testUnmatchedQueryProducesEmptyStateWithoutFabricatedResults]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSavedFilterLoadsSavedOnly]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSavedFilterLoadsSavedOnly]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSyncsFilterStateBeforeLoad]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSyncsFilterStateBeforeLoad]' passed (0.001 seconds).
+Test Suite 'PosesAdapterTests' passed at 2026-12-06 21:07:28.515.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.694 (0.706) seconds
+Test Suite 'PosesPaginationTests' started at 2026-12-06 21:07:28.515.
+Test Case '-[iosAppTests.PosesPaginationTests testCommunityListCanStillLoadMoreAfterASessionChange]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testCommunityListCanStillLoadMoreAfterASessionChange]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testEmptyFilteredFirstWindowKeepsPagingUntilAMatchIsFound]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testEmptyFilteredFirstWindowKeepsPagingUntilAMatchIsFound]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testEveryWindowEmptyEndsEmptyWithNoMore]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testEveryWindowEmptyEndsEmptyWithNoMore]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testFailedWindowKeepsLoadedRowsAndRetryLoadsTheSameOffset]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testFailedWindowKeepsLoadedRowsAndRetryLoadsTheSameOffset]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testFilterChangeStartsPagingOver]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testFilterChangeStartsPagingOver]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testLastWindowStopsAskingTheNetwork]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testLastWindowStopsAskingTheNetwork]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testNextWindowIsAppendedWithoutLosingOrRepeatingRows]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testNextWindowIsAppendedWithoutLosingOrRepeatingRows]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testPageTwoPoseIsUsableWithoutACatalogRow]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testPageTwoPoseIsUsableWithoutACatalogRow]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testPoseRepeatedAcrossWindowsIsShownOnce]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testPoseRepeatedAcrossWindowsIsShownOnce]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testQueryChangeDiscardsAWindowThatArrivesLate]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testQueryChangeDiscardsAWindowThatArrivesLate]' passed (0.004 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testRefreshStartsAgainFromTheFirstWindow]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testRefreshStartsAgainFromTheFirstWindow]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testSavedListRestartsPagingAfterASessionChange]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testSavedListRestartsPagingAfterASessionChange]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testShrunkOrZeroTotalEndsTheListWithoutRepeatingRows]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testShrunkOrZeroTotalEndsTheListWithoutRepeatingRows]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testSpentAutoFetchBudgetOffersLoadMoreInsteadOfADeadEnd]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testSpentAutoFetchBudgetOffersLoadMoreInsteadOfADeadEnd]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testTwoTriggersWhileLoadingSendOneRequest]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testTwoTriggersWhileLoadingSendOneRequest]' passed (0.004 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testUnsavingARowMovesTheCursorSoNoRowIsSkipped]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testUnsavingARowMovesTheCursorSoNoRowIsSkipped]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesPaginationTests testUnsavingWhileAWindowIsInFlightDropsThatWindow]' started.
+Test Case '-[iosAppTests.PosesPaginationTests testUnsavingWhileAWindowIsInFlightDropsThatWindow]' passed (0.004 seconds).
+Test Suite 'PosesPaginationTests' passed at 2026-12-06 21:07:28.559.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.039 (0.044) seconds
+Test Suite 'PosesSessionBoundaryTests' started at 2026-12-06 21:07:28.559.
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testCommunityLoadAcrossASessionChangeSettlesAndReloads]' started.
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testCommunityLoadAcrossASessionChangeSettlesAndReloads]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testLateSaveFromThePreviousAccountCannotClearTheNextAccountsClaim]' started.
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testLateSaveFromThePreviousAccountCannotClearTheNextAccountsClaim]' passed (0.014 seconds).
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testSavedListIsDroppedAndRereadForTheNextAccount]' started.
+Test Case '-[iosAppTests.PosesSessionBoundaryTests testSavedListIsDroppedAndRereadForTheNextAccount]' passed (0.010 seconds).
+Test Suite 'PosesSessionBoundaryTests' passed at 2026-12-06 21:07:28.594.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.034 (0.035) seconds
+Test Suite 'SessionScopeCoordinatorTests' started at 2026-12-06 21:07:28.594.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testLinkIsSkippedWhenTheAccountReadFails]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testLinkIsSkippedWhenTheAccountReadFails]' passed (0.015 seconds).
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSessionChangeAdvancesTheEpochThatGuardsInFlightWrites]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSessionChangeAdvancesTheEpochThatGuardsInFlightWrites]' passed (0.012 seconds).
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignInDropsAccountScopedCatalogRows]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignInDropsAccountScopedCatalogRows]' passed (0.012 seconds).
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignInStartsTheGuestMergeAndSignOutDoesNot]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignInStartsTheGuestMergeAndSignOutDoesNot]' passed (0.014 seconds).
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignOutDropsAccountScopedCatalogRows]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testSignOutDropsAccountScopedCatalogRows]' passed (0.012 seconds).
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testUnauthorizedClearDropsAccountScopedCatalogRows]' started.
+Test Case '-[iosAppTests.SessionScopeCoordinatorTests testUnauthorizedClearDropsAccountScopedCatalogRows]' passed (0.011 seconds).
+Test Suite 'SessionScopeCoordinatorTests' passed at 2026-12-06 21:07:28.672.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.076 (0.078) seconds
+Test Suite 'iosAppTests.xctest' passed at 2026-12-06 21:07:28.672.
+	 Executed 178 tests, with 0 failures (0 unexpected) in 4.858 (4.918) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 21:07:28.673.
+	 Executed 178 tests, with 0 failures (0 unexpected) in 4.858 (4.919) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796566050.679572 48041417 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 21:07:31.001 xcodebuild[33201:48040764] [MT] IDETestOperationsObserverDebug: 11.586 elapsed -- Testing started completed.
+2026-12-06 21:07:31.001 xcodebuild[33201:48040764] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 21:07:31.002 xcodebuild[33201:48040764] [MT] IDETestOperationsObserverDebug: 11.586 sec, +11.586 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_21-07-19-+0700.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -261,3 +261,9 @@ Chỉ `PUT`. Không đường nào của merge gọi DELETE. Unsave/save khi đ�
 - FAILED rồi được thay bằng run PASS ở trên: `ap014-maestro-019-…log` (C chỉ hiện sau relaunch). Đây là lỗi mà `a9438fba` đã sửa.
 - **CHƯA CHẠY** (run.sh từ chối vì disk < 3 GB): TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SAV-023, TC-SAV-030. Theo luật "Maestro trong gate" ở trên,
   các flow này phải PASS trước khi qua pre-merge. Sau khi sửa R2-1, chạy lại cả SAV-002 và SAV-019 vì cả hai đều đi qua đường đọc Saved của cache.
+
+## Round 2 fix evidence (HEAD 80724792)
+
+- Unit: 178 tests, 0 failures (`green-round2-test.log`): PosesAdapterTests, PosesPaginationTests, PoseSessionBookmarkTests, SessionScopeCoordinatorTests, GuestSavedMergeTests, GuestSavedStoreTests, PoseCatalogCreatedBucketTests, FeatureStateTests, PosesSessionBoundaryTests, PoseOfflinePrefetchTests.
+- Mutation (`mutation-round2-test.log`, mutated source not committed, restored): removing `forgetSavedConfirmation()` turns `testSavingAPoseTheCatalogueDoesNotHoldForgetsTheConfirmation` red (PosesAdapterTests.swift:736, :737); removing the `bookmarkMark() != mark` condition turns `testAReadThatStartedBeforeABookmarkChangeDoesNotConfirmTheCatalogue` red at :688 (database keeps both `a` and `b`). No third test failed.
+- Maestro on the fixed build, one run each, all exit 0 (`round2-maestro/`): TC-SAV-003, 004, 010, 019, 023, 030, TC-OFF-001, 002, 003, 004, 010. Screenshots: `round2-after-pose-detail.jpg`, `round2-019-final.jpg`.
