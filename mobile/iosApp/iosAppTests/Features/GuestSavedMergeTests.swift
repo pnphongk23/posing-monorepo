@@ -169,7 +169,12 @@ final class GuestSavedMergeTests: XCTestCase {
         let server = FakeSavedServer()
         server.holdAll = true
         let merger = makeMerger(store, server: server, readWait: 30)
-        await merger.settleBeforeRead()
+        let returned = expectation(description: "read did not wait out the 30 s")
+        Task {
+            await merger.settleBeforeRead()
+            returned.fulfill()
+        }
+        await fulfillment(of: [returned], timeout: 3)
         XCTAssertEqual(server.puts, [])
     }
 
