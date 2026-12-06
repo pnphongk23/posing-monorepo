@@ -163,8 +163,7 @@ enum CameraSafeArea {
 struct CameraCanvas: View {
     @ObservedObject var model: CameraViewModel
     @State private var guideLoading = GuideLoadingTracker()
-    /// The outline failed because the device cannot reach the server, not because the file is broken.
-    @State private var outlineFailedOffline = false
+    @State private var outline = GuideOutlineStatus()
     /// The reference currently up, if any. A value, not a binding: the canvas only draws it, and a pick is
     /// what changes it.
     let guide: NativePose?
@@ -314,17 +313,28 @@ struct CameraCanvas: View {
         }
     }
 
-    @ViewBuilder
+    /// The outline with its offline note. The note is drawn here, from the canvas's own state, not inside the
+    /// image's failure view: that view is built once when the load fails, before the failure is classified.
     private func guideOverlay(for guide: NativePose) -> some View {
+        ZStack {
+            guideOutline(for: guide)
+            if outline.showsOfflineNote {
+                offlineChip.offset(y: GuideFallbackStyle.chipOffset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func guideOutline(for guide: NativePose) -> some View {
         let placement = model.guideTransform.applying(guideGestureDelta)
         Group {
             if let url = guide.cameraGuideURL {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
                     .placeholder { loadingStandIn(for: url) }
-                    .onFailure { outlineFailedOffline = OfflineFailure.isConnectivity($0) }
-                    .onSuccess { _ in outlineFailedOffline = false }
-                    .onFailureView { outlineMissingStandIn(for: guide) }
+                    .onFailure { outline.loadFailed($0) }
+                    .onSuccess { _ in outline.loadSucceeded() }
+                    .onFailureView { noOutlineStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
                     // The extracted pose is line art on a transparent background, so it is drawn as
                     // a template and the Line colour setting becomes its stroke colour.
@@ -362,17 +372,8 @@ struct CameraCanvas: View {
             .opacity(GuideFallbackStyle.opacity)
     }
 
-    /// The outline could not be loaded: the stick figure stays, with a note that the real one is not on the
-    /// device yet (an outline the user opened before is cached and never lands here).
-    private func outlineMissingStandIn(for guide: NativePose) -> some View {
-        VStack(spacing: AP.Space.space8) {
-            noOutlineStandIn(for: guide)
-            if outlineFailedOffline {
-                offlineChip
-            }
-        }
-    }
-
+    /// The outline could not be loaded: the stick figure stays; when the device is offline a note says the
+    /// real one is not on it yet (an outline opened before is cached and never lands here).
     private var offlineChip: some View {
         Group {
             Text(OfflineCopy.availableWhenOnline)
@@ -427,10 +428,26 @@ struct CameraFramingGrid: View {
 }
 
 /// The approved look of the no-outline stand-in: small, thin and faint.
+/// What the camera knows about its outline image's load: the offline note shows only when the load failed
+/// because the device cannot reach the server, never for a broken file or a refused request.
+struct GuideOutlineStatus: Equatable {
+    private(set) var showsOfflineNote = false
+
+    mutating func loadFailed(_ error: Error) {
+        showsOfflineNote = OfflineFailure.isConnectivity(error)
+    }
+
+    mutating func loadSucceeded() {
+        showsOfflineNote = false
+    }
+}
+
 enum GuideFallbackStyle {
     static let figureSize: CGFloat = 0.5
     static let strokeScale: CGFloat = 0.4
     static let opacity: Double = 0.45
+    /// Where the offline note sits below the centred stick figure.
+    static let chipOffset: CGFloat = 96
 }
 
 /// Which guide URL is still downloading. Keyed by URL, not a flag: when the pose changes mid-load the
