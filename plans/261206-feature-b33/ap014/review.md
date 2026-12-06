@@ -151,3 +151,7 @@ Test trước: `62908063` (test:), code sau: `db32d2d7` (fix:). **Chưa build, c
 ## Maestro trong gate
 
 Chủ giữ nguyên mật khẩu QA nên không còn "CHỜ credential". Sau RED→GREEN, chạy mỗi flow một lần `run.sh` với `e2e.local.env` hiện có (nạp qua file, không argv, không in giá trị): TC-SAV-002, 003, 004, 010, 019, 023, 030. Phải PASS hết mới qua pre-merge. TC-SAV-019 (merge khi đăng nhập) là lõi của AP-014.
+
+## Saved sau merge (019) — nguyên nhân và sửa
+
+Flow 019 phát hiện: sau sign-in + merge, Saved chỉ hiện A,B, thiếu C; relaunch giữ session thì C có lại (server vẫn giữ C: bước trước sign-out cho thấy B,C). Nguyên nhân: `PoseCatalogCacheStore.poses(for:)` coi các hàng Saved do merge/lưu cục bộ ghi vào catalog là cả danh sách. Sửa: Saved chỉ được trả từ catalog khi một lần đọc remote đã ghi đè bucket Saved trong phiên hiện tại (`savedConfirmedEpoch`); chưa xác nhận thì chờ remote, remote lỗi thì trả phần có sẵn. Test: `PosesAdapterTests` (5 ca; RED `red-cache-saved.log`, GREEN `green-cache-saved.log`, TC-SAV-041). Ảnh: `019-c-missing-before-relaunch.jpg`, `019-c-after-relaunch.jpg`, `after-1-library-saved-merged.jpg`, `after-3-picker-saved.jpg` (ảnh detail "after" chưa chụp lại).

@@ -171,6 +171,12 @@ tags: [TC-SAV-019, p0, e2e]
     id: "saved.unsave.${output.nameC}"
     index: 1
 - takeScreenshot: merged-account-saved
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
 
 # --- Signed out again: the guest copy was emptied by the merge, and the account's poses are not shown.
 - runFlow: ../subflows/sign-out.yaml

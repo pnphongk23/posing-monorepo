@@ -3403,3 +3403,6 @@ Test session results, code coverage, and logs:
 ** TEST EXECUTE SUCCEEDED **
 
 Testing started
+
+---
+Note (SessionScopeCoordinatorTests.testSignInStartsTheGuestMergeAndSignOutDoesNot): coverage for the existing wiring, not new behaviour. It was red in the RED run only because of a test race (signed out before the launch merge had checked the session); the test now waits for the launch merge first. After that fix it was NOT run against the stub source (honest note); it is green on the real source (1396-test GREEN run above, and again in the 138-test cache run).
