@@ -142,7 +142,7 @@ final class GuestSavedMergeTests: XCTestCase {
 
     /// The merge's PUT goes through the real `APIClient`, so the error envelope is parsed the way it is in
     /// the app. Only the saved route's own "Pose not found" may delete the guest's copy.
-    private func mergeThroughTheRealClient(status: Int, body: String, ids: [String] = ["a"]) async -> (GuestMergeSummary, [String]) {
+    private func mergeThroughTheRealClient(status: Int, body: String, seed: [String] = ["a"]) async -> (GuestMergeSummary, [String]) {
         GuestMergeStubProtocol.handler = { request in
             (HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!, Data(body.utf8))
         }
@@ -154,7 +154,7 @@ final class GuestSavedMergeTests: XCTestCase {
             boundary: SessionBoundary(tokenStorage: GuestMergeTokenStorage())
         )
         let account = PoseAPIBookmarkService(api: PoseAPIService(client: client))
-        let store = await makeStore(ids)
+        let store = await makeStore(seed)
         let merger = GuestSavedMerger(
             store: store, put: { try await account.savePose(poseId: $0) }, generation: { 1 }, readWait: 0.05
         )
@@ -174,7 +174,7 @@ final class GuestSavedMergeTests: XCTestCase {
     func testUnknownRouteNotFoundThroughTheRealClientKeepsThePose() async {
         // The server's catch-all carries the same code, so only the message tells the two apart.
         let (summary, local) = await mergeThroughTheRealClient(
-            status: 404, body: #"{"error":{"code":"NOT_FOUND","message":"Route not found"}}"#, ids: ["a", "b"]
+            status: 404, body: #"{"error":{"code":"NOT_FOUND","message":"Route not found"}}"#, seed: ["a", "b"]
         )
         XCTAssertEqual(local, ["a", "b"], "a server without the saved route must not cost the guest their poses")
         XCTAssertEqual(summary, GuestMergeSummary(merged: 0, dropped: 0, remaining: 2))
