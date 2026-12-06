@@ -213,7 +213,7 @@ struct SettingsScreen: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(session.isSignedIn ? "Open Saved poses" : "Saved poses. Sign in to view")
+                .accessibilityLabel(SettingsHub.savedLabel(isSignedIn: session.isSignedIn))
                 .accessibilityIdentifier("settings.saved.row")
 
                 // The paywall kill switch stays a real rollback: no row, no surface.
@@ -333,6 +333,10 @@ enum SettingsHub {
 
     /// Signed out, the Saved row says where Saved lives instead of promising something it cannot show.
     static func savedValue(isSignedIn: Bool) -> String? { isSignedIn ? nil : "Sign in to view" }
+
+    static func savedLabel(isSignedIn: Bool) -> String {
+        isSignedIn ? "Open Saved poses" : "Saved poses. Sign in to view"
+    }
 
     /// VoiceOver's reading of the Premium row, which has to carry the same status the badge shows.
     static func premiumLabel(_ status: AccountPremiumStatus) -> String {

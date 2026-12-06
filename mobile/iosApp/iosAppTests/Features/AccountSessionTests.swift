@@ -594,8 +594,15 @@ final class AccountSupportSurfaceTests: XCTestCase {
     }
 
     func testSignedOutHubCopyPromisesOnlyWhatExists() {
-        XCTAssertEqual(SettingsHub.savedValue(isSignedIn: false), "Sign in to view")
+        // A guest has a Saved list of their own (kept on the device), so the row promises no sign-in.
+        XCTAssertNil(SettingsHub.savedValue(isSignedIn: false))
         XCTAssertNil(SettingsHub.savedValue(isSignedIn: true))
+        XCTAssertEqual(SettingsHub.savedLabel(isSignedIn: true), "Open Saved poses")
+        XCTAssertEqual(SettingsHub.savedLabel(isSignedIn: false), "Open Saved poses")
+        for signedIn in [true, false] {
+            XCTAssertFalse(SettingsHub.savedLabel(isSignedIn: signedIn).localizedCaseInsensitiveContains("sign in"))
+            XCTAssertFalse((SettingsHub.savedValue(isSignedIn: signedIn) ?? "").localizedCaseInsensitiveContains("sign in"))
+        }
         XCTAssertEqual(SettingsHub.signInTitle(appName: "posing"), "Sign in to posing")
         XCTAssertEqual(
             SettingsHub.signInMessage,
