@@ -536,7 +536,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             // Not the whole list yet: wait for the server. Unreachable, the rows that are there still answer.
             do {
                 let fetch = try await load()
-                if await persist(fetch, epoch: epoch, mark: mark) {
+                if await persist(fetch, epoch: epoch, mark: mark), bookmarkMark() == mark {
                     store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: now()), for: key)
                 }
                 return fetch.poses
@@ -555,7 +555,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         let fetch = try await load()
         // The answer is returned either way (the request already happened), but a stale session's
         // rows are neither committed nor kept where the next Account would read them.
-        if await persist(fetch, epoch: epoch, mark: mark) {
+        if await persist(fetch, epoch: epoch, mark: mark), bookmarkMark() == mark {
             store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: now()), for: key)
         }
         return fetch.poses
@@ -607,6 +607,8 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         }
     }
 
+    /// A read that began before a bookmark change may have missed it, so its result is committed to the catalogue
+    /// (which the change also updates) but not kept in memory, where it would be served as current.
     private func bookmarkMark() -> UInt64 {
         lock.withLocked { bookmarkChanges }
     }
@@ -835,7 +837,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             let fetch = try? await load()
             defer { self.lock.withLocked { _ = self.inFlight.remove(key) } }
             guard let fetch, self.generation(of: key) == generation else { return }
-            guard await self.persist(fetch, epoch: epoch, mark: mark) else { return }
+            guard await self.persist(fetch, epoch: epoch, mark: mark), self.bookmarkMark() == mark else { return }
             self.store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: self.now()), for: key)
         }
     }
