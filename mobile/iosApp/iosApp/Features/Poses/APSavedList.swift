@@ -1,6 +1,7 @@
 // Saved poses (artboards `06-saved-*`): the AP row list. The account/session gate stays in
 // `SavedPosesScreen`; this file owns how the collection is drawn.
 
+import Combine
 import Kingfisher
 import Network
 import SwiftUI
@@ -262,8 +263,14 @@ final class APSavedFilterRestore: ObservableObject {
     /// How long a disappearance has to last before it counts as teardown.
     let grace: TimeInterval
     private var task: Task<Void, Never>?
-    /// The list went away because a detail was pushed over it, and has not come back yet.
-    private var coveredByOpenDetail = false
+    private var surfaceVisible = false
+    private var detailVisible = false
+    private var detailObserver: AnyCancellable?
+
+    /// The collection the Poses tab was showing when Saved took over, and the model to hand it back to. Held
+    /// here (weakly for the model), so the restore closure never needs the view struct.
+    var entryFilter: PoseLibraryFilter?
+    private weak var model: PosesViewModel?
 
     init(grace: TimeInterval = 0.35) {
         self.grace = grace
@@ -271,7 +278,23 @@ final class APSavedFilterRestore: ObservableObject {
 
     deinit { task?.cancel() }
 
-    /// Schedules the restore. `restore` runs only if nothing cancels it first.
+    /// Follows the details on screen over `model`, wherever they were pushed from.
+    func attach(model: PosesViewModel) {
+        guard self.model !== model else { return }
+        self.model = model
+        detailObserver = model.detailVisibilityChanges.sink { [weak self, weak model] in
+            guard let self, let model else { return }
+            if model.hasVisibleDetail { self.detailAppeared() } else { self.detailDisappeared() }
+        }
+    }
+
+    /// Puts the catalogue's collection back, if Saved still owns the filter.
+    func restoreCatalogueFilter() {
+        guard let model, let entryFilter, model.filter == .saved else { return }
+        model.filter = entryFilter
+    }
+
+    /// Schedules the restore unconditionally. `restore` runs only if nothing cancels it first.
     func schedule(_ restore: @escaping @MainActor () -> Void) {
         task?.cancel()
         task = Task { @MainActor in
@@ -281,44 +304,47 @@ final class APSavedFilterRestore: ObservableObject {
         }
     }
 
-    /// What the surface does on `onDisappear`. A pushed detail covers the list for as long as the person
-    /// reads it, which no grace period can match, so a cover never schedules the restore.
-    func surfaceDisappeared(coveredByDetail: Bool, restore: @escaping @MainActor () -> Void) {
-        coveredByOpenDetail = coveredByDetail
-        if coveredByDetail {
-            task?.cancel()
-            task = nil
-        } else {
-            schedule(restore)
+    /// Whether the surface is really gone is decided when the grace runs out, from what is on screen then:
+    /// the surface itself or a detail over it keeps the collection, in whatever order the callbacks came
+    /// (Back, a swipe-back that was released early, a detail pushed outside a row link).
+    private func scheduleCheck(_ restore: @escaping @MainActor () -> Void) {
+        schedule { [weak self] in
+            guard let self, !self.surfaceVisible, !self.detailVisible else { return }
+            restore()
         }
     }
 
-    /// The surface went off screen. Whether that is a cover or a teardown is decided from what is visible when
-    /// the grace runs out, not from a flag taken now.
-    func surfaceDisappeared(restore: @escaping @MainActor () -> Void) {
-        schedule(restore)
-    }
-
-    /// A pose detail is on screen over the surface, however it was pushed (a row link, the resumed detail).
-    func detailAppeared() {}
-
-    /// The list is on screen again (Back, a closed sheet, or a first appearance).
+    /// The Saved surface (empty and failed panels included, not only the row list) is on screen.
     func surfaceAppeared() {
-        coveredByOpenDetail = false
-        cancel()
+        surfaceVisible = true
     }
 
-    /// The pushed detail went away. Back brings the list up as well; anything else (the tab was switched
-    /// while the detail was open) takes the whole surface with it.
+    /// The Saved surface went off screen: a cover or a teardown, told apart when the timer fires.
+    func surfaceDisappeared(restore: @escaping @MainActor () -> Void) {
+        surfaceVisible = false
+        scheduleCheck(restore)
+    }
+
+    func surfaceDisappeared() {
+        surfaceDisappeared(restore: { [weak self] in self?.restoreCatalogueFilter() })
+    }
+
+    /// A pose detail is on screen over the surface, however it was pushed.
+    func detailAppeared() {
+        detailVisible = true
+    }
+
+    /// The detail went away. Back brings the surface up as well; anything else (the tab was switched while the
+    /// detail was open) takes the whole surface with it.
     func detailDisappeared(restore: @escaping @MainActor () -> Void) {
-        // The list already came back (it reports first on Back): nothing was torn down.
-        guard coveredByOpenDetail else { return }
-        // Still covered: either the list is about to appear (its `surfaceAppeared` cancels this within the
-        // grace) or the whole surface went with the detail.
-        schedule(restore)
+        detailVisible = false
+        scheduleCheck(restore)
     }
 
-    /// The surface is back: the disappearance was a cover, not teardown.
+    func detailDisappeared() {
+        detailDisappeared(restore: { [weak self] in self?.restoreCatalogueFilter() })
+    }
+
     func cancel() {
         task?.cancel()
         task = nil
@@ -336,12 +362,8 @@ struct APSavedSurface<Content: View>: View {
 
     @StateObject private var undo = APSavedUndo()
     @StateObject private var offline: APSavedOfflineModel
-    /// The filter this surface replaced with `.saved`, put back when it is really gone (see `APSavedEntry`).
-    @State private var entryFilter: PoseLibraryFilter?
     /// The pending restore of `entryFilter`, cancelled by the next appearance.
     @StateObject private var filterRestore: APSavedFilterRestore
-    /// Which pose detail is open over the rows (see `APSavedDetailCover`).
-    @State private var detailCover = APSavedDetailCover()
     /// The entry load runs once per mount, so a screen that was only *covered* (a pose detail pushed from
     /// a row, a sheet) comes back to the collection it had, with its rows and its paging cursor.
     @State private var didPrepare = false
@@ -378,7 +400,7 @@ struct APSavedSurface<Content: View>: View {
             didPrepare = true
             // Captured before the surface forces `.saved`: this is the collection the Poses tab was
             // showing, and the one the surface puts back when it is really gone.
-            if entryFilter == nil { entryFilter = model.filter }
+            if filterRestore.entryFilter == nil { filterRestore.entryFilter = model.filter }
             await APSavedEntry.prepare(model: model)
             #if DEBUG
             applyOfflineFixtureIfRequested()
@@ -386,17 +408,14 @@ struct APSavedSurface<Content: View>: View {
         }
         .onAppear {
             // Back (a detail popped, a sheet closed): the disappearance was a cover, not teardown.
+            filterRestore.attach(model: model)
             filterRestore.surfaceAppeared()
-            detailCover.detailDisappeared = { [self] in
-                filterRestore.detailDisappeared { restoreCatalogueFilter() }
-            }
             offline.start()
         }
         .onDisappear {
             offline.stop()
-            filterRestore.surfaceDisappeared(coveredByDetail: detailCover.openedPoseID != nil) { restoreCatalogueFilter() }
+            filterRestore.surfaceDisappeared()
         }
-        .environment(\.apSavedDetailCover, detailCover)
         .environment(\.apSavedUndo, undo)
         .environment(\.apSavedOfflineMode, offline.mode)
         // F5: the snackbar is the bottom inset, above the dock and above the list's own footer.
@@ -411,12 +430,6 @@ struct APSavedSurface<Content: View>: View {
             },
             identifiers: snackbar?.identifiers
         )
-    }
-
-    /// Puts the collection the Poses tab was showing back (see `APSavedFilterRestore`).
-    private func restoreCatalogueFilter() {
-        guard let entryFilter, model.filter == .saved else { return }
-        model.filter = entryFilter
     }
 
     private var snackbar: APSavedSnackbarSpec? {
@@ -562,18 +575,6 @@ final class APSavedOfflineModel: ObservableObject {
     #endif
 }
 
-/// The pose detail the Saved surface has open, shared with its rows. The surface reads it on `onDisappear`
-/// to tell "a detail covers me" from "I am gone", and the detail's own disappearance is reported back.
-@MainActor
-final class APSavedDetailCover {
-    var openedPoseID: String?
-    var detailDisappeared: () -> Void = {}
-}
-
-private struct APSavedDetailCoverKey: EnvironmentKey {
-    static let defaultValue: APSavedDetailCover? = nil
-}
-
 private struct APSavedUndoKey: EnvironmentKey {
     static let defaultValue: APSavedUndo? = nil
 }
@@ -583,11 +584,6 @@ private struct APSavedOfflineModeKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    var apSavedDetailCover: APSavedDetailCover? {
-        get { self[APSavedDetailCoverKey.self] }
-        set { self[APSavedDetailCoverKey.self] = newValue }
-    }
-
     /// The removal offer of the enclosing `APSavedSurface`, or `nil` outside one (previews, tests that
     /// mount the rows alone).
     var apSavedUndo: APSavedUndo? {
@@ -991,8 +987,8 @@ struct APSavedList: View {
     @State private var lastNearEndOpportunity: String?
     @Environment(\.apSavedUndo) private var undo
     @Environment(\.apSavedOfflineMode) private var offlineMode
-    @Environment(\.apSavedDetailCover) private var detailCover
-    /// The pose whose detail is pushed. A tagged link (not a plain one) so the surface knows a detail is open.
+    /// The pose whose detail is pushed through this row's link. Only drives the link: whether a detail is
+    /// on screen is reported by the detail itself.
     @State private var openedPoseID: String?
 
     var body: some View {
@@ -1015,18 +1011,11 @@ struct APSavedList: View {
             .padding(.horizontal, AP.Space.space16)
             APPagingFooter(model: model, bottomInset: APGridLayout.dockClearance)
         }
-        // A link whose row is gone (the open pose was unsaved in its detail) never reports a pop, and a
-        // stale "detail open" would make the next real departure look like a cover. The list on screen
-        // again means no detail is open either.
+        // A link whose row is gone (the open pose was unsaved in its detail) keeps its tag, and an Undo that
+        // brings the row back would push the detail again by itself.
         .onChange(of: poses.map(\.id)) { ids in
-            if let opened = openedPoseID, !ids.contains(opened) { closeDetail() }
+            if let opened = openedPoseID, !ids.contains(opened) { openedPoseID = nil }
         }
-        .onAppear { closeDetail() }
-    }
-
-    private func closeDetail() {
-        openedPoseID = nil
-        detailCover?.openedPoseID = nil
     }
 
     private func row(for pose: NativePose, index: Int) -> some View {
@@ -1036,13 +1025,9 @@ struct APSavedList: View {
         APSavedRowLayout {
             NavigationLink(
                 tag: pose.id,
-                selection: Binding(
-                    get: { openedPoseID },
-                    set: { openedPoseID = $0; detailCover?.openedPoseID = $0 }
-                ),
+                selection: $openedPoseID,
                 destination: {
                     PoseDetailScreen(pose: pose, model: model, onTryPose: onTryPose)
-                        .onDisappear { detailCover?.detailDisappeared() }
                 }
             ) {
                 APSavedPoseRowContent(

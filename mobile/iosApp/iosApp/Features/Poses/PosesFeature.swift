@@ -662,6 +662,24 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// covers poses that are not in the loaded list (e.g. a detail screen opened from Jobs).
     @Published private(set) var savedOverrides: [String: Bool] = [:]
 
+    /// The pose details currently on screen over this model's screens, by token. A detail reports its own
+    /// appearance and disappearance wherever it was pushed from (a row link, the resumed detail), so a
+    /// surface can ask "is a detail covering me" at the moment it has to decide, instead of remembering it.
+    private var visibleDetailTokens = Set<UUID>()
+    var hasVisibleDetail: Bool { !visibleDetailTokens.isEmpty }
+    /// Fires after every change of `hasVisibleDetail`'s input set.
+    let detailVisibilityChanges = PassthroughSubject<Void, Never>()
+
+    func detailAppeared(token: UUID) {
+        guard visibleDetailTokens.insert(token).inserted else { return }
+        detailVisibilityChanges.send()
+    }
+
+    func detailDisappeared(token: UUID) {
+        guard visibleDetailTokens.remove(token) != nil else { return }
+        detailVisibilityChanges.send()
+    }
+
     func isBookmarkInFlight(_ poseID: String) -> Bool {
         bookmarkRequests.contains(poseID)
     }
@@ -1546,6 +1564,7 @@ struct PoseDetailScreen: View {
     @ObservedObject private var aspectRatioCache = PoseAspectRatioCache.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var visibilityToken = UUID()
     @State private var heroDidFail = false
     /// The hero failed because the device cannot reach the server, not because the photo is broken.
     @State private var heroFailedOffline = false
@@ -1592,6 +1611,8 @@ struct PoseDetailScreen: View {
             guard intent == .savePose else { return }
             Task { await toggleBookmark() }
         }
+        .onAppear { model.detailAppeared(token: visibilityToken) }
+        .onDisappear { model.detailDisappeared(token: visibilityToken) }
         .task {
             // §3.6: a detail route is only valid while the pose is still confirmed as published.
             // Private poses skip confirmPublished (D13)
