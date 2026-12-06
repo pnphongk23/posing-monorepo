@@ -229,6 +229,37 @@ final class PoseOfflinePrefetchTests: XCTestCase {
         XCTAssertTrue(PoseOfflinePrefetch.isReady(pose, pipeline: harness.pipeline))
     }
 
+    func testAPoseFetchedBeforeASignOutLeavesNoArtOnTheDevice() async throws {
+        let harness = PipelineHarness()
+        defer { harness.cleanUp() }
+        let store = makeArtStore()
+
+        let kept = try await CreatedGuideLoader.loadAndKeepTracking(
+            poseId: "p1", baseURL: "https://offline.test", cache: nil, pipeline: harness.pipeline, store: store
+        ) { _ in
+            // The Account signs out while the guide is on the wire.
+            store.removeAll()
+            return makeCreatedGuide("p1", name: "Tree")
+        }
+        await kept.persisting.value
+
+        XCTAssertEqual(store.poseCount, 0, "the generation is taken before the fetch, so the previous Account's art is dropped")
+    }
+
+    func testAPoseFetchedWithoutASignOutIsKeptOnTheDevice() async throws {
+        let harness = PipelineHarness()
+        defer { harness.cleanUp() }
+        let store = makeArtStore()
+
+        let kept = try await CreatedGuideLoader.loadAndKeepTracking(
+            poseId: "p1", baseURL: "https://offline.test", cache: nil, pipeline: harness.pipeline, store: store
+        ) { _ in makeCreatedGuide("p1", name: "Tree") }
+        await kept.persisting.value
+
+        XCTAssertTrue(store.contains(kind: .hero, poseId: "p1"))
+        XCTAssertTrue(store.contains(kind: .overlay, poseId: "p1"))
+    }
+
     private func makeArtStore() -> CreatedPoseArtStore {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("prefetch-art-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }

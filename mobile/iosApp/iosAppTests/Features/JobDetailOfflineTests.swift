@@ -281,6 +281,8 @@ final class JobDetailOfflineTests: XCTestCase {
 
     // MARK: - Camera outline note
 
+    private let outlineURL = URL(string: "https://api.test/poses/p1/skeleton.png")!
+
     func testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection() {
         let kinds: [Error] = [
             URLError(.notConnectedToInternet),
@@ -289,8 +291,8 @@ final class JobDetailOfflineTests: XCTestCase {
         ]
         for error in kinds {
             var status = GuideOutlineStatus()
-            status.loadFailed(error)
-            XCTAssertTrue(status.showsOfflineNote, "\(error)")
+            status.loadFailed(error, for: outlineURL)
+            XCTAssertTrue(status.showsOfflineNote(for: outlineURL), "\(error)")
         }
     }
 
@@ -304,22 +306,32 @@ final class JobDetailOfflineTests: XCTestCase {
         let tls = KingfisherError.responseError(reason: .URLSessionError(error: URLError(.secureConnectionFailed)))
         for error in [broken, refused, tls] as [Error] {
             var status = GuideOutlineStatus()
-            status.loadFailed(error)
-            XCTAssertFalse(status.showsOfflineNote, "\(error)")
+            status.loadFailed(error, for: outlineURL)
+            XCTAssertFalse(status.showsOfflineNote(for: outlineURL), "\(error)")
         }
     }
 
     func testTheCameraOutlineNoteClearsOnceTheOutlineLoads() {
         var status = GuideOutlineStatus()
-        status.loadFailed(URLError(.notConnectedToInternet))
+        status.loadFailed(URLError(.notConnectedToInternet), for: outlineURL)
         status.loadSucceeded()
-        XCTAssertFalse(status.showsOfflineNote)
+        XCTAssertFalse(status.showsOfflineNote(for: outlineURL))
     }
 
     func testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne() {
         var status = GuideOutlineStatus()
-        status.loadFailed(URLError(.notConnectedToInternet))
-        status.loadFailed(URLError(.badServerResponse))
-        XCTAssertFalse(status.showsOfflineNote)
+        status.loadFailed(URLError(.notConnectedToInternet), for: outlineURL)
+        status.loadFailed(URLError(.badServerResponse), for: outlineURL)
+        XCTAssertFalse(status.showsOfflineNote(for: outlineURL))
+    }
+
+    func testTheCameraOutlineNoteDoesNotFollowAnotherPoseOutline() {
+        var status = GuideOutlineStatus()
+        status.loadFailed(URLError(.notConnectedToInternet), for: outlineURL)
+        let other = URL(string: "https://api.test/poses/p2/skeleton.png")!
+
+        XCTAssertTrue(status.showsOfflineNote(for: outlineURL))
+        XCTAssertFalse(status.showsOfflineNote(for: other), "a different pose's outline has not failed")
+        XCTAssertFalse(status.showsOfflineNote(for: nil))
     }
 }
