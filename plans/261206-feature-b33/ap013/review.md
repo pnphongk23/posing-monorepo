@@ -72,9 +72,25 @@ Không có BLOCKER. Có 4 MAJOR, mục nào cũng sửa được ít dòng. Ph�
 - MINOR-9: Kingfisher vẫn giữ ảnh private của tài khoản A sau khi đăng xuất (hero đã có từ trước AP-013; AP-013 thêm cỡ fullscreen). B không xem được qua UI. Hướng sửa: xoá các entry Kingfisher của pose private khi đổi session, hoặc dùng cache namespace riêng cho ảnh private.
 - MINOR-8: bucket created chưa gắn account. Tính đúng chỉ dựa vào việc `clearSavedState` thành công. Hướng sửa (schema đang đóng băng): lưu hash account vào UserDefaults lúc ghi, kiểm lại trước `restoreKeptPoses`.
 
-## Maestro chờ
+## Maestro (device, HEAD 7f5bd0ea)
 
-CHỜ (credential rotation) — các flow đăng nhập bằng tài khoản QA, tạm dừng theo PM; chạy bù khi có mật khẩu mới. E2E env: không nạp. ID chính xác: TC-OFF-003, TC-OFF-004, TC-OFF-010, TC-EXT-001, TC-EXT-005, TC-EXT-008, TC-EXT-010, TC-PAY-023, TC-PAY-025, TC-PAY-030, TC-SAV-002, TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SET-005. Đường màn kết quả: chỉ unit test + checklist trên máy của chủ (docs/qa/test-cases/offline-poses.md).
+Chủ quyết định không đổi mật khẩu QA, nên các flow e2e của AP-013 đã chạy thật (env nạp qua file, không in giá trị). Mỗi flow một lần `run.sh`, cài lại app trước mỗi flow. Log: `maestro-logs/`.
+
+| Flow | Kết quả | Nguyên nhân / ghi chú |
+|---|---|---|
+| TC-OFF-003 | PASS | maestro-logs/TC-OFF-003-created-list-offline.log |
+| TC-OFF-004 | PASS | maestro-logs/TC-OFF-004-created-detail-offline.log |
+| TC-OFF-010 | PASS | maestro-logs/TC-OFF-010-created-never-opened-offline.log |
+| TC-PAY-001 | PASS | trước đó đỏ vì build thiếu key RevenueCat; có key thì xanh |
+| TC-PAY-024 | PASS | như trên |
+| TC-PAY-026 | PASS | như trên |
+| TC-CAM-015 | PASS sau merge main | đỏ trước merge: id cũ, main đã sửa flow (7c3e9c57) |
+| TC-CAM-016 | PASS sau merge main | như trên |
+| TC-CAM-032 | PASS sau merge main | như trên |
+| TC-CAM-014 | FAIL solo | `camera.poseGuide` vẫn hiện sau khi chạm "Show guide": ảnh lỗi cho thấy công tắc vẫn bật. AP-013 không đụng `isPoseGuideVisible`, `CameraGuideAdjust`, `CameraFeature`; flow mới ở main (395b8575). Chưa so với bản main chạy thật. |
+| TC-SAV-001 | FAIL solo | `poses.header.saved` không tìm thấy; id này không có trong mã app ở nhánh nào, flow giống main; AP-013 chỉ đổi `.task` và ghi chú hero của Poses |
+
+Các flow e2e khác ngoài AP-013 (TC-EXT-*, TC-PAY-023/025/030, TC-SAV-002/003/004/010, TC-SET-005) không chạy trong lượt này.
 
 ## Re-review (HEAD d32f42ee)
 
