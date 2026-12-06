@@ -14,25 +14,39 @@ tags: [TC-SAV-031, p1]
     visible:
       id: "poses.first-card"
     timeout: 20000
+# The list is what it should be before the detour: the Saved segment is selected and the saved pose is its row.
+- assertVisible:
+    id: "library.segment.saved"
+    selected: true
+- assertVisible:
+    id: 'saved\.unsave\..*'
 - tapOn:
     id: "poses.first-card"
 - extendedWaitUntil:
     visible:
       id: "poseDetail.saveButton"
     timeout: 20000
-# Stay on the detail well past the 0.35 s grace.
-- scroll
-- scroll
+- assertVisible: "Remove from saved"
+# Stay on the detail for a fixed 2 s, well past the 0.35 s grace. Nothing named like this ever appears, so the
+# optional wait always runs to its timeout and the flow moves on: a plain delay, not a way around a missing screen.
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
 - assertVisible: "Remove from saved"
 - tapOn:
     id: "poseDetail.back"
+# Positive: the Saved segment is still selected and the saved pose is still its row.
 - extendedWaitUntil:
     visible:
       id: "poses.first-card"
     timeout: 20000
-- scroll
-- assertNotVisible:
-    id: 'poses\.card\..*'
+- assertVisible:
+    id: "library.segment.saved"
+    selected: true
 - assertVisible:
     id: 'saved\.unsave\..*'
+# Negative: a catalogue under the Saved segment would carry more cards than the one saved pose.
+- assertNotVisible:
+    id: 'poses\.card\..*'
 - takeScreenshot: saved-after-detail-back
