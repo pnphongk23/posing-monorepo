@@ -75,3 +75,45 @@ Không có BLOCKER. Có 4 MAJOR, mục nào cũng sửa được ít dòng. Ph�
 ## Maestro chờ
 
 CHỜ (credential rotation): TC-OFF-003, TC-OFF-004, TC-OFF-010 — các flow đăng nhập bằng tài khoản QA, tạm dừng theo PM; chạy bù khi có mật khẩu mới. Đường màn kết quả: chỉ unit test + checklist trên máy của chủ (docs/qa/test-cases/offline-poses.md).
+
+## Re-review (HEAD d32f42ee)
+
+**Verdict: APPROVED.** Tất cả MAJOR và MINOR được giao đều đã sửa đúng nguyên nhân. Mỗi chỗ sửa đều có test bắt được hồi quy: mutation log đỏ khi bỏ chỗ sửa. Có 4 MINOR mới (R-a..R-d bên dưới), không chặn merge. Cơ sở: diff `4335dad6..HEAD`, `fix-round.log` (162 focused / 0 fail, 1345 affected / 0 fail; Maestro TC-OFF-001 và 002 PASS trên HEAD cuối), các `mutation-*.log`, `red-minor11.log`. Tôi chỉ đọc code: không build, không chạy sim.
+
+### (1) Từng mục đã giao
+| Mục | Sửa | Test bắt được |
+|---|---|---|
+| MAJOR-1 | Màn kết quả (`AddPoseScreen`) và card Create home (`CreateHomeScreen.loadPose`) đều đi qua `CreatedGuideLoader.loadAndKeep`. Loader lấy epoch trước request, rồi `cacheCreatedGuide`, rồi `keep`. | `testTheSharedLoaderTakesTheEpochBeforeTheRequest`, `…KeepsTheGuideAndMapsIt…`, `…PassesTheServersRefusalThrough`. Đường màn kết quả không có e2e (cần extraction thật); đã đưa vào checklist chủ trong offline-poses.md. Chấp nhận được. |
+| MAJOR-2 | `CreatedPoseArtStore.generation` tăng trong `removeAll` dưới lock; `write(…, generation:)` kiểm lại dưới cùng lock. `SessionScopeCoordinator` gọi `CreatedPoseOffline.removeEverything()`. | `testAPersistThatBeganBeforeAWipeWritesNothing`; mutation-art-generation đỏ. |
+| MAJOR-3 | Prefetch dùng `.cacheOriginalImage` + `.waitForCache` + `requestModifier`, nên `persist` chỉ đọc cache (memory/disk), không tải lại. | `testPrefetchFetchesEachPhotoOnce…` (2 request, không phải 3, cả hai không expensive/constrained), `testPersisting…MakesNoRequest`; mutation-wait-for-cache đỏ. |
+| MAJOR-4 | Đã có test cho keep/restore/persist. TC-OFF-002 bỏ `optional`, chờ `camera.reference.offline`. | `testRestoreRefillsEverySize…WithoutTheNetwork`, `testRestoreLeavesWhatIsStillCachedAlone`, các test persist; `testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading` (presenter giờ `await didLoad`). |
+| MINOR-1 | Whitelist `connectivityCodes`. | `testATlsOrBadReplyFailureIsAnErrorNotOffline` (TLS, cert, badServerResponse, badURL, cannotParse → `.failed`, không phục vụ bản giữ); có cả TLS nằm dưới KingfisherError. |
+| MINOR-2 | Hero dùng `heroFailedOffline`; camera dùng `GuideOutlineStatus`. Note chỉ hiện khi lỗi là lỗi kết nối. | Test status 404/processor/TLS → ẩn; mutation-camera-note đỏ. |
+| MINOR-3 | `performRefresh()` trả `PendingKeep`; ghi cache sau khi `refreshesInFlight` đã giảm. | `testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading`; mutation-refresh-state đỏ. |
+| MINOR-4 | `pose(id:)` và `count()` lọc `ownerAccountId != cache:created`. Cột là `NOT NULL` nên row cũ (`local-device`) không bị rơi. | Có test trong PoseCatalogCreatedBucketTests. |
+| MINOR-6 | Bỏ `Kind.thumbnail`. | Không cần test (chỉ xoá code). |
+| MINOR-7 | `restore` đọc file qua `Task.detached`; `persist` encode và downsample detached. | Có test hành vi; phần thread chỉ kiểm bằng đọc code. |
+| MINOR-10 | (a) `testColdStartThatTheServerRefusesDoesNotRestoreKeptRows`. (c) `testAKeptGuideWithoutASkeletonIsNotShownOffline`. (e) TC-OFF-004 thêm `assertNotVisible poseDetail.offlineNote`. (d) chưa làm, theo disposition "nếu có id dương". | OK |
+| MINOR-11 | `JobDetailCopy.failureTitle(for:)` → "You're offline" chỉ cho copy offline. Thêm TC-OFF-010. | `testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy`; red-minor11 đỏ. |
+
+### (2) Note offline của camera chỉ có Maestro phủ phần wiring view
+Chấp nhận được. Unit test khoá logic phân loại (`GuideOutlineStatus`). Phần còn lại chỉ là `.onFailure` / `.onSuccess` của KFImage gán vào `@State`, và TC-OFF-002 (fixture, không cần tài khoản) chạy trên mỗi lần Maestro. Chính TC-OFF-002 đã bắt được lỗi wiring đầu tiên. Không yêu cầu snapshot/ViewInspector cho build 33. Xem thêm R-c.
+
+### (3) `CreateHomeScreen.loadPose` và `AddPoseScreen.loadGuide` dùng chung loader
+Rủi ro hồi quy thấp.
+- `row.poseId` luôn là pose của job do user tạo.
+- Lỗi vẫn ném lên y như trước (`actionMessage` hoặc trạng thái lỗi cũ), vì `load` không nuốt lỗi: refusal đi xuyên qua.
+- Có thêm một lần ghi DB (epoch-guarded) và `keep`. `restore` có thể làm chậm một chút trước khi trả về, nhưng chỉ khi cache Kingfisher bị thiếu, và việc đọc file chạy detached.
+- Chênh lệch duy nhất về tính đúng: R-a.
+
+### (4) Prefetch chỉ chạy trên Wi-Fi, có `.waitForCache`
+Đã xác minh. `requestModifier` tắt `allowsExpensiveNetworkAccess` và `allowsConstrainedNetworkAccess`; có `.waitForCache` và `.cacheOriginalImage`. Test kiểm cờ trên từng request. Trên 4G/Low Data, prefetch thất bại im lặng: ảnh vẫn hiện online qua KFImage thường, chỉ không có bản offline. Hệ quả nằm ở R-d.
+
+### MINOR mới (không chặn)
+- **R-a. `loadAndKeep` lấy generation của art store sau khi fetch xong.** Code: `CreatedGuideCaching.swift:43` gọi `keep`, và `keep` đọc `store.generation` ở `PoseOfflinePrefetch.swift:176`. Kịch bản: user A mở pose từ màn kết quả hoặc Create home, rồi đăng xuất trong lúc `getGuide` đang chạy. `removeAll` chạy trước, nên `keep` lấy generation mới, và art của A được ghi vào store sau khi đã wipe. DB không bị ảnh hưởng (epoch guard), và B không với tới được qua UI vì không có row. Cùng loại với MAJOR-2 nhưng hẹp hơn nhiều. Sửa: lấy `store.generation` trước `fetch` rồi truyền vào `keep`.
+- **R-b. `.cacheOriginalImage` áp cho mọi target, kể cả guide.** Bản gốc ảnh và skeleton (~vài MB mỗi pose) giờ nằm trong cache Kingfisher, cạnh các bản đã xử lý. Cache đầy nhanh hơn, nên pose offline-ready khác bị đẩy ra sớm hơn. Sửa: chỉ dùng `.cacheOriginalImage` cho URL ảnh, vì ảnh có nhiều cỡ dùng chung; guide chỉ có một target.
+- **R-c. `GuideOutlineStatus` không reset theo URL.** Đổi pose trong camera khi pose trước đang hiện note: note cũ có thể còn hiện trong lúc pose mới tải, hoặc hiện mãi nếu pose mới có `cameraGuideURL == nil` (không có KFImage để gọi `onSuccess`). Sửa: lưu URL vào status, hoặc `.onChange(of: guideURL) { outline = .init() }`.
+- **R-d. Pose private mở trên 4G sẽ không có art bền**, vì prefetch bị chặn nên `persist` không có gì trong cache để cắt. Điều này khớp với quyết định Wi-Fi của PM. Nên ghi thêm vào checklist thiết bị: "pose tự tạo chỉ mở trên 4G sẽ không có ảnh khi offline".
+
+### Còn chờ
+Maestro TC-OFF-003, 004, 010 chờ credential rotation (PM duyệt merge trong lúc chờ). TC-OFF-010 và dòng thêm vào TC-OFF-004 tôi đã đọc và thấy đúng ý, nhưng chưa có lần chạy nào chứng minh.
