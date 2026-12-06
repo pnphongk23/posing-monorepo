@@ -82,3 +82,5 @@ mobile/iosApp/maestro/*.local.env
 
 # python bytecode
 **/__pycache__/
+# Maestro takeScreenshot output written next to run.sh (e2e shots can show the QA account); flows/ and subflows/ are untouched
+mobile/iosApp/maestro/*.png

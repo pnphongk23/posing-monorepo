@@ -5,11 +5,10 @@ tags: [TC-EXT-005, p0, e2e]
 - runFlow: ../subflows/ext-launch.yaml
 - runFlow: ../subflows/ext-sign-in.yaml
 - runFlow: ../subflows/ext-open-add-pose.yaml
-# Fast-fail on a build without the restyle: the hint and the tag chips only exist from 1.1 (18).
-- extendedWaitUntil:
-    visible:
-      id: "addPose.submitHint"
-    timeout: 15000
+# The "Choose a photo" hint only shows while no photo is set (AddPoseScreen submitHint); with the photo
+# picked it is gone. Its presence without a photo is asserted in TC-EXT-008.
+- assertNotVisible:
+    id: "addPose.submitHint"
 - extendedWaitUntil:
     visible:
       id: "addPose.tagsField"

@@ -63,7 +63,9 @@ tags: [TC-EXT-001, p0, e2e]
     visible:
       id: "addPose.title"
     timeout: 10000
-- tapOn: "Back"
+# The form is a sheet now: its own Cancel (top right) closes it; there is no Back button.
+- tapOn:
+    id: "addPose.cancelButton"
 - extendedWaitUntil:
     visible:
       id: "dock.explore"
