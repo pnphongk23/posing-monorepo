@@ -764,7 +764,7 @@ final class PosesAdapterTests: XCTestCase {
     func testTheConfirmationIsSetOnlyAfterTheSavedRowsAreCommitted() async throws {
         let temp = try TempPoseDatabase()
         defer { temp.cleanUp() }
-        let confirmation = RecordingSavedConfirmation { Self.savedRows(in: temp) }
+        let confirmation = RecordingSavedConfirmation(probe: Self.savedRowsProbe(temp))
         let cache = PoseCatalogCacheStore(
             repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
             savedConfirmation: confirmation, accountScope: { "uid-a" }
@@ -783,7 +783,7 @@ final class PosesAdapterTests: XCTestCase {
     func testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved() async throws {
         let temp = try TempPoseDatabase()
         defer { temp.cleanUp() }
-        let confirmation = RecordingSavedConfirmation { Self.savedRows(in: temp) }
+        let confirmation = RecordingSavedConfirmation(probe: Self.savedRowsProbe(temp))
         let cache = PoseCatalogCacheStore(
             repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
             savedConfirmation: confirmation, accountScope: { "uid-a" }
@@ -1581,14 +1581,18 @@ private final class LockedFlag: @unchecked Sendable {
 }
 
 extension PosesAdapterTests {
-    fileprivate static func savedRows(in temp: TempPoseDatabase) -> Int {
-        (try? temp.repository.database.pool.read { db in
-            try Int.fetchOne(
-                db,
-                sql: "SELECT COUNT(*) FROM Pose WHERE status = ?",
-                arguments: [PoseCatalogMapping.savedStatus]
-            )
-        }) ?? 0
+    /// Counts the saved rows straight from the database, so it can run at the moment a flag changes.
+    fileprivate static func savedRowsProbe(_ temp: TempPoseDatabase) -> @Sendable () -> Int {
+        let pool = temp.database.pool
+        return {
+            (try? pool.read { db in
+                try Int.fetchOne(
+                    db,
+                    sql: "SELECT COUNT(*) FROM Pose WHERE status = ?",
+                    arguments: [PoseCatalogMapping.savedStatus]
+                )
+            }) ?? 0
+        }
     }
 }
 
