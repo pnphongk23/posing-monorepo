@@ -24,10 +24,10 @@
 ## File sẽ sửa
 Mới: `Features/Poses/GuestSavedStore.swift` (store + merger + `PoseSessionBookmarkService`).
 Sửa tối thiểu: `PosesFeature.swift` (protocol default, `toggleBookmark`, `SavedPosesScreen` gate, `SavedSurfaceStage.resolve`: khi phiên đã xác định luôn `.list`, camera picker dùng chung nên khách thấy list khách ở chip Saved), `APPoseDetail.swift` (`showsSaveControl`, gate intent), `PoseServiceAdapter.swift` (route guest, overlay, merge trước read; bootstrap dựng service mới), `LibraryScreen.swift` (Saved luôn hiện), `SessionScopeCoordinator.swift` (mồi merge), `CameraFeature.swift` (`CatalogueSavedPosesService` + presentation: bỏ nhánh sign-in), `ContentView`/bootstrap wiring. Không đụng `DatabaseRepositories.swift`.
-Test: `GuestSavedStoreTests`, `GuestSavedMergeTests`, `PoseSessionBookmarkTests`; sửa `APShellTests`, `LibrarySegmentTests`, `APSavedListTests` (gate cờ). Maestro: viết lại SAV-001, thêm 017/018/019/023.
+Test: `GuestSavedStoreTests`, `GuestSavedMergeTests`, `PoseSessionBookmarkTests`; sửa `APShellTests`, `LibrarySegmentTests`, `APSavedListTests` (gate cờ). Maestro: viết lại SAV-001, thêm 017/018/019/023/030 (030: khách lưu → camera picker › Saved thấy pose, chọn được, overlay hiện); cập nhật TC-CAM-033 (hiện gate khách) theo hành vi mới.
 
 ## TC (docs/qa/test-cases/saved-bookmarks.md, TC-SAV-017…027; 001/007 cập nhật)
 017 khách lưu/bỏ lưu · 018 cờ account tắt vẫn lưu · 019 gộp thành công (local rỗng, tài khoản đủ) + pose trùng không nhân đôi · 020 lỗi mạng giữa chừng rồi chạy lại · 021 404 giữ pose ở local, không chặn pose khác · 022 phiên đổi giữa chừng · 023 đăng xuất → Saved trống như khách mới · 024 tài khoản khác nhận bộ của máy · 025 persist qua relaunch/file hỏng · 026 không paywall · 027 khách thấy trạng thái đã lưu ở catalogue.
 
 ## Quyết định của TL (đã duyệt)
-Camera picker khách: hiện list khách qua cùng route `.guest` (sửa ≤ vài dòng; nếu lớn hơn thì giữ gate và báo TL). Không thêm dòng "Đăng nhập để đồng bộ". 404 NOT_FOUND xoá, 404 lạ giữ. Merge không bao giờ DELETE server.
+Camera picker khách: PM chốt BẮT BUỘC hiện list khách qua cùng route `.guest`, không giữ gate dù phải sửa file camera. Không thêm dòng "Đăng nhập để đồng bộ". 404 NOT_FOUND xoá, 404 lạ giữ. Merge không bao giờ DELETE server.

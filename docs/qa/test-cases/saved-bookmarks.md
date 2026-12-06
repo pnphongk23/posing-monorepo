@@ -36,7 +36,7 @@ or on data, `out of scope 1.1` = agreed out of this release.
 Decisions: Save is free (no Premium gate). A guest saves and unsaves on the device and the row appears in
 Library › Saved. For a guest, Save and the Saved segment do **not** depend on the remote `account_enabled`
 flag (the flag only hides sign-in affordances). On sign-in the guest's poses are merged into the account
-(`PUT /api/me/saved/:poseId`, idempotent), then the guest copy is deleted pose by pose, only after the server answers 2xx (network error / 5xx keeps the pose local and retries next time; no pose is ever lost). The server API is unchanged.
+(`PUT /api/me/saved/:poseId`, idempotent), then the guest copy is deleted pose by pose, only after the server answers 2xx (network error / 5xx keeps the pose local and retries next time; no pose is ever lost). One exception (PM): a 404 whose body carries the saved route's `NOT_FOUND` code drops the pose; any other 404 is transient and keeps it. The server API is unchanged.
 Design: `plans/261206-feature-b33/ap014/design.md`.
 
 | ID | Pri | Preconditions | Steps | Expected | Automation |
@@ -54,7 +54,7 @@ Design: `plans/261206-feature-b33/ap014/design.md`.
 | TC-SAV-027 | P1 | guest saved poses | 1. Open Search / Poses catalogue. 2. Open a pose that was saved | The detail shows it as saved ("Remove from saved"), the catalogue row carries the saved flag; one tap removes it | unit: guest ids overlay the community read |
 | TC-SAV-028 | P0 | guest saved A; account has B; the merge PUT is slow or hangs (offline / bad network) | 1. Sign in. 2. Open Library › Saved | The Saved read waits at most `GuestSavedMerger.readWait` (3 s) for the merge, then shows the account list (B) without spinning for the URLSession timeout. A guest store that is empty waits for nothing. When the merge finishes later, the list reloads and also shows A | unit: slow merge → read returns within the wait; merge completes → reload signal and list has A and B; empty store → no wait, no PUT |
 | TC-SAV-029 | P1 | guest saved A; account has B | 1. Sign in (merge succeeds) | The merge only issues `PUT`; it never issues a `DELETE` on the server, and a pose the guest unsaved before signing in is not in the store so it is never sent | unit: recorded calls contain no unsave |
-| TC-SAV-030 | P1 | guest saved a pose; camera picker | 1. Open the camera pose picker, Saved chip | The chip lists the guest's saved poses (same `.guest` route as Library), not the sign-in panel | unit: `SavedSurfaceStage` and `CameraSavedScopePresentation` for a guest |
+| TC-SAV-030 | P0 | guest, saved a pose from its detail | 1. Camera tab, open the pose picker (`camera.pickPose`). 2. Saved chip. 3. Pick the saved pose | The Saved chip lists the guest's saved pose (never the sign-in panel, even with `account_enabled` off), the pick closes the picker and the camera shows that pose's guide overlay | automated: TC-SAV-030-guest-camera-picker-saved.yaml + unit: `SavedSurfaceStage` / `CameraSavedScopePresentation` for a guest, picker read goes through the `.guest` route |
 
 ## Held for dev19 (the unsave fix)
 

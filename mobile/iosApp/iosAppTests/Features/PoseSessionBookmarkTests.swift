@@ -152,6 +152,16 @@ final class PoseSessionBookmarkTests: XCTestCase {
         XCTAssertEqual(page.poses.map(\.isSaved), [false, true], "p2 was saved by this guest, so its detail offers Remove")
     }
 
+    func testGuestCameraPickerSavedChipShowsTheGuestRows() {
+        let rows = [GuestSavedStoreTests.pose("a").saved()]
+        let stage = SavedSurfaceStage.resolve(isSessionResolved: true, isSignedIn: false)
+        XCTAssertEqual(
+            CameraSavedScopePresentation.resolve(stage: stage, state: .loaded(rows), isOffline: false),
+            .rows(rows),
+            "a guest who saved a pose finds it in the camera picker, not a sign-in wall"
+        )
+    }
+
     func testModelAsksTheServiceForSavedEvenWithoutASession() async {
         // The model used to turn a signed-out Saved into the community feed before the service saw it.
         let boundary = SessionBoundary(tokenStorage: EmptyTokenStorage())
