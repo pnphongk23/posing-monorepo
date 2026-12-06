@@ -20,3 +20,9 @@ Design (server and flags unchanged):
 Rules added in review: a Save / Unsave while `accountSavedIDs == nil` leaves it `nil` (a one-id set would claim every other pose is
 unsaved); a read that lands after a Save / Unsave confirmed during the read loses to that confirmed override (the override stays
 first in `savedState`).
+
+Partial cache (AP-014 note): ids taken from the offline Saved catalog may be incomplete after a session change or merge. `savedState`
+only ever uses the set to answer **true** for a member; an absent id falls through to the row (`false` on the community route), so
+absence is never read as "confirmed not saved". When AP-014's "confirmed by the remote in this session" flag is merged, the cache
+fallback of `savedPoseIDs()` is used only while that flag is set or marked as partial, with a unit case: a partial cache shows Remove
+for a member and does not claim anything about the others. TC-SAV-041 belongs to AP-014; AP-018 stays on 035..040.
