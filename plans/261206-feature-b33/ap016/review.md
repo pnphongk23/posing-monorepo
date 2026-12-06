@@ -144,3 +144,33 @@ The new design (decide when the grace runs out, from `surfaceVisible`/`detailVis
 1. R2-MAJOR-1: sync `detailVisible` in `attach` + a unit test through `attach`/token (RED before the fix, GREEN after).
 2. R2-MINOR-2: capture `self` explicitly in `schedule` + the teardown-without-a-reference test (can go in the same commit).
 3. R2-MINOR-1/3: TL decides (guest version of 033/042 now or as a ticket; MINOR-3 to AP-014).
+
+---
+
+# Round 3 — `47bcc26e..58ab7f7a`
+
+Read the code and the evidence; no build or sim run. R2-MINOR-1 (033/042 as guest flows → AP-019) and R2-MINOR-3 (Settings › Saved label → AP-018) are outside this verdict, as the TL decided.
+
+## Verdict: APPROVED
+
+BLOCKER 0 · MAJOR 0 · MINOR 0
+
+## Status of round 2 items
+
+| Item | Status | Basis |
+|---|---|---|
+| R2-MAJOR-1 attach misses a detail already on screen | **Fixed** | `attach` reads `detailVisible = model.hasVisibleDetail` before the `guard` (21339087), so it also re-syncs on every `onAppear` with the same model. `testASurfaceAttachedAfterTheDetailAlreadyAppearedKeepsTheSavedCollection` goes through the real `model.detailAppeared(token:)` → `attach` path; RED fails exactly at `APSavedListTests:1177/1182` (`community` ≠ `saved`, `red-r4-unit-full.log:72-73`), GREEN 45/0. |
+| R2-MINOR-2 restore depends on an implicit capture | **Fixed** | `Task { @MainActor [self] in … }` + a comment (de40e3c8). `testTheRestoreAfterATeardownRunsEvenWhenNothingElseHoldsTheObject` releases the object in a `do {}` scope. |
+| MINOR-2 (round 1) view wiring untested | **Fixed** | `testTheDetailTokenTellsTheSurfaceWhenTheDetailIsUpAndDown` tests the sink `detailVisibilityChanges` → `detailAppeared/Disappeared` through tokens, including the real leave → `.community`. |
+
+## Checked again, no finding
+
+- **Callback order after the sync:** on Back with the surface first, `attach` sees the token still present → `detailVisible = true`; then the detail's `onDisappear` → sink → `false` + a check → the surface is visible, so no restore. With the detail first, the token is already gone → `false`, the surface is visible. Cancelled swipe: the surface's `onAppear` re-syncs to `true` while the detail is still there. All three orders keep `.saved`.
+- **Explicit `[self]`:** the Task holds the object only until the grace ends (or until the next `schedule` cancels it). No lasting cycle, and the view no longer stores a closure.
+- **The two tests that were green in RED** (token order, released object) are guards declared up front, which is right: before the fix the object was already held implicitly through `grace`. The released-object test does go red under the mutation it names: without a strong capture, the only thing holding the object is the local in `do {}` → `deinit` cancels the task → the filter stays `.saved`. A mutation log is not required; it would be nice to have.
+- **Evidence:** GREEN on tip `de40e3c8` (on top of merge 2f2bf016): APSavedListTests 45/0, full unit 1424/0 (`green-r4-full.log`), TC-SAV-031/033/034/042 rc=0. Pre-merge (full 1421/0, every TC-SAV-*/TC-OFF-* rc=0) ran on 2f2bf016, **before** the two round 3 fixes. The fixes only touch `APSavedFilterRestore` (one sync line, one explicit capture) and the 4 AP-016 flows were rerun on the tip, so I accept it. Also, `TC-SAV-013` rc=0 there means **skipped** (manual-ax, "no flow left to run"), not run. `green-summary.md` states this correctly; just don't count it as a pass in the release notes.
+
+## Still open (not blocking)
+
+- Real device: the owner's checklist for a cancelled swipe-back (start the swipe, release halfway, wait 2 s, Back → Saved still has its list).
+- AP-019 (033/042 as guest flows, out of the shared QA account) and AP-018 (label) follow their own tickets.
