@@ -1047,6 +1047,7 @@ final class APSavedListTests: XCTestCase {
         restore.detailAppeared()
         restore.surfaceDisappeared { model.filter = .community }
         restore.surfaceAppeared()
+        restore.detailDisappeared { model.filter = .community }
         try? await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(model.filter, .saved)
 
