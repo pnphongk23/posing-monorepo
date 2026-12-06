@@ -1,0 +1,52 @@
+disk ok: 6519 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/PoseSavedIDsCompositionTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=2 · failures=2 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+2026-12-07 03:03:30.695788+0700 posing[52035:49352248] [Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-07 03:03:30.696023+0700 posing[52035:49352248] [Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-07 03:03:30.698240+0700 posing[52035:49352246] [Default] Error enumerating all transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-07 03:03:30.744046+0700 posing[52035:49352165] AIPOSE_PERF launch_first_paint ms=42 endpoint_source=cache-or-default
+2026-12-07 03:03:31.193311+0700 posing[52035:49352240] [connection] nw_endpoint_flow_failed_with_error [C3 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-07 03:03:31.193360+0700 posing[52035:49352234] [connection] nw_connection_get_connected_socket_block_invoke [C3] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-07 03:03:31.193486+0700 posing[52035:49352234] [Default] TCP Conn 0x6000033264e0 Failed : error 0:50 [50]
+Test Suite 'Selected tests' started at 2026-12-07 03:03:31.205.
+Test Suite 'iosAppTests.xctest' started at 2026-12-07 03:03:31.205.
+Test Suite 'PoseSavedIDsCompositionTests' started at 2026-12-07 03:03:31.205.
+Test Case '-[iosAppTests.PoseSavedIDsCompositionTests testModelBuiltLikeAppFeatureRootReadsTheAccountSavedIDsFromItsService]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PoseDetailSavedStateTests.swift:381: error: -[iosAppTests.PoseSavedIDsCompositionTests testModelBuiltLikeAppFeatureRootReadsTheAccountSavedIDsFromItsService] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Set(["pose-x"]))") - the ids come from the service the model was given
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PoseDetailSavedStateTests.swift:382: error: -[iosAppTests.PoseSavedIDsCompositionTests testModelBuiltLikeAppFeatureRootReadsTheAccountSavedIDsFromItsService] : XCTAssertTrue failed - a saved pose opened from Explore shows Remove from saved
+Test Case '-[iosAppTests.PoseSavedIDsCompositionTests testModelBuiltLikeAppFeatureRootReadsTheAccountSavedIDsFromItsService]' failed (1.131 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsCompositionTests testServiceWithoutASavedIDsAnswerLeavesTheStateUnknown]' started.
+Test Case '-[iosAppTests.PoseSavedIDsCompositionTests testServiceWithoutASavedIDsAnswerLeavesTheStateUnknown]' passed (0.011 seconds).
+Test Suite 'PoseSavedIDsCompositionTests' failed at 2026-12-07 03:03:32.349.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 1.142 (1.143) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-07 03:03:32.349.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 1.142 (1.144) seconds
+Test Suite 'Selected tests' failed at 2026-12-07 03:03:32.349.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 1.142 (1.144) seconds
+2026-12-07 03:03:32.397647+0700 posing[52035:49352165] AIPOSE_PERF endpoint_finalized source=default ms=1696
+2026-12-07 03:03:32.856705+0700 posing[52035:49352246] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+2026-12-07 03:03:32.932806+0700 posing[52035:49352251] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: 94f0a56c-e6d9-4814-91b0-f7a74206320e:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: authorized setTime: 2026-12-06 20:03:31 +0000]
+2026-12-07 03:03:32.933827+0700 posing[52035:49352251] [identity] INFO: ℹ️ Log out called for user
+2026-12-07 03:03:32.938030+0700 posing[52035:49352251] [identity] INFO: ℹ️ Log out successful
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796587414.401097 49352165 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-07 03:04:07.064 xcodebuild[51979:49351649] [MT] IDETestOperationsObserverDebug: 42.347 elapsed -- Testing started completed.
+2026-12-07 03:04:07.064 xcodebuild[51979:49351649] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 03:04:07.064 xcodebuild[51979:49351649] [MT] IDETestOperationsObserverDebug: 42.347 sec, +42.347 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.07_03-03-22-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 129961984 bytes freed

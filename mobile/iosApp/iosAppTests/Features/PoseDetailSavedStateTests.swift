@@ -354,3 +354,45 @@ final class PoseDetailSavedStateCacheSourceTests: XCTestCase {
         XCTAssertEqual(ids.callCount, 2, "once the server answered, the read is done for the session")
     }
 }
+
+/// A service the way the live composition hands it over: it reads the feed and also answers the
+/// account's saved ids, but nobody passes the ids service separately.
+private struct FeedAndSavedIDs: PoseServing, PoseSavedIDsServing {
+    let rows: [NativePose]
+    let ids: Set<String>
+    func poses(query: String?) async throws -> [NativePose] { rows }
+    func pose(id: String) async throws -> NativePose { rows[0] }
+    func savedPoseIDs() async throws -> Set<String> { ids }
+}
+
+/// `AppFeatureRoot` builds `PosesViewModel(service:bookmarkService:boundary:)` for Explore, Create and
+/// Library, never with a saved-ids service, so a model has to find the ids on the service it was handed.
+@MainActor
+final class PoseSavedIDsCompositionTests: XCTestCase {
+    func testModelBuiltLikeAppFeatureRootReadsTheAccountSavedIDsFromItsService() async {
+        let model = PosesViewModel(
+            service: FeedAndSavedIDs(rows: [explorePose("pose-x")], ids: ["pose-x"]),
+            bookmarkService: nil,
+            boundary: nil
+        )
+
+        await model.loadAccountSavedIDs()
+
+        XCTAssertEqual(model.accountSavedIDs, ["pose-x"], "the ids come from the service the model was given")
+        XCTAssertTrue(model.savedState(for: explorePose("pose-x")), "a saved pose opened from Explore shows Remove from saved")
+        XCTAssertFalse(model.savedState(for: explorePose("pose-y")), "a pose the account did not save stays unsaved")
+    }
+
+    func testServiceWithoutASavedIDsAnswerLeavesTheStateUnknown() async {
+        let model = PosesViewModel(
+            service: CommunityFeed(rows: [explorePose("pose-x")]),
+            bookmarkService: nil,
+            boundary: nil
+        )
+
+        await model.loadAccountSavedIDs()
+
+        XCTAssertNil(model.accountSavedIDs, "no ids answer means unknown, never an empty set")
+        XCTAssertFalse(model.savedState(for: explorePose("pose-x")))
+    }
+}
