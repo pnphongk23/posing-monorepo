@@ -1,0 +1,45 @@
+# TC-SAV-034 unsaving the open pose in its detail and going Back leaves an empty Saved list, not the catalogue
+#
+# Signed out and credential-free. Guards the List + NavigationLink selection quirk: a row that disappears while
+# its detail is open must not re-push, pop early or crash.
+appId: ${APP_ID}
+tags: [TC-SAV-034, p1]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+# Still on the detail after the row left the list underneath it.
+- assertVisible:
+    id: "poseDetail.saveButton"
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- assertVisible:
+    id: "library.segment.saved"
+    selected: true
+- assertNotVisible:
+    id: 'saved\.unsave\..*'
+- assertNotVisible:
+    id: 'poses\.card\..*'
+- takeScreenshot: saved-empty-after-unsave-in-detail

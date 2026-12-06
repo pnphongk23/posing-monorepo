@@ -987,6 +987,91 @@ final class APSavedListTests: XCTestCase {
         XCTAssertEqual(model.filter, .community, "the catalogue's collection is back")
     }
 
+    /// The tab is switched while a detail is open: the list never appears again, so the filter would stay on
+    /// the saved collection for the Poses tab. The detail going away with no list coming back is the
+    /// teardown signal, and the restore runs as for any other teardown (the catalogue's collection returns).
+    ///
+    /// Mutation target: ignore `detailDisappeared` and the filter assertion goes red.
+    @MainActor func testSwitchingTabsWhileADetailIsOpenRestoresTheCatalogueFilter() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.detailDisappeared { model.filter = .community }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertEqual(model.filter, .community, "no list came back, so the Poses tab gets its collection back")
+    }
+
+    /// Back pops the detail and shows the list. The two lifecycle callbacks may arrive in either order; in
+    /// both the Saved collection stays.
+    ///
+    /// Mutation target: run the restore without checking that the list is on screen and the filter assertion
+    /// goes red for the detail-first order.
+    @MainActor func testBackFromADetailKeepsTheSavedCollectionInEitherCallbackOrder() async {
+        for listFirst in [true, false] {
+            let server = SavedCollectionServer(ids: ["a"])
+            let model = PosesViewModel(service: server, bookmarkService: server)
+            await APSavedEntry.prepare(model: model)
+
+            let restore = APSavedFilterRestore(grace: 0.02)
+            restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+            if listFirst {
+                restore.surfaceAppeared()
+                restore.detailDisappeared { model.filter = .community }
+            } else {
+                restore.detailDisappeared { model.filter = .community }
+                restore.surfaceAppeared()
+            }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+
+            XCTAssertEqual(model.filter, .saved, "list first: \(listFirst)")
+        }
+    }
+
+    /// After Back the list is no longer covered. Leaving Saved for real from there restores the filter as it
+    /// always did: the detour left nothing behind that would swallow the next teardown.
+    ///
+    /// Mutation target: leave the covered state set after the list reappears and the assertion goes red.
+    @MainActor func testLeavingSavedAfterABackedOutDetailStillRestoresTheCatalogueFilter() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.surfaceAppeared()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(model.filter, .saved)
+
+        restore.surfaceDisappeared(coveredByDetail: false) { model.filter = .community }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .community)
+    }
+
+    /// The pose open in the detail is unsaved there and Back follows: the row is gone from the list and the
+    /// list still holds the saved collection, not the catalogue.
+    ///
+    /// Mutation target: restore while the detail is open and the filter/rows assertions go red.
+    @MainActor func testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList() async {
+        let server = SavedCollectionServer(ids: ["a", "b"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        await APSavedRowUnsave.perform(model.state.rows[0], at: 0, in: model, undo: APSavedUndo())
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        restore.surfaceAppeared()
+        restore.detailDisappeared { model.filter = .community }
+        try? await Task.sleep(nanoseconds: 100_000_000)
+
+        XCTAssertEqual(model.filter, .saved)
+        XCTAssertEqual(model.state.rows.map(\.id), ["b"], "the unsaved row left the list; nothing else changed")
+    }
+
     /// A real teardown does put the Poses tab's collection back.
     ///
     /// Mutation target: stop scheduling the restore and the assertion goes red.

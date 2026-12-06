@@ -1,0 +1,43 @@
+# TC-SAV-033 leaving Saved after a detail detour still returns the Poses tab to the catalogue
+#
+# Signed out and credential-free. The detour (open a saved pose, read it, Back) must leave nothing behind that
+# keeps the shared filter on the saved collection once the person really leaves Saved.
+appId: ${APP_ID}
+tags: [TC-SAV-033, p1]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+# A fixed 2 s on the detail, well past the 0.35 s grace (a plain delay: the named text never appears).
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "saved.unsave.*"
+    timeout: 20000
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+# Explore shows the catalogue, which is more than the one saved pose.
+- assertVisible:
+    id: "poses.first-card"
+- assertNotVisible:
+    id: 'saved\.unsave\..*'
+- takeScreenshot: explore-after-saved-detour

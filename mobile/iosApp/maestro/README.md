@@ -108,6 +108,9 @@ Still requested (flows keep a `TODO(QA-261029-ID)` text selector): `settings.pri
 | TC-SAV-023 | P0 | automated — `flows/TC-SAV-023-signout-hides-account-saved.yaml` (needs `E2E_EMAIL`) |
 | TC-SAV-030 | P0 | automated — `flows/TC-SAV-030-guest-camera-picker-saved.yaml` |
 | TC-SAV-031 | P1 | automated — `flows/TC-SAV-031-saved-detail-back-keeps-list.yaml` |
+| TC-SAV-032 | P1 | unit |
+| TC-SAV-033 | P1 | automated — `flows/TC-SAV-033-saved-detail-back-then-leave.yaml` |
+| TC-SAV-034 | P1 | automated — `flows/TC-SAV-034-unsave-from-detail-then-back.yaml` |
 | TC-SET-001 | P0 | automated — `flows/TC-SET-001-settings-about.yaml` |
 | TC-SET-002 | P1 | manual |
 | TC-SET-003 | P1 | manual |

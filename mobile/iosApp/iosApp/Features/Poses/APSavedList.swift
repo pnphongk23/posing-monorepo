@@ -285,6 +285,13 @@ final class APSavedFilterRestore: ObservableObject {
         schedule(restore)
     }
 
+    /// The list is on screen again (Back, a closed sheet, or a first appearance).
+    func surfaceAppeared() {}
+
+    /// The pushed detail went away. Back brings the list up as well; anything else (the tab was switched
+    /// while the detail was open) takes the whole surface with it.
+    func detailDisappeared(restore: @escaping @MainActor () -> Void) {}
+
     /// The surface is back: the disappearance was a cover, not teardown.
     func cancel() {
         task?.cancel()
