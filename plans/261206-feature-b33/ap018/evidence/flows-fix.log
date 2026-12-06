@@ -1,0 +1,923 @@
+traceability OK (92 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-035-explore-detail-saved
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+  Run flow when "Save pose" is visible... SKIPPED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Assert that "Save pose" is not visible... COMPLETED
+Take screenshot explore-detail-saved... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Assert that "Remove from saved" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-001-saved-signed-out
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-002-saved-list-loaded
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-003-unsave-removes
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+  Run flow when "Save pose" is visible... SKIPPED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)...
+  Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+  Wait for animation to end... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-004-empty-browse
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Repeat 10 times...
+  Tap on (Optional) "Remove from saved"... WARNED
+Repeat 10 times... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that "No saved poses yet" is visible... COMPLETED
+Assert that id: saved.retry is not visible... COMPLETED
+Tap on id: saved.browseCommunity... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-010-unsave-undo
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Copy text from element with id: poses.first-card... COMPLETED
+Run ${output.unsaveT0 = Date.now()}... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.snackbar is visible... COMPLETED
+Run ${console.log("SNACKBAR_LATENCY_MS=" + (Date.now() - output.unsaveT0))}... COMPLETED
+Assert that "${maestro.copiedText}", Below id: saved.back is not visible... COMPLETED
+Tap on id: saved.snackbar.undo... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that "${maestro.copiedText}", id: poses.first-card is visible... COMPLETED
+Assert that id: saved.snackbar.undo is not visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved.retry is not visible... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.snackbar is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that "${maestro.copiedText}", Below id: saved.back is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-017-guest-save-unsave
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Assert that id: paywall\..* is not visible... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Take screenshot guest-saved-list... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-018-guest-save-accounts-off
+Run ../subflows/launch-accounts-off.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=NO})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-off.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Take screenshot guest-saved-accounts-off... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-019-signin-merges-guest
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Repeat 10 times...
+  Tap on (Optional) "Remove from saved"... COMPLETED
+Repeat 10 times... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.browseCommunity... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameB = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses\.card\..*, Index: 0... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameC = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses\.card\..*, Index: 1... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameA = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is not visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Tap on id: poses\.card\..*, Index: 1... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Run flow when "Save pose" is visible...
+  Tap on id: poseDetail.saveButton... COMPLETED
+Run flow when "Save pose" is visible... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA}, Index: 1 is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB}, Index: 1 is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC}, Index: 1 is not visible... COMPLETED
+Take screenshot merged-account-saved... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-023-signout-hides-account-saved
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+  Run flow when "Save pose" is visible... SKIPPED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Take screenshot signed-out-saved-empty... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-030-guest-camera-picker-saved
+Run ../subflows/launch-accounts-off.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=NO})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-off.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.poseGuide is not visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.scope.saved is visible... COMPLETED
+Tap on id: posePicker.scope.saved... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Assert that id: posePicker.saved.signIn is not visible... COMPLETED
+Take screenshot guest-picker-saved... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-031-saved-detail-back-keeps-list
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: poses\.card\..* is not visible... COMPLETED
+Take screenshot saved-after-detail-back... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-033-saved-detail-back-then-leave
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+  Run flow when "Save pose" is visible... SKIPPED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+  Run flow when "Save pose" is visible... SKIPPED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses\.card\..* is visible... COMPLETED
+Assert that id: poses.filter.community is visible... COMPLETED
+Assert that id: poses.filter.saved is not visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Take screenshot explore-after-saved-detour... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-034-unsave-from-detail-then-back
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Assert that id: poses\.card\..* is not visible... COMPLETED
+Take screenshot saved-empty-after-unsave-in-detail... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-042-saved-last-unsave-then-leave
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved.back is visible... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)...
+  Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+  Wait for animation to end... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses\.card\..* is visible... COMPLETED
+Assert that id: poses.filter.community is visible... COMPLETED
+Assert that id: poses.filter.saved is not visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Take screenshot explore-after-last-unsave... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
