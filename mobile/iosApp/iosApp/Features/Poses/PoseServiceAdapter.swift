@@ -279,7 +279,8 @@ final class InMemorySavedConfirmation: SavedConfirmationStoring, @unchecked Send
 }
 
 /// The app's confirmation: it survives a relaunch, so a signed-in cold start still answers Saved from the catalogue.
-struct UserDefaultsSavedConfirmation: SavedConfirmationStoring {
+// UserDefaults is documented as thread-safe.
+struct UserDefaultsSavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
     private let defaults: UserDefaults
     private let key: String
 
