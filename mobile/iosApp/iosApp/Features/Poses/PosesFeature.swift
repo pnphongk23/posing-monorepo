@@ -1040,6 +1040,17 @@ struct PosesScreen: View {
         }
         .background(
             Group {
+                // The collection this screen is on, readable by the UI tests (nothing on screen names it): the
+                // identifier carries the filter, and the element stays selected while it is the shown one.
+                // Debug builds only: a release build would hand VoiceOver an element nobody can use.
+                #if DEBUG
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("poses.filter.\(String(describing: model.filter))")
+                    .accessibilityAddTraits(.isSelected)
+                #endif
+
                 NavigationLink(
                     destination: AddPoseScreen(
                         posesModel: model,

@@ -89,6 +89,11 @@ tags: [TC-SAV-042, p0, e2e]
     visible:
       id: 'poses\.card\..*'
     timeout: 20000
+# The Explore model is back on the collection it had before Saved took the filter (its marker says which).
+- assertVisible:
+    id: "poses.filter.community"
+- assertNotVisible:
+    id: "poses.filter.saved"
 - assertNotVisible:
     id: "saved.browseCommunity"
 - assertNotVisible:
