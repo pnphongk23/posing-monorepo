@@ -86,3 +86,61 @@ What blocks approval: the "is a detail covering the list" flag (`detailCover.ope
 3. Rewrite TC-SAV-033 so it runs through Explore › Settings › Saved and attach a RED log from a mutation. Add the TC for MAJOR-1 (RED on 310c058b, GREEN after the fix).
 4. Record evidence for the cancelled swipe-back (MAJOR-2).
 5. MAJOR-4: either fix it plus a TC, or open a follow-up ticket with the TL's agreement, noted here.
+
+---
+
+# Round 2 — `d005a689..fbf042fa` (+ merge `2f2bf016` of AP-014, `7a632fc2` docs)
+
+Read the code and the evidence (`red-r2b-*.log`, `green-r2-*.log`, `green-r3-unit*.log` 42/0). No build or sim run. Decisions already settled are not reopened: 042 stays as a guard (green on 310c058b), MAJOR-1's red proof is the unit test `APSavedListTests:1088`, and MAJOR-2 is covered by a unit test plus the owner's real-device checklist.
+
+## Verdict: CHANGES_REQUESTED
+
+BLOCKER 0 · MAJOR 1 · MINOR 3
+
+The new design (decide when the grace runs out, from `surfaceVisible`/`detailVisible`; the surface wraps every state including empty; the detail reports itself through the model) is the right direction and closes the root cause of round 1. One item is left: one line plus one unit test.
+
+## Status of round 1 items
+
+| Item | Status | Basis |
+|---|---|---|
+| MAJOR-1 stuck flag after the list unmounts | **Fixed** | "Covered" no longer depends on `APSavedList`; `APSavedSurface` reports appear/disappear for every panel, the detail reports through a token. Note: 042 is green on 310c058b, so my exact repro from round 1 did not happen on iOS 26.1. I accept that decision; the new design removes the dependency anyway. |
+| MAJOR-2 cancelled swipe | **Fixed by design** | `scheduleCheck` (`APSavedList.swift:310`) reads the state when the timer fires; `testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore` (1114). Real device: owner checklist (settled). |
+| MAJOR-3 vacuous 033 | **Fixed** | 033 goes through Settings › Saved (the Explore model) and asserts `poses.filter.community`; the mutation fails exactly on that assert (`red-r2b-flow-033-mutated.log:75`, rc=1). |
+| MAJOR-4 detail re-pushed after the camera | **Fixed in one order only** → see R2-MAJOR-1 |
+| MINOR-1 retain cycle | **Fixed** | No closure stored on a view; `entryFilter` + `weak model` live in `APSavedFilterRestore`; the sink is `[weak self, weak model]`. |
+| MINOR-2 view wiring not tested | **Partial** | The new tests drive the events but still call `restore.detailAppeared()` directly, bypassing `attach` + `PosesViewModel` tokens. That is exactly where R2-MAJOR-1 hides. |
+
+## R2-MAJOR-1 (plausible, confirmed by reading code): `attach(model:)` does not sync detail state that already exists
+
+- Location: `APSavedList.swift:282-289`. `attach` only subscribes to **future** changes from `detailVisibilityChanges` and never reads `model.hasVisibleDetail`. `detailVisible` starts at `false`.
+- Scenario (the same MAJOR-4 path): Library › Saved → detail → Try pose → Camera → Close → `tab = .library` (fresh model, `segment == .saved`). `APResumedDetail` (on `LibraryScreen.onAppear`) pushes the detail straight away → `PoseDetailScreen.onAppear` → `model.detailAppeared(token:)` (`PosesFeature.swift:1615`) → the event goes out **with nobody subscribed yet**. `SessionPresenceModel` resolves asynchronously (`isResolved` starts `false`), so `APSavedSurface` only mounts afterwards. If it mounts while the push is still animating, its `onAppear` → `attach` (detailVisible = false) → `surfaceAppeared`. When the push finishes, its `onDisappear` → `scheduleCheck` → when the timer fires, `!surfaceVisible && !detailVisible` → restore → `filter = .community` → Back shows the catalogue under Saved (`.task` is guarded by `didPrepare`, so Saved is not reloaded).
+- `testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection` (1140) only covers the favourable order (`surfaceAppeared` before `detailAppeared`) and does not go through `attach`, so it stays green.
+- Fix: in `attach`, sync before subscribing: `detailVisible = model.hasVisibleDetail` (also when attaching the same model again, so put it before the `guard`).
+- Test (should be RED today): `model.detailAppeared(token: t)` → `restore.attach(model: model)` → `surfaceAppeared()` → `surfaceDisappeared()` → wait past the grace → `XCTAssertEqual(model.filter, .saved)`; then `model.detailDisappeared(token: t)` → `surfaceAppeared()` → still `.saved`. Add one more case that goes through `attach` + a token for the normal order, so the sink is tested.
+
+## R2-MINOR-1: 033/042 tagged `e2e` on a false premise, so they are skipped in the default run; 042 changes the shared QA account
+
+- 033's comment says "Saved from Settings asks a guest to sign in", but `SavedSurfaceStage.resolve` (`PosesFeature.swift:2245`) always returns `.list` for a guest, and the `settings.saved.row` link has no condition. Because of the `e2e` tag, `run.sh:98` drops both flows when `E2E_EMAIL` is missing (which was the PENDING state from the credential rotation), so the guards for MAJOR-1/3 do not run in the default suite.
+- 042 empties the shared QA account's Saved (up to 8 unsaves) and then saves one pose back. Run in parallel on slot 2 with the same account, other Saved flows will be disturbed.
+- Suggestion: rewrite 033/042 for a guest (`guest-save-first-pose` like 031/034), drop `e2e`. This removes the credentials, the cleanup loop and the shared state.
+
+## R2-MINOR-2: the restore on a real teardown depends on the Task capturing `self` implicitly
+
+- `scheduleCheck` captures `[weak self]`; `APSavedFilterRestore` is only held by the `@StateObject`, and `deinit` cancels the task. The restore still runs after the surface is removed only because the `Task` closure in `schedule` (`APSavedList.swift:300-301`) reads `grace` → it holds `self` strongly until the sleep ends. Hoisting `let ns = …` out of the Task (an innocent refactor) would make `deinit` cancel every teardown restore, and no current test would catch it (every test keeps `restore` alive through the sleep).
+- Fix: capture explicitly (`Task { @MainActor [self] in … }`) plus a comment, and add a test: create `restore` in a `do {}` scope, call `surfaceDisappeared()`, drop the reference, wait → the filter has been restored.
+
+## R2-MINOR-3 (AP-014 territory, pass to its owner): the a11y label on the Settings › Saved row is out of date for guests
+
+- `SettingsScreen.swift:216` reads "Saved poses. Sign in to view" for a guest, but the screen shows the guest's own list (AP-014). VoiceOver says the wrong thing. Not in AP-016's scope; record it for AP-014.
+
+## Answers to the TL's three questions
+
+1. **Detail tokens leaking when the detail is opened from Explore/Search:** I found none. The token is the `PoseDetailScreen`'s `@State`; inserts and removals are idempotent (`Set`), removed in `onDisappear`; the model belongs to the tab and is dropped with the tab on a switch; sign-in is a `.sheet` (no `onDisappear`). Explore/Search details register on the Explore model, but Settings › Saved is never on screen at the same time as an Explore/Search detail (that detail has already popped). Remaining risk: if SwiftUI ever drops an `onDisappear`, `hasVisibleDetail` would get stuck at `true` and Settings › Saved would never restore. I found no path where that happens; after the R2-MAJOR-1 fix (syncing on attach) that dependency is a bit stronger, so keep removal idempotent and do not swap the token on re-render.
+2. **Resetting tag/selection when the row disappears, and re-push after Undo:** correct, no re-push. `onChange` (`APSavedList.swift:1016`) sets `openedPoseID = nil` when the open row leaves, so an Undo (the snackbar only exists on the surface, after Back) or a re-save brings the row back with `selection == nil` and nothing is pushed. Without the reset, the selection would still hold the id and the re-inserted link would push the detail again by itself. Residual risk (not a finding): a re-save **while the detail is still open** gives an inactive link next to a destination pushed by a link that no longer exists; that is expected to be harmless on NavigationStack, but 042 only re-saves at the end through Explore, so this case is not covered.
+3. **AP-014 merge vs Saved for guests:** no semantic conflict. The merge does not touch `APSavedList.swift`; in `PosesFeature.swift` it only lets the `guestSavedMerged` observer reload even while a read is out. Interaction: a merge while Saved is covered by a detail → `load()` → skeleton → `APSavedList` unmounts (`openedPoseID` resets), but `APSavedSurface` wraps every state, so the surface/detail events and the restore are unaffected. The observer only reloads when `filter ∈ {.saved, .all}`; after a teardown the filter is back to `.community`, and MINOR-1 is fixed, so no leaked model fires a ghost reload.
+
+## To get APPROVED
+
+1. R2-MAJOR-1: sync `detailVisible` in `attach` + a unit test through `attach`/token (RED before the fix, GREEN after).
+2. R2-MINOR-2: capture `self` explicitly in `schedule` + the teardown-without-a-reference test (can go in the same commit).
+3. R2-MINOR-1/3: TL decides (guest version of 033/042 now or as a ticket; MINOR-3 to AP-014).
