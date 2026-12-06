@@ -120,6 +120,7 @@ Still requested (flows keep a `TODO(QA-261029-ID)` text selector): `settings.pri
 | TC-SAV-019 | P0 | automated — `flows/TC-SAV-019-signin-merges-guest.yaml` (needs `E2E_EMAIL`) |
 | TC-SAV-023 | P0 | automated — `flows/TC-SAV-023-signout-hides-account-saved.yaml` (needs `E2E_EMAIL`) |
 | TC-SAV-030 | P0 | automated — `flows/TC-SAV-030-guest-camera-picker-saved.yaml` |
+| TC-SAV-041 | P0 | unit — `PosesAdapterTests`; end to end through TC-SAV-019 |
 | TC-SET-001 | P0 | automated — `flows/TC-SET-001-settings-about.yaml` |
 | TC-SET-002 | P1 | manual |
 | TC-SET-003 | P1 | manual |

@@ -497,6 +497,128 @@ final class PosesAdapterTests: XCTestCase {
         XCTAssertEqual(remote.savedCallCount, 1, "a save must not need another fetch")
     }
 
+    // MARK: - Saved rows the server has not confirmed in this session
+
+    /// A catalog whose Saved rows were only written locally (a merge or a save after sign-in): the
+    /// community feed holds every pose, the saved bucket holds just `saved`.
+    private func seedPartialSavedCatalog(
+        _ temp: TempPoseDatabase,
+        ids: [String],
+        saved: [String],
+        cache: PoseCatalogCacheStore
+    ) async throws {
+        let seed = StubPoseRemote()
+        seed.communityItems = try ids.map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        let adapter = PoseAPIServiceAdapter(
+            remote: seed,
+            baseURL: Self.baseURL,
+            filterState: PoseFilterState(),
+            cache: cache
+        )
+        _ = try await adapter.poses(query: nil)
+        let bookmarks = PoseCachingBookmarkService(base: NoopBookmarkService(), cache: cache)
+        for id in saved { try await bookmarks.savePose(poseId: id) }
+    }
+
+    private func savedAdapter(
+        remote: StubPoseRemote,
+        cache: PoseCatalogCacheStore
+    ) -> PoseAPIServiceAdapter {
+        let filterState = PoseFilterState()
+        filterState.filter = .saved
+        return PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: filterState, cache: cache)
+    }
+
+    /// The catalog holds only what a merge wrote locally (A, B); the account also holds C. The Saved read
+    /// must wait for the server instead of answering with the partial copy.
+    func testSavedRowsWrittenLocallyAreNotTheWholeListUntilTheServerConfirmsThem() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        try await seedPartialSavedCatalog(temp, ids: ["a", "b", "c"], saved: ["a", "b"], cache: cache)
+        let remote = StubPoseRemote()
+        remote.savedItems = try ["a", "b", "c"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+
+        let poses = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ["a", "b", "c"])
+        XCTAssertEqual(remote.savedCallCount, 1)
+    }
+
+    /// Same partial catalog with the server unreachable: the rows that are there are shown, nothing crashes.
+    func testUnconfirmedSavedRowsStillAnswerWhenTheServerIsUnreachable() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        try await seedPartialSavedCatalog(temp, ids: ["a", "b", "c"], saved: ["a", "b"], cache: cache)
+        let remote = StubPoseRemote()
+        remote.savedError = URLError(.notConnectedToInternet)
+
+        let poses = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ["a", "b"])
+        XCTAssertTrue(poses.allSatisfy(\.isSaved))
+    }
+
+    /// Once the server has answered in this session the catalog is the whole list: a later read (after a
+    /// bookmark change dropped the memory entry) is served from it without another round trip.
+    func testSavedRowsTheServerConfirmedAreServedWithoutAnotherRead() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let scheduler = ManualPoseRefreshScheduler()
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: scheduler)
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        let adapter = savedAdapter(remote: remote, cache: cache)
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 1)
+
+        try await PoseCachingBookmarkService(base: NoopBookmarkService(), cache: cache).unsavePose(poseId: "a")
+        let poses = try await adapter.poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id), ["b"])
+        XCTAssertEqual(remote.savedCallCount, 1, "a confirmed catalog answers without waiting on the server")
+    }
+
+    /// A session change forgets the confirmation: the next Saved read waits for the server again.
+    func testASessionChangeForgetsWhichSavedRowsTheServerConfirmed() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        let adapter = savedAdapter(remote: remote, cache: cache)
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 1)
+
+        await cache.clearSavedState()
+        let bookmarks = PoseCachingBookmarkService(base: NoopBookmarkService(), cache: cache)
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 2, "the first read after a session change goes to the server")
+        try await bookmarks.unsavePose(poseId: "a")
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 2, "and is confirmed again afterwards")
+    }
+
+    /// An account with three saved poses signs in and saves one more before opening Saved: all four show.
+    func testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        let ids = ["a", "b", "c", "d"]
+        try await seedPartialSavedCatalog(temp, ids: ids, saved: [], cache: cache)
+        await cache.clearSavedState()
+        try await PoseCachingBookmarkService(base: NoopBookmarkService(), cache: cache).savePose(poseId: "d")
+        let remote = StubPoseRemote()
+        remote.savedItems = try ids.map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+
+        let poses = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ids)
+    }
+
     /// Measured cache-first claim: with the network unavailable the catalog hit answers in a
     /// fraction of the time a cold (network-bound) read needs.
     func testOfflineCatalogHitIsFasterThanNetworkMiss() async throws {
