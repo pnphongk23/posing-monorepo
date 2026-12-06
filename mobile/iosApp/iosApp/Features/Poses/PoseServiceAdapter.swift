@@ -681,6 +681,10 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             try await repository.database.pool.write { db in
                 let existing = try PoseCatalogCacheStore.cachedRows(in: db)
                 try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.reset(existing: existing), in: db)
+                try db.execute(
+                    sql: "DELETE FROM Pose WHERE ownerAccountId = ?",
+                    arguments: [PoseCatalogBucket.created.rawValue]
+                )
             }
         } catch {
             // Best effort: a failed clear is healed by the next session change.
@@ -1219,5 +1223,113 @@ enum PoseServiceBootstrap {
                 guest: GuestSavedShared.store
             )
         )
+    }
+}
+
+// MARK: created poses
+
+/// The viewer's own poses, kept in the `cache:created` bucket so Created and the private detail still
+/// work offline. Rows are account-scoped: every write re-checks the session epoch inside its
+/// transaction, and a session change deletes the bucket.
+extension PoseCatalogCacheStore {
+    /// `replacingAll`: `guides` is the server's full list, so created rows it no longer lists are dropped.
+    /// Otherwise the guides are only added or updated.
+    func cacheCreatedGuides(_ guides: [GuidePose], replacingAll: Bool, epoch: UInt64) async -> Bool {
+        await writeCreated(guides, replacingAll: replacingAll, epoch: epoch)
+    }
+
+    func cacheCreatedGuide(_ guide: GuidePose, epoch: UInt64) async -> Bool {
+        await writeCreated([guide], replacingAll: false, epoch: epoch)
+    }
+
+    func cachedCreatedGuide(id: String) async -> GuidePose? {
+        guard let repository = repositoryProvider() else { return nil }
+        let record = try? await repository.database.pool.read { db in
+            try PoseRecord.filter(
+                sql: "poseId = ? AND ownerAccountId = ?",
+                arguments: [id, PoseCatalogBucket.created.rawValue]
+            ).fetchOne(db)
+        }
+        return record.map(Self.guide(from:))
+    }
+
+    func cachedCreatedGuides() async -> [GuidePose] {
+        guard let repository = repositoryProvider() else { return [] }
+        let records = (try? await repository.database.pool.read { db in
+            try PoseRecord
+                .filter(sql: "ownerAccountId = ?", arguments: [PoseCatalogBucket.created.rawValue])
+                .order(Column("createdAt").desc, Column("poseId").asc)
+                .fetchAll(db)
+        }) ?? []
+        return records.map(Self.guide(from:))
+    }
+
+    private func writeCreated(_ guides: [GuidePose], replacingAll: Bool, epoch: UInt64) async -> Bool {
+        guard let repository = repositoryProvider() else { return false }
+        #if DEBUG
+        if let hook = accountScopedWriteHook() { await hook() }
+        #endif
+        let records = guides.map(Self.record(from:))
+        do {
+            return try await repository.database.pool.write { db -> Bool in
+                guard self.isSessionEpochCurrent(epoch) else { return false }
+                let kept = Set(records.map(\.poseId))
+                if replacingAll {
+                    let stale = try String.fetchAll(
+                        db,
+                        sql: "SELECT poseId FROM Pose WHERE ownerAccountId = ?",
+                        arguments: [PoseCatalogBucket.created.rawValue]
+                    ).filter { !kept.contains($0) }
+                    for id in stale { try db.execute(sql: "DELETE FROM Pose WHERE poseId = ?", arguments: [id]) }
+                }
+                for record in records {
+                    // A pose the catalogue already tracks as community or saved keeps that row.
+                    if let existing = try PoseRecord.fetchOne(db, key: record.poseId),
+                       existing.ownerAccountId != PoseCatalogBucket.created.rawValue { continue }
+                    try record.save(db)
+                }
+                return true
+            }
+        } catch {
+            return false
+        }
+    }
+
+    /// The cache's `status` column encodes the saved flag, not the server's pose status (a CHECK limits it
+    /// to `local`/`published`), and a Created pose is never saved: the guide's own status is not stored,
+    /// and reads leave it empty rather than hand the flag back as server data.
+    private static func record(from guide: GuidePose) -> PoseRecord {
+        PoseRecord(
+            poseId: guide.poseId, ownerAccountId: PoseCatalogBucket.created.rawValue, name: guide.name,
+            description: guide.description, tags: jsonString(guide.tags), difficulty: guide.difficulty,
+            bodyParts: jsonString(guide.bodyParts ?? []), status: PoseCatalogMapping.unsavedStatus,
+            originalPath: guide.originalUrl ?? "", skeletonPath: guide.skeletonUrl, thumbnailPath: guide.thumbnailUrl,
+            currentJobId: guide.currentJobId, createdAt: guide.createdAt ?? "", updatedAt: guide.updatedAt ?? ""
+        )
+    }
+
+    private static func guide(from record: PoseRecord) -> GuidePose {
+        GuidePose(
+            poseId: record.poseId, ownerAccountId: nil, name: record.name,
+            description: record.description, tags: strings(fromJSON: record.tags), difficulty: record.difficulty,
+            bodyParts: strings(fromJSON: record.bodyParts), status: "",
+            originalUrl: record.originalPath.isEmpty ? nil : record.originalPath,
+            skeletonUrl: record.skeletonPath, thumbnailUrl: record.thumbnailPath,
+            currentJobId: record.currentJobId,
+            createdAt: record.createdAt.isEmpty ? nil : record.createdAt,
+            updatedAt: record.updatedAt.isEmpty ? nil : record.updatedAt
+        )
+    }
+
+    private static func jsonString(_ values: [String]) -> String {
+        guard let data = try? JSONEncoder().encode(values),
+              let text = String(data: data, encoding: .utf8) else { return "[]" }
+        return text
+    }
+
+    private static func strings(fromJSON text: String) -> [String] {
+        guard let data = text.data(using: .utf8),
+              let values = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return values
     }
 }

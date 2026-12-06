@@ -63,19 +63,22 @@ tags: [TC-EXT-001, p0, e2e]
     visible:
       id: "addPose.title"
     timeout: 10000
-- tapOn: "Back"
+# The form is a sheet now: its own Cancel (top right) closes it; there is no Back button.
+- tapOn:
+    id: "addPose.cancelButton"
+# Jobs now lives in Library > Created (the More menu only holds Settings).
 - extendedWaitUntil:
     visible:
-      id: "poses.more"
+      id: "dock.library"
     timeout: 15000
 - tapOn:
-    id: "poses.more"
+    id: "dock.library"
 - extendedWaitUntil:
     visible:
-      id: "poses.jobs"
+      id: "library.segment.created"
     timeout: 15000
 - tapOn:
-    id: "poses.jobs"
+    id: "library.segment.created"
 - extendedWaitUntil:
     visible:
       id: "jobs.tab.processing"

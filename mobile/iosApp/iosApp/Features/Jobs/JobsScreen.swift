@@ -93,7 +93,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
         self.jobsService = jobsService
         self.posesModel = posesModel
         self._selectedTab = State(initialValue: initialTab)
-        self._detail = StateObject(wrappedValue: JobDetailPresenter { [jobsService] in
+        self._detail = StateObject(wrappedValue: JobDetailPresenter.keepingOffline { [jobsService] in
             try await jobsService.getGuide(id: $0)
         })
         self.onTryPose = onTryPose
@@ -276,7 +276,7 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(AP.Color.warning)
                 .accessibilityHidden(true)
-            Text(JobsCopy.offlineBanner)
+            Text(JobsCopy.offlineBanner(showingKeptPoses: !jobsService.finished.isEmpty))
                 .font(AP.Font.supporting)
                 .foregroundStyle(AP.Color.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -430,6 +430,16 @@ struct JobsScreen<Service: JobsServing & ObservableObject>: View {
                 glyph: "list.bullet.indent",
                 actionIdentifier: "jobs.empty.viewFinished"
             )
+        case .finish where jobsService.isOffline:
+            // Offline with nothing kept says so; "Nothing finished yet" would claim there are none.
+            APEmptyStateView(
+                title: "You're offline",
+                message: JobsCopy.finishedEmptyOfflineMessage,
+                style: .plain,
+                glyph: "wifi.slash"
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("jobs.empty.offline")
         case .finish:
             APEmptyStateView(
                 title: "Nothing finished yet",
@@ -528,7 +538,7 @@ extension JobsScreen where Service == JobsService {
         self.jobsService = jobsService
         self.posesModel = posesModel
         self._selectedTab = State(initialValue: initialTab)
-        self._detail = StateObject(wrappedValue: JobDetailPresenter { [jobsService] in
+        self._detail = StateObject(wrappedValue: JobDetailPresenter.keepingOffline { [jobsService] in
             try await jobsService.getGuide(id: $0)
         })
         self.onTryPose = onTryPose

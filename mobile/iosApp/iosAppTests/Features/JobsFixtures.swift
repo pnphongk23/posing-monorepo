@@ -152,3 +152,19 @@ enum JobsFixtures {
     """
 }
 
+
+extension JobsService {
+    /// A service that keeps nothing on disk: the app default is the shared catalogue database, which a
+    /// test must not read from or write to. Pass `cache:` to exercise the offline copies against a
+    /// temporary store.
+    @MainActor
+    static func isolated(
+        api: PoseAPIService = ServiceLocator.makePoseAPIService(),
+        boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        cache: PoseCatalogCacheStore? = nil,
+        now: @escaping @Sendable () -> Date = { Date() },
+        sleep: @escaping @Sendable (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
+    ) -> JobsService {
+        JobsService(api: api, boundary: boundary, cache: cache, now: now, sleep: sleep)
+    }
+}

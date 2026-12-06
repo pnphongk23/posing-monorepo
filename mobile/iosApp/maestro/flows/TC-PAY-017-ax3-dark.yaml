@@ -5,6 +5,10 @@
 #   xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large     # AX5
 #   … run … then: appearance light, content_size large
 #
+# Manual setup, tag `manual-ax`: `run.sh` never applies or restores these settings, so it skips this flow unless
+# RUN_MANUAL_AX=1 says the setup above was done by hand (otherwise it would pass at the normal size without
+# proving the AX layout). Whoever sets it owns the reset: leaving dark/AX on changes every flow that runs afterwards.
+#
 # Without an account on purpose. The subject of this case is the layout at AX5, and every assertion below is a layout
 # fact: the purchase CTA and the X stay pinned, while the steps, the plan cards, the
 # auto-renew sentence, the "Already Premium? Sign in" link, and the legal row all leave the dock and must stay reachable by scrolling.
@@ -16,7 +20,7 @@
 # unit layout tests (`PaywallScreenLayoutTests` measure AX1/AX3/AX5), and the signed-in CTA copy is covered by
 # TC-PAY-004/012/013.
 appId: ${APP_ID}
-tags: [TC-PAY-017, p2]
+tags: [TC-PAY-017, p2, manual-ax, ax5]
 ---
 - runFlow: ../subflows/pay-launch.yaml
 - runFlow: ../subflows/open-paywall-settings.yaml

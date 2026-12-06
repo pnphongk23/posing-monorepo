@@ -27,6 +27,8 @@ struct CameraReferenceViewer: View {
 
     @State private var urls: CameraReferenceURLs
     @State private var phase: Phase = .loading
+    /// Only a missing connection says "available when you're back online"; a refusal or a broken file keeps its own copy.
+    @State private var failureIsOffline = false
     @State private var reloadToken = 0
     @State private var showsSkeleton = false
     @State private var scale: CGFloat = 1
@@ -126,8 +128,12 @@ struct CameraReferenceViewer: View {
                 let size = result.image.size
                 Task { @MainActor in phase = .loaded(size) }
             }
-            .onFailure { _ in
-                Task { @MainActor in phase = .failed }
+            .onFailure { error in
+                let offline = OfflineFailure.isConnectivity(error)
+                Task { @MainActor in
+                    failureIsOffline = offline
+                    phase = .failed
+                }
             }
             .loadDiskFileSynchronously(false)
             .contentConfigure { image, _ in image.resizable().scaledToFit() }
@@ -165,14 +171,22 @@ struct CameraReferenceViewer: View {
                 .font(.system(size: 36))
                 .foregroundStyle(Color.white.opacity(0.8))
                 .accessibilityHidden(true)
-            Text("Couldn't load the original photo")
-                .font(AP.Font.heading)
-                .foregroundStyle(Color.white)
-                .multilineTextAlignment(.center)
-            Text("Check your connection and try again.")
-                .font(AP.Font.supporting)
-                .foregroundStyle(Color.white.opacity(0.8))
-                .multilineTextAlignment(.center)
+            if failureIsOffline {
+                Text(OfflineCopy.availableWhenOnline)
+                    .font(AP.Font.heading)
+                    .foregroundStyle(Color.white)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("camera.reference.offline")
+            } else {
+                Text("Couldn't load the original photo")
+                    .font(AP.Font.heading)
+                    .foregroundStyle(Color.white)
+                    .multilineTextAlignment(.center)
+                Text("Check your connection and try again.")
+                    .font(AP.Font.supporting)
+                    .foregroundStyle(Color.white.opacity(0.8))
+                    .multilineTextAlignment(.center)
+            }
             Button(action: retry) {
                 Text("Try again")
             }

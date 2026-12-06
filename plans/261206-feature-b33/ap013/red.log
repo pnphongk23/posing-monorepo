@@ -1,0 +1,53 @@
+affected (base main): FULL
+disk ok: 5799 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=229 · failures=4 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.072 (0.074) seconds
+Test Suite 'SupportDestinationsTests' started at 2026-12-06 15:20:45.045.
+Test Case '-[iosAppTests.SupportDestinationsTests testCameraAccessStatusCopy]' started.
+Test Case '-[iosAppTests.SupportDestinationsTests testCameraAccessStatusCopy]' passed (0.001 seconds).
+Test Case '-[iosAppTests.SupportDestinationsTests testDeleteAccountDestinationIsNotAPlaceholder]' started.
+Test Case '-[iosAppTests.SupportDestinationsTests testDeleteAccountDestinationIsNotAPlaceholder]' passed (0.001 seconds).
+Test Case '-[iosAppTests.SupportDestinationsTests testLegalAndSupportDestinationsResolveToHTTPSURLs]' started.
+Test Case '-[iosAppTests.SupportDestinationsTests testLegalAndSupportDestinationsResolveToHTTPSURLs]' passed (0.002 seconds).
+Test Case '-[iosAppTests.SupportDestinationsTests testLegalDestinationsDoNotUseTheUnresolvableHost]' started.
+Test Case '-[iosAppTests.SupportDestinationsTests testLegalDestinationsDoNotUseTheUnresolvableHost]' passed (0.001 seconds).
+Test Case '-[iosAppTests.SupportDestinationsTests testWebURLRejectsNonWebSchemesAndGarbage]' started.
+Test Case '-[iosAppTests.SupportDestinationsTests testWebURLRejectsNonWebSchemesAndGarbage]' passed (0.001 seconds).
+Test Suite 'SupportDestinationsTests' passed at 2026-12-06 15:20:45.051.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'TokenStorageTests' started at 2026-12-06 15:20:45.051.
+Test Case '-[iosAppTests.TokenStorageTests testKeychainRoundTrip]' started.
+Test Case '-[iosAppTests.TokenStorageTests testKeychainRoundTrip]' passed (0.007 seconds).
+Test Case '-[iosAppTests.TokenStorageTests testSessionBoundaryRefreshFailureClears]' started.
+Test Case '-[iosAppTests.TokenStorageTests testSessionBoundaryRefreshFailureClears]' passed (0.001 seconds).
+Test Case '-[iosAppTests.TokenStorageTests testSessionBoundaryRefreshReplacesCredentials]' started.
+Test Case '-[iosAppTests.TokenStorageTests testSessionBoundaryRefreshReplacesCredentials]' passed (0.001 seconds).
+Test Suite 'TokenStorageTests' passed at 2026-12-06 15:20:45.061.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 15:20:45.062.
+	 Executed 229 tests, with 4 failures (0 unexpected) in 2.845 (2.946) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 15:20:45.062.
+	 Executed 229 tests, with 4 failures (0 unexpected) in 2.845 (2.947) seconds
+2026-12-06 15:20:45.366338+0700 posing[86373:46021675] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796545247.077170 46021460 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 15:21:16.908 xcodebuild[84477:46012722] [MT] IDETestOperationsObserverDebug: 230.467 elapsed -- Testing started completed.
+2026-12-06 15:21:16.910 xcodebuild[84477:46012722] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 15:21:16.910 xcodebuild[84477:46012722] [MT] IDETestOperationsObserverDebug: 230.467 sec, +230.467 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_15-17-24-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 127389696 bytes freed
+EXIT 65

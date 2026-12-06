@@ -237,7 +237,11 @@ struct CatalogueCameraLastPoseResolver: CameraLastPoseResolving {
     /// is on disk, so "no catalogue to compare against" is not the same as "nothing to draw".
     static func cachedOutlineExists(_ url: URL) -> Bool {
         if url.isFileURL { return FileManager.default.fileExists(atPath: url.path) }
-        return ImageCache.default.isCached(forKey: url.cacheKey)
+        // The camera caches the overlay under its own downsample processor; a bare-key probe misses it.
+        let probe = { @MainActor in AppImage.isCached(url, points: FullScreenImageTarget.drawSize, contentMode: .fit) }
+        // The processor identifier reads the screen, which only the main actor may; callers here run off it.
+        if Thread.isMainThread { return MainActor.assumeIsolated(probe) }
+        return DispatchQueue.main.sync { MainActor.assumeIsolated(probe) }
     }
 }
 

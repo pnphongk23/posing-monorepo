@@ -163,6 +163,7 @@ enum CameraSafeArea {
 struct CameraCanvas: View {
     @ObservedObject var model: CameraViewModel
     @State private var guideLoading = GuideLoadingTracker()
+    @State private var outline = GuideOutlineStatus()
     /// The reference currently up, if any. A value, not a binding: the canvas only draws it, and a pick is
     /// what changes it.
     let guide: NativePose?
@@ -312,14 +313,27 @@ struct CameraCanvas: View {
         }
     }
 
-    @ViewBuilder
+    /// The outline with its offline note. The note is drawn here, from the canvas's own state, not inside the
+    /// image's failure view: that view is built once when the load fails, before the failure is classified.
     private func guideOverlay(for guide: NativePose) -> some View {
+        ZStack {
+            guideOutline(for: guide)
+            if outline.showsOfflineNote(for: guide.cameraGuideURL) {
+                offlineChip.offset(y: GuideFallbackStyle.chipOffset)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func guideOutline(for guide: NativePose) -> some View {
         let placement = model.guideTransform.applying(guideGestureDelta)
         Group {
             if let url = guide.cameraGuideURL {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
                     .placeholder { loadingStandIn(for: url) }
+                    .onFailure { outline.loadFailed($0, for: url) }
+                    .onSuccess { _ in outline.loadSucceeded() }
                     .onFailureView { noOutlineStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
                     // The extracted pose is line art on a transparent background, so it is drawn as
@@ -356,6 +370,20 @@ struct CameraCanvas: View {
                         lineColor: model.guideLineColor.color,
                         strokeScale: GuideFallbackStyle.strokeScale, size: GuideFallbackStyle.figureSize)
             .opacity(GuideFallbackStyle.opacity)
+    }
+
+    /// The outline could not be loaded: the stick figure stays; when the device is offline a note says the
+    /// real one is not on it yet (an outline opened before is cached and never lands here).
+    private var offlineChip: some View {
+        Group {
+            Text(OfflineCopy.availableWhenOnline)
+                .font(AP.Font.supporting)
+                .foregroundStyle(AP.Color.primaryText)
+                .padding(.horizontal, AP.Space.space12)
+                .padding(.vertical, AP.Space.space8)
+                .background(Capsule().fill(AP.Color.warningSurface))
+                .accessibilityIdentifier("camera.guide.offline")
+        }
     }
 
     /// The camera's permission state on the shared 72 pt panel — one clean accent-tint circle, title, copy
@@ -400,10 +428,31 @@ struct CameraFramingGrid: View {
 }
 
 /// The approved look of the no-outline stand-in: small, thin and faint.
+/// What the camera knows about its outline image's load: the offline note shows only when the load failed
+/// because the device cannot reach the server, never for a broken file or a refused request.
+struct GuideOutlineStatus: Equatable {
+    /// The outline whose load failed for want of a connection; any other outline is not affected by it.
+    private var offlineURL: URL?
+
+    func showsOfflineNote(for url: URL?) -> Bool {
+        url != nil && offlineURL == url
+    }
+
+    mutating func loadFailed(_ error: Error, for url: URL?) {
+        offlineURL = OfflineFailure.isConnectivity(error) ? url : nil
+    }
+
+    mutating func loadSucceeded() {
+        offlineURL = nil
+    }
+}
+
 enum GuideFallbackStyle {
     static let figureSize: CGFloat = 0.5
     static let strokeScale: CGFloat = 0.4
     static let opacity: Double = 0.45
+    /// Where the offline note sits below the centred stick figure.
+    static let chipOffset: CGFloat = 96
 }
 
 /// Which guide URL is still downloading. Keyed by URL, not a flag: when the pose changes mid-load the

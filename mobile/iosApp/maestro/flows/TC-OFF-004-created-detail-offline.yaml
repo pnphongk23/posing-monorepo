@@ -1,0 +1,55 @@
+# TC-OFF-004 a created pose opens from the offline Created list and reaches the camera overlay
+appId: ${APP_ID}
+tags: [TC-OFF-004, p0, e2e]
+---
+- runFlow: ../subflows/ext-launch.yaml
+- runFlow: ../subflows/ext-sign-in.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 15000
+- tapOn:
+    id: "library.segment.created"
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 40000
+# Online: open the pose once, which is what keeps it on the device.
+- tapOn:
+    id: "jobRow.viewPose\\..*"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.use"
+    timeout: 30000
+- tapOn:
+    id: "poseDetail.back"
+- runFlow: ../subflows/offline-relaunch.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 20000
+- tapOn:
+    id: "library.segment.created"
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 20000
+- tapOn:
+    id: "jobRow.viewPose\\..*"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.use"
+    timeout: 20000
+- assertNotVisible: "Couldn't load this pose"
+- assertNotVisible:
+    id: "poseDetail.offlineNote"
+- tapOn:
+    id: "poseDetail.use"
+- extendedWaitUntil:
+    visible:
+      id: "camera.poseGuide"
+    timeout: 20000
+- assertNotVisible:
+    id: "camera.guide.offline"

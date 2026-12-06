@@ -1,0 +1,8 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded
+
+Waiting for flows to complete...
+[Passed] TC-CAM-016-zoom-pills (32s)
+
+1/1 Flow Passed in 32s
+

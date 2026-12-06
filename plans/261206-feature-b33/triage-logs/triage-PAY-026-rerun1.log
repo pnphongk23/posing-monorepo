@@ -1,0 +1,42 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-026-guest-purchase-settings-active
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml...
+  Assert that id: paywall.cta is visible... COMPLETED
+  Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED
+  Assert that id: paywall.plan.annual is visible... COMPLETED
+  Scrolling DOWN until id: paywall.plan.monthly is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible...
+    Assert that ".*not selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Tap on id: paywall.plan.monthly... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible...
+    Assert that ".*not selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Tap on id: paywall.cta... COMPLETED
+  Assert that "Test valid purchase" is visible... COMPLETED
+  Tap on "Test valid purchase"... COMPLETED
+  Assert that "Test valid purchase" is not visible... COMPLETED
+  Run flow when id: postpurchase.invite is visible...
+    Tap on id: postpurchase.invite.notnow... COMPLETED
+  Run flow when id: postpurchase.invite is visible... COMPLETED
+  Run flow when id: paywall.close is visible...
+  Run flow when id: paywall.close is visible... SKIPPED
+  Assert that id: paywall.close is not visible... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml... COMPLETED
+Assert that "Active", id: settings.premium.status is visible... COMPLETED
