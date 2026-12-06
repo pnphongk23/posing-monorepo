@@ -263,19 +263,19 @@ struct PoseCacheKey: Hashable, Sendable {
     }
 }
 
-/// Whether the catalog's Saved rows are the whole list, kept across launches. Set when a full read of the
-/// server's Saved list is committed, cleared by a session change.
+/// Which account the catalog's Saved rows were last confirmed whole for, kept across launches. Set after a full
+/// read of the server's Saved list is committed, cleared before a session change wipes the rows.
 protocol SavedConfirmationStoring: Sendable {
-    func isConfirmed() -> Bool
-    func setConfirmed(_ confirmed: Bool)
+    func confirmedScope() -> String?
+    func setConfirmedScope(_ scope: String?)
 }
 
 final class InMemorySavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
     private let lock = NSLock()
-    private var confirmed = false
+    private var scope: String?
 
-    func isConfirmed() -> Bool { lock.withLock { confirmed } }
-    func setConfirmed(_ confirmed: Bool) { lock.withLock { self.confirmed = confirmed } }
+    func confirmedScope() -> String? { lock.withLock { scope } }
+    func setConfirmedScope(_ scope: String?) { lock.withLock { self.scope = scope } }
 }
 
 enum PoseCachePolicy {
@@ -438,15 +438,18 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     private let now: @Sendable () -> Date
     private let scheduler: any PoseRefreshScheduling
     private let savedConfirmation: any SavedConfirmationStoring
+    private let accountScope: @Sendable () -> String?
 
     init(
         repositoryProvider: @escaping @Sendable () -> PoseRepository?,
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
         savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
+        accountScope: @escaping @Sendable () -> String? = { "account" },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.savedConfirmation = savedConfirmation
+        self.accountScope = accountScope
         self.repositoryProvider = repositoryProvider
         self.freshnessWindow = freshnessWindow
         self.scheduler = scheduler
@@ -458,6 +461,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
         savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
+        accountScope: @escaping @Sendable () -> String? = { "account" },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.init(
@@ -465,6 +469,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             freshnessWindow: freshnessWindow,
             scheduler: scheduler,
             savedConfirmation: savedConfirmation,
+            accountScope: accountScope,
             now: now
         )
     }

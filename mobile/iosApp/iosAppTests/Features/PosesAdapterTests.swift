@@ -1,3 +1,4 @@
+import GRDB
 import XCTest
 @testable import iosApp
 
@@ -733,6 +734,71 @@ final class PosesAdapterTests: XCTestCase {
 
         XCTAssertEqual(poses.map(\.id).sorted(), ["b", "z"])
         XCTAssertEqual(remote.savedCallCount, 2)
+    }
+
+    /// One account's confirmation is never taken for another's, even over the same catalogue.
+    func testAnotherAccountDoesNotInheritTheConfirmation() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = InMemorySavedConfirmation()
+        let accountA = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { "uid-a" }
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        _ = try await savedAdapter(remote: remote, cache: accountA).poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 1)
+
+        let accountB = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { "uid-b" }
+        )
+        _ = try await savedAdapter(remote: remote, cache: accountB).poses(query: nil)
+
+        XCTAssertEqual(remote.savedCallCount, 2, "B waits for the server instead of reusing A's confirmation")
+    }
+
+    /// Confirming writes the rows first and only then the flag, so a crash in between leaves "not confirmed".
+    func testTheConfirmationIsSetOnlyAfterTheSavedRowsAreCommitted() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = RecordingSavedConfirmation { Self.savedRows(in: temp) }
+        let cache = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { "uid-a" }
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+
+        _ = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+
+        XCTAssertEqual(confirmation.events.map(\.scope), ["uid-a"], "one confirmation for the read")
+        XCTAssertEqual(confirmation.events.first?.savedRows, 2, "the saved rows were already in the database")
+    }
+
+    /// Clearing drops the flag first and the rows after, so a crash in between also leaves "not confirmed".
+    func testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = RecordingSavedConfirmation { Self.savedRows(in: temp) }
+        let cache = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { "uid-a" }
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        _ = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+        confirmation.reset()
+
+        await cache.clearSavedState()
+
+        XCTAssertEqual(confirmation.events.map(\.scope), [nil], "the flag is dropped")
+        XCTAssertEqual(confirmation.events.first?.savedRows, 2, "while the rows were still there")
+        XCTAssertNil(confirmation.confirmedScope(), "a sign-out or a deleted account leaves no confirmation behind")
     }
 
     /// Measured cache-first claim: with the network unavailable the catalog hit answers in a
@@ -1510,6 +1576,46 @@ private final class LockedFlag: @unchecked Sendable {
             if done { return false }
             done = true
             return true
+        }
+    }
+}
+
+extension PosesAdapterTests {
+    fileprivate static func savedRows(in temp: TempPoseDatabase) -> Int {
+        (try? temp.repository.database.pool.read { db in
+            try Int.fetchOne(
+                db,
+                sql: "SELECT COUNT(*) FROM Pose WHERE status = ?",
+                arguments: [PoseCatalogMapping.savedStatus]
+            )
+        }) ?? 0
+    }
+}
+
+/// Remembers every change to the confirmation together with how many saved rows the database held at that moment.
+private final class RecordingSavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
+    struct Event: Equatable {
+        var scope: String?
+        var savedRows: Int
+    }
+
+    private let lock = NSLock()
+    private let probe: @Sendable () -> Int
+    private var scope: String?
+    private var log: [Event] = []
+
+    init(probe: @escaping @Sendable () -> Int) { self.probe = probe }
+
+    var events: [Event] { lock.withLock { log } }
+    func reset() { lock.withLock { log = [] } }
+
+    func confirmedScope() -> String? { lock.withLock { scope } }
+
+    func setConfirmedScope(_ scope: String?) {
+        let rows = probe()
+        lock.withLock {
+            self.scope = scope
+            log.append(Event(scope: scope, savedRows: rows))
         }
     }
 }
