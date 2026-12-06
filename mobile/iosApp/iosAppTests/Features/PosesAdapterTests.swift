@@ -1024,6 +1024,50 @@ final class PoseSavedIDsAdapterTests: XCTestCase {
     }
 }
 
+/// Where the saved ids came from, so a cache answer is never taken for the server's.
+final class PoseSavedIDsSourceTests: XCTestCase {
+    private static let baseURL = "https://api.example.com"
+
+    func testServerAnswerIsNotMarkedAsCache() async throws {
+        let remote = StubPoseRemote()
+        remote.savedItems = [try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z")]
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let read = try await adapter.savedPoseIDsRead()
+
+        XCTAssertEqual(read, PoseSavedIDsRead(ids: ["a"], isFromCache: false))
+    }
+
+    func testOfflineCatalogAnswerIsMarkedAsCache() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let online = StubPoseRemote()
+        online.savedItems = [try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z")]
+        let savedFilter = PoseFilterState()
+        savedFilter.filter = .saved
+        let seeded = PoseAPIServiceAdapter(
+            remote: online,
+            baseURL: Self.baseURL,
+            filterState: savedFilter,
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+        _ = try await seeded.poses(query: nil)
+
+        let offline = StubPoseRemote()
+        offline.savedError = URLError(.notConnectedToInternet)
+        let adapter = PoseAPIServiceAdapter(
+            remote: offline,
+            baseURL: Self.baseURL,
+            filterState: PoseFilterState(),
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+
+        let read = try await adapter.savedPoseIDsRead()
+
+        XCTAssertEqual(read, PoseSavedIDsRead(ids: ["a"], isFromCache: true))
+    }
+}
+
 /// Answers `/api/me/saved` page by page from a closure, so a test can shape the pages and a wrong `total`.
 private final class PagedSavedRemote: PoseRemoteFetching, @unchecked Sendable {
     private let lock = NSLock()

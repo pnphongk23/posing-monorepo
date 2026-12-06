@@ -129,6 +129,20 @@ protocol PoseBookmarkServing: Sendable {
 /// opened from Explore asks this instead of trusting the row.
 protocol PoseSavedIDsServing: Sendable {
     func savedPoseIDs() async throws -> Set<String>
+    /// The same read plus where it came from: ids taken from the offline Saved catalog may be incomplete and
+    /// must not stop the next detail from asking the server.
+    func savedPoseIDsRead() async throws -> PoseSavedIDsRead
+}
+
+struct PoseSavedIDsRead: Sendable, Equatable {
+    let ids: Set<String>
+    let isFromCache: Bool
+}
+
+extension PoseSavedIDsServing {
+    func savedPoseIDsRead() async throws -> PoseSavedIDsRead {
+        PoseSavedIDsRead(ids: try await savedPoseIDs(), isFromCache: false)
+    }
 }
 
 extension PoseBookmarkServing {

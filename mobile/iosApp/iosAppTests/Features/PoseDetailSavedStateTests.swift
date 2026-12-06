@@ -293,3 +293,64 @@ final class PoseDetailSavedStateTests: XCTestCase {
         XCTAssertFalse(model.savedState(for: explorePose()), "the read predates the unsave, the unsave wins")
     }
 }
+
+/// Reads that answer from the offline Saved catalog.
+private final class CacheThenRemoteSavedIDs: PoseSavedIDsServing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var cached: Set<String>?
+    private var remote: Set<String> = []
+    private var calls = 0
+
+    init(cached: Set<String>?) { self.cached = cached }
+
+    var callCount: Int { lock.withLock { calls } }
+    func goOnline(ids: Set<String>) { lock.withLock { cached = nil; remote = ids } }
+
+    func savedPoseIDs() async throws -> Set<String> { try await savedPoseIDsRead().ids }
+
+    func savedPoseIDsRead() async throws -> PoseSavedIDsRead {
+        try lock.withLock {
+            calls += 1
+            if let cached { return PoseSavedIDsRead(ids: cached, isFromCache: true) }
+            return PoseSavedIDsRead(ids: remote, isFromCache: false)
+        }
+    }
+}
+
+@MainActor
+final class PoseDetailSavedStateCacheSourceTests: XCTestCase {
+    private func makeModel(_ ids: CacheThenRemoteSavedIDs) -> PosesViewModel {
+        let model = PosesViewModel(service: CommunityFeed(rows: [explorePose()]), savedIDsService: ids)
+        model.filter = .community
+        return model
+    }
+
+    // A partial offline catalog: a member reads saved, nothing is claimed about the others.
+    func testSetFromTheOfflineCatalogOnlyAnswersSavedForItsMembers() async {
+        let model = makeModel(CacheThenRemoteSavedIDs(cached: ["explore-1"]))
+        await model.loadAccountSavedIDs()
+
+        XCTAssertTrue(model.savedState(for: explorePose("explore-1")))
+        XCTAssertFalse(model.savedState(for: explorePose("explore-2")), "absent is not confirmed unsaved: it falls to the row")
+        XCTAssertTrue(model.savedState(for: NativePose(
+            id: "explore-3", name: "x", category: "", imageURL: nil, instructions: [], isSaved: true
+        )), "a row that says saved still reads saved")
+    }
+
+    // Back online, the next detail asks the server again (no force) and the server's set replaces the cache's.
+    func testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers() async {
+        let ids = CacheThenRemoteSavedIDs(cached: ["explore-1"])
+        let model = makeModel(ids)
+        await model.loadAccountSavedIDs()
+        XCTAssertEqual(ids.callCount, 1)
+
+        ids.goOnline(ids: ["explore-2"])
+        await model.loadAccountSavedIDs()
+
+        XCTAssertEqual(ids.callCount, 2, "a cache-sourced set never counts as the session's read")
+        XCTAssertEqual(model.accountSavedIDs, ["explore-2"], "the server's answer replaces the cached ids")
+
+        await model.loadAccountSavedIDs()
+        XCTAssertEqual(ids.callCount, 2, "once the server answered, the read is done for the session")
+    }
+}
