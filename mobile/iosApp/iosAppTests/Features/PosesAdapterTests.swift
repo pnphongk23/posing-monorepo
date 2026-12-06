@@ -685,6 +685,7 @@ final class PosesAdapterTests: XCTestCase {
         let adapter = savedAdapter(remote: remote, cache: cache)
 
         _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(Self.savedRowsProbe(temp)(), 2, "the older list adds b but does not remove the a that was just saved")
         remote.savedItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
         let second = try await adapter.poses(query: nil)
 

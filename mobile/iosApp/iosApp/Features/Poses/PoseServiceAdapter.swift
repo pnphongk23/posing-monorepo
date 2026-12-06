@@ -773,7 +773,11 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
                 // removes its rows) or is skipped here — never commits on the far side of it.
                 guard !accountScoped || self.isSessionEpochCurrent(epoch) else { return false }
                 let existing = try PoseCatalogCacheStore.cachedRows(in: db)
-                try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: fetch, existing: existing), in: db)
+                // A bookmark change that landed after this read began is already in the rows; the read's
+                // list predates it, so it may add rows but must not replace the Saved bucket.
+                var applied = fetch
+                if self.bookmarkMark() != mark { applied.replacesSavedBucket = false }
+                try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: applied, existing: existing), in: db)
                 return true
             }
             if committed, fetch.replacesSavedBucket { confirmSavedAfterCommit(epoch: epoch, mark: mark) }
