@@ -671,6 +671,87 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertEqual(service.finished.count, 2)
     }
 
+    func testCancellingBothOverlappingRefreshesLeavesNoSpinner() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        refreshA.cancel()
+        await refreshA.value
+        refreshB.cancel()
+        await refreshB.value
+
+        XCTAssertNotEqual(service.loadState, .loading, "no refresh is left running, so nothing may keep the spinner on")
+        XCTAssertFalse(service.isOffline)
+    }
+
+    func testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        refreshA.cancel()
+        await refreshA.value
+        XCTAssertEqual(service.loadState, .loading, "B is still on the wire, so the list is still loading")
+
+        MockURLProtocol.answerHeldRequest(at: 1, body: Data(JobsFixtures.extractionJobListJSON.utf8))
+        await refreshB.value
+        XCTAssertEqual(service.loadState, .loaded)
+        XCTAssertEqual(service.finished.count, 2)
+    }
+
+    func testTransientFailureIsNotRetriedAfterTheSessionChanged() async {
+        let calls = Counter()
+        let onTheWire = expectation(description: "first list request on the wire")
+        let proceed = DispatchSemaphore(value: 0)
+        MockURLProtocol.requestHandler = { request in
+            calls.increment()
+            if calls.value == 1 {
+                onTheWire.fulfill()
+                proceed.wait()
+                throw URLError(.networkConnectionLost)
+            }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        while await sessionBoundary.subscriberCountForTests() == 0 { await Task.yield() }
+
+        let refresh = Task { await service.refresh() }
+        await fulfillment(of: [onTheWire], timeout: 5)
+        await sessionBoundary.signOut()
+        while service.loadState != .idle { await Task.yield() }
+        proceed.signal()
+        await refresh.value
+
+        XCTAssertEqual(calls.value, 1, "the previous Account's refresh must not ask the server again")
+        XCTAssertFalse(service.isOffline)
+        XCTAssertTrue(service.finished.isEmpty)
+        XCTAssertEqual(service.loadState, .idle)
+    }
+
     // MARK: - 6c. A transient failure is retried once before it counts as offline
     private func failThenAnswer(_ first: URLError.Code, failures: Int, calls: Counter) {
         MockURLProtocol.requestHandler = { request in

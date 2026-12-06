@@ -67,3 +67,11 @@ Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' 
 
 # Overlapping refresh: cancelled B must not revert A's .loaded
 /Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:669: error: -[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded] : XCTAssertEqual failed: ("loading") is not equal to ("loaded") - a cancelled refresh must not put back the spinner a newer refresh already cleared
+
+# MINOR-1/2/5 (CancellationError test dropped: URLSession never surfaces it, a thrown CancellationError arrives wrapped and is a failure)
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:730: error: -[iosAppTests.JobsServiceTests testCancellationErrorIsNotOfflineAndNotAFailure] : failed - a cancelled refresh is not a load failure
+Test Case '-[iosAppTests.JobsServiceTests testCancellationErrorIsNotOfflineAndNotAFailure]' failed (1.153 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:694: error: -[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner] : XCTAssertNotEqual failed: ("loading") is equal to ("loading") - no refresh is left running, so nothing may keep the spinner on
+Test Case '-[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner]' failed (0.009 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTransientFailureIsNotRetriedAfterTheSessionChanged]' passed (0.002 seconds).
