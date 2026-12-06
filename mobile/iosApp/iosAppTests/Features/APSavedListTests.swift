@@ -1072,6 +1072,84 @@ final class APSavedListTests: XCTestCase {
         XCTAssertEqual(model.state.rows.map(\.id), ["b"], "the unsaved row left the list; nothing else changed")
     }
 
+    // MARK: - Visibility events as the views report them
+
+    /// Saved opened from Settings, one pose, unsaved in its detail: the row list is replaced by the empty
+    /// panel, so `APSavedList` is gone and reports nothing for the rest of the walk. The surface and the detail
+    /// are the only reporters, and leaving Saved afterwards must still hand the catalogue back.
+    ///
+    /// Mutation target: decide "covered" from a flag only the list clears and the last assertion goes red.
+    @MainActor func testLeavingSavedWithTheListUnmountedStillRestoresTheCatalogueFilter() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        let restore = APSavedFilterRestore(grace: 0.02)
+        let toCatalogue: @MainActor () -> Void = { model.filter = .community }
+
+        restore.surfaceAppeared()                       // Settings pushes Saved
+        restore.surfaceDisappeared(restore: toCatalogue) // the row's link pushes the detail
+        restore.detailAppeared()
+        await APSavedRowUnsave.perform(model.state.rows[0], at: 0, in: model, undo: APSavedUndo())
+        // `.empty`: APSavedList is unmounted here, no list event follows.
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "the detail is still open, so the collection stays")
+
+        restore.detailDisappeared(restore: toCatalogue) // Back
+        restore.surfaceAppeared()
+        restore.surfaceDisappeared(restore: toCatalogue) // Back again, to Settings: Saved is really gone
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .community, "Explore gets its catalogue back")
+    }
+
+    /// An edge swipe back that is released early: UIKit shows the list underneath (its `onAppear`) and then
+    /// hides it again (`onDisappear`) while the detail never left.
+    ///
+    /// Mutation target: restore on every surface disappearance and the first assertion goes red.
+    @MainActor func testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore() async {
+        let server = SavedCollectionServer(ids: ["a", "b"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        let restore = APSavedFilterRestore(grace: 0.02)
+        let toCatalogue: @MainActor () -> Void = { model.filter = .community }
+
+        restore.surfaceAppeared()
+        restore.surfaceDisappeared(restore: toCatalogue)
+        restore.detailAppeared()
+        restore.surfaceAppeared()                        // the swipe starts: the list shows through
+        restore.surfaceDisappeared(restore: toCatalogue) // released before the threshold: the detail stays
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "the detail is still on screen")
+
+        restore.detailDisappeared(restore: toCatalogue)  // a real Back later
+        restore.surfaceAppeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "and Back finds the Saved collection")
+    }
+
+    /// Try pose from the detail tears the Library stack down; Close brings the Library back and its own
+    /// resumed-detail link pushes the detail again, without going through a Saved row. Nothing here is a
+    /// row-link event, and the detail still covers the surface.
+    ///
+    /// Mutation target: treat only a row-link push as a cover and the first assertion goes red.
+    @MainActor func testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        let restore = APSavedFilterRestore(grace: 0.02)
+        let toCatalogue: @MainActor () -> Void = { model.filter = .community }
+
+        restore.surfaceAppeared()                        // the Library is back, Saved mounts
+        restore.detailAppeared()                         // the resumed detail is pushed over it
+        restore.surfaceDisappeared(restore: toCatalogue)
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "the detail is open over Saved")
+
+        restore.detailDisappeared(restore: toCatalogue)  // Back
+        restore.surfaceAppeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "Back shows the Saved collection")
+    }
+
     /// A real teardown does put the Poses tab's collection back.
     ///
     /// Mutation target: stop scheduling the restore and the assertion goes red.

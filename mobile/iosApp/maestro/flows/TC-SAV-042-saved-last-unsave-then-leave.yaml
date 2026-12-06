@@ -1,0 +1,96 @@
+# TC-SAV-042 unsaving the last pose in its detail, then leaving Saved, still hands Explore its catalogue
+#
+# Saved opened from Settings uses the Explore tab's own model, so whatever filter it is left on is what Explore
+# shows next. With exactly one saved pose, removing it in its detail empties the collection and the row list
+# is replaced by the empty panel; the later way out (Back x3) must still return Explore to the catalogue.
+appId: ${APP_ID}
+tags: [TC-SAV-042, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# Start from an empty collection (the shared QA account may hold any number of poses), bounded.
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.saved.row"
+- extendedWaitUntil:
+    visible:
+      id: "saved.back"
+    timeout: 25000
+- repeat:
+    while:
+      notVisible:
+        id: "saved.browseCommunity"
+    times: 8
+    commands:
+      - tapOn:
+          id: 'saved\.unsave\..*'
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 25000
+- tapOn:
+    id: "saved.back"
+- extendedWaitUntil:
+    visible:
+      id: "settings.back"
+    timeout: 15000
+- tapOn:
+    id: "settings.back"
+# Exactly one saved pose.
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.saved.row"
+- extendedWaitUntil:
+    visible:
+      id: 'saved\.unsave\..*'
+    timeout: 25000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+# A read well past the old restore timer, then the last pose leaves the collection.
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+- tapOn:
+    id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+# Back x3: detail -> Saved (empty) -> Settings -> Explore.
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- tapOn:
+    id: "saved.back"
+- extendedWaitUntil:
+    visible:
+      id: "settings.back"
+    timeout: 15000
+- tapOn:
+    id: "settings.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: 'poses\.card\..*'
+    timeout: 20000
+- assertNotVisible:
+    id: "saved.browseCommunity"
+- assertNotVisible:
+    id: 'saved\.unsave\..*'
+- takeScreenshot: explore-after-last-unsave

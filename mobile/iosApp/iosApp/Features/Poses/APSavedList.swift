@@ -293,6 +293,15 @@ final class APSavedFilterRestore: ObservableObject {
         }
     }
 
+    /// The surface went off screen. Whether that is a cover or a teardown is decided from what is visible when
+    /// the grace runs out, not from a flag taken now.
+    func surfaceDisappeared(restore: @escaping @MainActor () -> Void) {
+        schedule(restore)
+    }
+
+    /// A pose detail is on screen over the surface, however it was pushed (a row link, the resumed detail).
+    func detailAppeared() {}
+
     /// The list is on screen again (Back, a closed sheet, or a first appearance).
     func surfaceAppeared() {
         coveredByOpenDetail = false

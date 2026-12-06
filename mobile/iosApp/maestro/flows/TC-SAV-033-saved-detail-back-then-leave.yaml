@@ -1,17 +1,25 @@
-# TC-SAV-033 leaving Saved after a detail detour still returns the Poses tab to the catalogue
+# TC-SAV-033 leaving Saved after a detail detour hands Explore its catalogue back
 #
-# Signed out and credential-free. The detour (open a saved pose, read it, Back) must leave nothing behind that
-# keeps the shared filter on the saved collection once the person really leaves Saved.
+# Saved is opened from Settings, which uses the Explore tab's own model: the filter the detour leaves behind is
+# what Explore shows once the person walks back (the Library tab and the dock build fresh models, so a flow that
+# leaves through the dock cannot see a stale filter). Signed in, because Saved from Settings asks a guest to sign in.
 appId: ${APP_ID}
-tags: [TC-SAV-033, p1]
+tags: [TC-SAV-033, p1, e2e]
 ---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
 - runFlow: ../subflows/launch-accounts-on.yaml
-- runFlow: ../subflows/guest-save-first-pose.yaml
-- runFlow: ../subflows/open-library-saved.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# Two saved poses, so the list is still a list after the detour.
+- runFlow: ../subflows/saved-seed.yaml
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.saved.row"
 - extendedWaitUntil:
     visible:
-      id: "poses.first-card"
-    timeout: 20000
+      id: 'saved\.unsave\..*'
+    timeout: 25000
 - tapOn:
     id: "poses.first-card"
 - extendedWaitUntil:
@@ -27,17 +35,25 @@ tags: [TC-SAV-033, p1]
     id: "poseDetail.back"
 - extendedWaitUntil:
     visible:
-      id: "saved.unsave.*"
+      id: 'saved\.unsave\..*'
     timeout: 20000
+# Back x2 more: Saved -> Settings -> Explore.
 - tapOn:
-    id: "dock.explore"
+    id: "saved.back"
+- extendedWaitUntil:
+    visible:
+      id: "settings.back"
+    timeout: 15000
+- tapOn:
+    id: "settings.back"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
     timeout: 20000
-# Explore shows the catalogue, which is more than the one saved pose.
-- assertVisible:
-    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: 'poses\.card\..*'
+    timeout: 20000
 - assertNotVisible:
     id: 'saved\.unsave\..*'
 - takeScreenshot: explore-after-saved-detour
