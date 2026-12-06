@@ -12,6 +12,16 @@ tags: [TC-SAV-002, p1, e2e]
 - runFlow: ../subflows/pay-sign-in.yaml
 - runFlow: ../subflows/open-first-pose.yaml
 # Clean start for this account: an already-saved pose would make the toggle a no-op and the case vacuous.
+# The detail shows the account's real saved state, so a pose a previous run left saved is unsaved first.
+- runFlow:
+    when:
+      visible: "Remove from saved"
+    commands:
+      - tapOn:
+          id: "poseDetail.saveButton"
+      - extendedWaitUntil:
+          visible: "Save pose"
+          timeout: 20000
 - assertVisible: "Save pose"
 - tapOn:
     id: "poseDetail.saveButton"
