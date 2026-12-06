@@ -760,6 +760,31 @@ final class PosesAdapterTests: XCTestCase {
         XCTAssertEqual(remote.savedCallCount, 2, "B waits for the server instead of reusing A's confirmation")
     }
 
+    /// A session whose token names no account has nothing to scope a confirmation to, so none is recorded and
+    /// every Saved read still asks the server.
+    func testASessionThatNamesNoAccountIsNeverConfirmed() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = InMemorySavedConfirmation()
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        let first = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { nil }
+        )
+        _ = try await savedAdapter(remote: remote, cache: first).poses(query: nil)
+        XCTAssertNil(confirmation.confirmedScope())
+
+        let relaunched = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(),
+            savedConfirmation: confirmation, accountScope: { nil }
+        )
+        _ = try await savedAdapter(remote: remote, cache: relaunched).poses(query: nil)
+
+        XCTAssertEqual(remote.savedCallCount, 2, "without an account the catalogue's Saved rows are never taken as the whole list")
+    }
+
     /// Confirming writes the rows first and only then the flag, so a crash in between leaves "not confirmed".
     func testTheConfirmationIsSetOnlyAfterTheSavedRowsAreCommitted() async throws {
         let temp = try TempPoseDatabase()

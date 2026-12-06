@@ -154,11 +154,15 @@ actor GuestSavedMerger {
     /// Lets a Saved or All read go ahead once the merge is done, or after `readWait`, whichever is first.
     func settleBeforeRead() async {
         if inFlight == nil, await store.all().isEmpty { return }
-        let task = await start()
         let seconds = readWait
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             let once = ResumeOnce(continuation)
-            Task { _ = await task.value; once.resume() }
+            Task {
+                // Starting the run can itself wait on an earlier session's run, so it sits inside the race.
+                let task = await self.start()
+                _ = await task.value
+                once.resume()
+            }
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
                 once.resume()
