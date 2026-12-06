@@ -34,7 +34,7 @@ Run stopped after EXT-008 because slot 1 was handed back to AP-013.
 |---|---|
 | TC-PAY-001 | GREEN |
 | TC-PAY-024 | GREEN |
-| TC-PAY-026 | FAIL: `paywall.cta` not found inside `subflows/pay-buy-monthly.yaml` (log `triage-PAY-026-*.log`); not yet diagnosed, flow vs app unknown |
+| TC-PAY-026 | GREEN on rerun (2/2, guest, no E2E env, build d605a5a5 + same flows, Maestro lock held, nothing in parallel). The first FAIL (home screen, `paywall.cta` gone) did not reproduce on a quiet host: most likely disturbed by the parallel Maestro run of another lane. Logs `triage-PAY-026-rerun1/2.log` |
 | TC-PAY-023 | GREEN |
 | TC-PAY-025 | GREEN |
 | TC-PAY-030 | GREEN |

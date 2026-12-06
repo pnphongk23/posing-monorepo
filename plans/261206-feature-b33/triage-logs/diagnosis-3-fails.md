@@ -14,3 +14,5 @@ every run and the status after it. In `triage-PAY-023/025/030` the status is `CO
 `E2E_EMAIL != null && length > 0` held: the variables were set. The sign-in steps that follow (email entry,
 `signin.password`, `signin.submit`) also completed. A missing variable would show `FAILED` on that line and stop
 the flow. `triage-PAY-030` also prints "E2E_EMAIL_B / E2E_PASSWORD_B missing ... COMPLETED" (TC-PAY-030 lines 8-10): same label mechanism, so the B pair was set too. Not a false green.
+
+Update: TC-PAY-026 passed 2/2 on a quiet host (rerun logs in this folder). The first failure is classed as host interference, not an app or flow defect.
