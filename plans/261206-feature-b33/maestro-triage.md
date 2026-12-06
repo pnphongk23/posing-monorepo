@@ -1,0 +1,19 @@
+# Maestro triage for build 33 (12 failing flows)
+
+Source of failures: `ap015/pre-merge.log`. Step A is static (no sim run); flows below marked "edited" are
+unverified until they run on the sim.
+
+| Flow | Class | Evidence | Action |
+|---|---|---|---|
+| TC-PAY-001/023/024/025/026/030 | (b) environment | `PaywallModel.ctaTitle` is "Continue" only once plans load; the CTA was visible but not "Continue", and 024 never saw the Test Store dialog, so the offering never loaded. Debug-Dev gets the RevenueCat Test Store key only from gitignored `mobile/iosApp/Config/Secrets.local.xcconfig` (`Dev-Debug.xcconfig` `#include?`; `docs/qa/purchase-e2e-blockers.md` row 1). The `ai-pose-feat33` worktree had no such file, so the app was built with the placeholder key. | Copied the file from the main checkout (gitignored, not committed). **Needs a rebuild**: the key is baked in at build time. No flow change. |
+| TC-CAM-014 | (a) stale | The eye (`camera.guideToggle`, label "Adjust guide") is now always present, dimmed and disabled with no pose, and opens the guide settings sheet (`camera.guideAdjust`) instead of toggling "Hide/Show pose guide" (`CameraFeature.swift` ~1452, added in `84a8b1db`). | Edited the flow and the TC row: disabled before a pose, enabled after, tap opens `camera.guideAdjust` (`showGuide` row present), Done closes it. |
+| TC-EXT-001/005/008 | (a) stale | The Add pose screen presents the system picker on appear when no photo is set (`AddPoseScreen.swift` onAppear). `addPose.photoPicker` is hidden behind the sheet, so the old "wait for the id, tap it" step times out. The entry is now Create → Choose photo. | New subflow `ext-open-add-pose.yaml` (Create → Choose photo → pick → "Change photo", with the retry); `ext-add-pose-form` uses it. 001 returns to Explore before opening Jobs. 005 starts from the picked photo. 008 cancels the auto-opened picker, asserts the hint, taps the CTA (picker opens again), cancels. Intent unchanged, so TC rows are unchanged. |
+| TC-GAL-022 | (a) stale | Same cause: the form only shows after a photo is picked. | Uses `ext-open-add-pose`, then asserts `addPose.photoPicker` + `addPose.title` and no sign-in prompt. |
+| TC-SAV-001 | (a) stale, **not rewritten** (AP-014) | `poses.header.saved` no longer exists in app code. Saved is now a Library tab segment (`f1098013`) and a Settings row (`settings.saved.row`). The signed-out panel id `saved.signIn` still exists (`APSavedList.swift`). | Rewrite after AP-014 settles where signed-out Saved lives. |
+
+No (c) findings: no flow shows an app bug.
+
+## Step B plan
+- Needs a rebuild of the current branch (the key change only takes effect in a new build). Existing `/tmp/dd-shared` was built without the key.
+- Run order: PAY-001 first (cheapest proof the key fixes it), then PAY-024/026, then 023/025/030 (e2e creds), then CAM-014 and EXT-001/005/008, GAL-022.
+- If any edited flow fails at a step I could not check statically (picker labels, `enabled:` matching on the eye, `camera.guideAdjust.*` ids), fix and rerun that flow only.
