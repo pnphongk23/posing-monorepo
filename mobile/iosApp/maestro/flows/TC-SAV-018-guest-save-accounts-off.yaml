@@ -1,0 +1,17 @@
+# TC-SAV-018 with the remote account flag off, a guest still saves and sees Saved
+#
+# The launch pins the accounts switch off, so the Save control and the Library's Saved segment must not depend
+# on it: both are for a guest on the device.
+appId: ${APP_ID}
+tags: [TC-SAV-018, p0]
+---
+- runFlow: ../subflows/launch-accounts-off.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- assertNotVisible:
+    id: "saved.browseCommunity"
+- takeScreenshot: guest-saved-accounts-off

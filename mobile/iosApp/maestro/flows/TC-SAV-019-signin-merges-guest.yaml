@@ -1,0 +1,47 @@
+# TC-SAV-019 signing in moves the guest's saved poses onto the account
+#
+# The guest saves the catalogue's first pose, then signs in. The same pose in the catalogue now reads as saved
+# (it is on the account), and after signing out the guest copy is empty: it was moved, not duplicated.
+appId: ${APP_ID}
+tags: [TC-SAV-019, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# Saved waits for the merge (at most a few seconds) and then lists the account's poses.
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- takeScreenshot: merged-account-saved
+# The account now holds the pose: the catalogue's first card reads "Remove from saved".
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+# Signed out again: the guest copy was emptied by the merge, and the account's poses are not shown.
+- runFlow: ../subflows/sign-out.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- assertNotVisible:
+    id: "poses.first-card"

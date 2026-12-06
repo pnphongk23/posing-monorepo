@@ -819,6 +819,11 @@ struct PoseAPIServiceAdapter: PoseServing {
     /// session exists. The composition root injects the real `SessionBoundary` check; the default
     /// keeps direct constructions (routing/paging tests) cache-only and session-agnostic.
     var hasSession: @Sendable () async -> Bool = { true }
+    /// What a guest saved on this device. With it attached, a signed-out Saved read answers from the
+    /// device instead of the account route, and catalogue rows show the guest's saves as saved.
+    var guestStore: GuestSavedStore?
+    /// Moves the guest copy onto the account that signed in; Saved and All reads wait for it briefly.
+    var merger: GuestSavedMerger?
 
     init(
         api: PoseAPIService,
@@ -836,6 +841,8 @@ struct PoseAPIServiceAdapter: PoseServing {
         self.pageSize = pageSize
         self.cache = cache
         self.hasSession = hasSession
+        self.guestStore = guestStore
+        self.merger = merger
     }
 
     init(
@@ -854,6 +861,8 @@ struct PoseAPIServiceAdapter: PoseServing {
         self.pageSize = pageSize
         self.cache = cache
         self.hasSession = hasSession
+        self.guestStore = guestStore
+        self.merger = merger
     }
 
     /// Cache-first: with a catalog attached, a read answers from memory/database and only awaits the
@@ -861,13 +870,20 @@ struct PoseAPIServiceAdapter: PoseServing {
     func poses(query: String?) async throws -> [NativePose] {
         let route = PoseAdapterRoute.from(rawValue: filterState.effectiveRawValue)
         let normalizedQuery = PoseCacheKey.normalizedQuery(query)
-        guard let cache, await cacheIsUsable(for: route) else {
-            return try await remoteFetch(route: route, query: normalizedQuery, page: 1, limit: pageSize).poses
+        if let guest = await guestSavedPage(route: route, query: normalizedQuery, offset: 0, limit: pageSize) {
+            return guest.poses
         }
-        let key = PoseCacheKey(route: route, query: normalizedQuery)
-        return try await cache.poses(for: key, baseURL: baseURL) {
-            try await self.remoteFetch(route: route, query: normalizedQuery, page: 1, limit: pageSize).catalogFetch
+        await settleGuestMerge(route: route)
+        let rows: [NativePose]
+        if let cache, await cacheIsUsable(for: route) {
+            let key = PoseCacheKey(route: route, query: normalizedQuery)
+            rows = try await cache.poses(for: key, baseURL: baseURL) {
+                try await self.remoteFetch(route: route, query: normalizedQuery, page: 1, limit: self.pageSize).catalogFetch
+            }
+        } else {
+            rows = try await remoteFetch(route: route, query: normalizedQuery, page: 1, limit: pageSize).poses
         }
+        return await markingGuestSaves(rows, route: route)
     }
     /// Offset-aware window read. Only the first window goes through the offline catalog; later windows
     /// are network-only and are not persisted, so a first-window stale-while-revalidate refresh can
@@ -882,15 +898,65 @@ struct PoseAPIServiceAdapter: PoseServing {
         // Legacy call sites (and the one-shot `poses(query:)` readers) still name the collection with the
         // bundle's slot. Paged readers pass it instead — see the filter overload below.
         let route = PoseAdapterRoute.from(rawValue: filterState.effectiveRawValue)
-        return try await posesPage(route: route, query: query, offset: offset, limit: limit)
+        return try await guestAwarePage(route: route, query: query, offset: offset, limit: limit)
     }
 
     /// The routed window read: the collection is the caller's `filter`, and an account collection without
     /// a session reads as the community feed. That is what stops a signed-out Search from asking
     /// `/api/me/saved` (401) and what stops Search and the camera picker from rerouting each other.
     func posesPage(query: String?, filter: PoseFilter, offset: Int, limit: Int) async throws -> PosePage {
+        let requested = PoseAdapterRoute.from(rawValue: filter.rawValue)
+        if let guest = await guestSavedPage(
+            route: requested, query: PoseCacheKey.normalizedQuery(query), offset: offset, limit: limit
+        ) {
+            return guest
+        }
         let route = await route(for: filter)
-        return try await posesPage(route: route, query: query, offset: offset, limit: limit)
+        return try await guestAwarePage(route: route, query: query, offset: offset, limit: limit)
+    }
+
+    /// One routed window read plus the guest bookkeeping around it: a signed-in Saved or All read first
+    /// lets a pending merge finish (briefly), and a signed-out catalogue read marks the guest's saves.
+    private func guestAwarePage(route: PoseAdapterRoute, query: String?, offset: Int, limit: Int) async throws -> PosePage {
+        if let guest = await guestSavedPage(
+            route: route, query: PoseCacheKey.normalizedQuery(query), offset: offset, limit: limit
+        ) {
+            return guest
+        }
+        await settleGuestMerge(route: route)
+        let page = try await posesPage(route: route, query: query, offset: offset, limit: limit)
+        let marked = await markingGuestSaves(page.poses, route: route)
+        return PosePage(poses: marked, hasMore: page.hasMore, consumed: page.consumed)
+    }
+
+    /// The guest's own Saved list, or `nil` when this read is not one (a session exists, another
+    /// collection, or no device store attached).
+    private func guestSavedPage(route: PoseAdapterRoute, query: String?, offset: Int, limit: Int) async -> PosePage? {
+        guard let guestStore, route == .saved, !(await hasSession()) else { return nil }
+        let window = await guestStore.page(query: query, offset: offset, limit: max(1, limit))
+        return PosePage(
+            poses: window.poses,
+            hasMore: offset + window.poses.count < window.total,
+            consumed: window.poses.count
+        )
+    }
+
+    private func settleGuestMerge(route: PoseAdapterRoute) async {
+        guard let merger, route != .community, await hasSession() else { return }
+        await merger.settleBeforeRead()
+    }
+
+    /// Catalogue rows a signed-out reader sees carry no saved flag from the server; the device knows.
+    private func markingGuestSaves(_ rows: [NativePose], route: PoseAdapterRoute) async -> [NativePose] {
+        guard let guestStore, route != .saved, !rows.isEmpty, !(await hasSession()) else { return rows }
+        let ids = Set(await guestStore.all().map(\.id))
+        guard !ids.isEmpty else { return rows }
+        return rows.map { row in
+            guard ids.contains(row.id) else { return row }
+            var saved = row
+            saved.isSaved = true
+            return saved
+        }
     }
 
     /// The collection this read may use. `.saved` and `.all` carry the account's saved rows, so without a
@@ -1137,14 +1203,20 @@ enum PoseServiceBootstrap {
             baseURL: baseURL,
             filterState: filterState,
             cache: cache,
-            hasSession: { await ServiceLocator.sessionBoundary.hasStoredSession() }
+            hasSession: { await ServiceLocator.sessionBoundary.hasStoredSession() },
+            guestStore: GuestSavedShared.store,
+            merger: GuestSavedShared.merger
         )
         return PoseServiceBundle(
             service: service,
             filterState: filterState,
-            bookmarkService: PoseCachingBookmarkService(
-                base: PoseAPIBookmarkService(api: api),
-                cache: cache
+            bookmarkService: PoseSessionBookmarkService(
+                isSignedIn: { await ServiceLocator.sessionBoundary.hasStoredSession() },
+                account: PoseCachingBookmarkService(
+                    base: PoseAPIBookmarkService(api: api),
+                    cache: cache
+                ),
+                guest: GuestSavedShared.store
             )
         )
     }

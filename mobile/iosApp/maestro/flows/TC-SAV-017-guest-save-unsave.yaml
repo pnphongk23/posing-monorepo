@@ -1,0 +1,38 @@
+# TC-SAV-017 a guest saves and unsaves a pose on the device
+#
+# Signed out and credential-free. Save never asks to sign in or to pay, the pose is the row in Library › Saved,
+# and saving it again from the detail removes the row and brings the empty state back.
+appId: ${APP_ID}
+tags: [TC-SAV-017, p0]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- assertNotVisible:
+    id: 'paywall\..*'
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- assertNotVisible:
+    id: "saved.browseCommunity"
+- takeScreenshot: guest-saved-list
+# Unsave from the detail of that row: the list is empty again.
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- assertNotVisible:
+    id: "poses.first-card"

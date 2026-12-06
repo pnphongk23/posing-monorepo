@@ -15,12 +15,12 @@ enum LibrarySegment: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Created follows the extraction flag; Saved follows the account flag (it is the signed-in
-    /// collection); Shots is the device's own gallery and is always there.
+    /// Created follows the extraction flag. Saved is always there: a guest keeps saves on the device, so
+    /// the remote account flag does not hide it. Shots is the device's own gallery.
     static func visible(extractEnabled: Bool, accountEnabled: Bool) -> [LibrarySegment] {
         allCases.filter { segment in
             switch segment {
-            case .saved: return accountEnabled
+            case .saved: return true
             case .created: return extractEnabled
             case .shots: return true
             }

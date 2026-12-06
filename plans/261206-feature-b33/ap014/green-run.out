@@ -1,0 +1,14 @@
+extension of a type outside the repo in mobile/iosApp/iosApp/Features/Poses/GuestSavedStore.swift (Name): running FULL
+affected (base main): FULL
+disk ok: 4323 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+  slot 2: free
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = CF871F97-1789-4490-B3E3-0B5EFA39F23F
+ios-verify: build slot 2 acquired (no wait; sim CF871F97-1789-4490-B3E3-0B5EFA39F23F, DerivedData /tmp/dd-shared-2)
+build-for-testing: scheme Dev → /tmp/dd-shared-2 (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST SUCCEEDED · executed=1296 · failures=0 · simulator=CF871F97-1789-4490-B3E3-0B5EFA39F23F · slot=2 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-2-test.log
+ios-verify: OK
+ios-verify: dead app containers (CF871F97-1789-4490-B3E3-0B5EFA39F23F): 127934464 bytes freed
+exit=0

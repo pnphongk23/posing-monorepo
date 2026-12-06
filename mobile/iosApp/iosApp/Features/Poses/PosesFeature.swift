@@ -274,6 +274,7 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     private let scope: SessionScope?
     private var searchTask: Task<Void, Never>?
     private var debounceNanoseconds: UInt64 = 350_000_000
+    private var mergeObserver: AnyCancellable?
 
     init(
         service: any PoseServing,
@@ -291,6 +292,14 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         // Held weakly by the scope, so a throwaway instance (this model is rebuilt inside `body`)
         // neither leaks nor starts its own observer.
         scope?.adopt(self)
+        // A Saved or All list read while the guest merge was still out reads again once it lands.
+        mergeObserver = NotificationCenter.default.publisher(for: .guestSavedMerged)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.filter == .saved || self.filter == .all else { return }
+                if case .loading = self.state { return }
+                Task { await self.load() }
+            }
     }
 
     convenience init(
@@ -520,7 +529,10 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         switch filter {
         case .community:
             return .community
-        case .saved, .all:
+        case .saved:
+            // Signed out, the service answers Saved from the device (the guest's own list).
+            return .saved
+        case .all:
             guard let boundary else { return filter }
             return await boundary.hasStoredSession() ? filter : .community
         }
@@ -679,7 +691,7 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         // save completed still has `isSaved == false` and would otherwise send a second save.
         let shouldSave = !savedState(for: pose)
         do {
-            if shouldSave { try await service.savePose(poseId: pose.id) }
+            if shouldSave { try await service.savePose(pose: pose) }
             else { try await service.unsavePose(poseId: pose.id) }
             guard await isCurrentSession(ticket) else { return .discarded }
             bookmarkError = nil
@@ -1810,10 +1822,10 @@ struct PoseDetailScreen: View {
 
     private static let heroCardCornerRadius: CGFloat = NeoChromeTokens.radiusLarge
 
-    /// Saving needs an account: a pose is only shown as saved once the server confirmed it, so this
-    /// never flips local state up front and never invents a save for a missing bookmark service.
+    /// A pose is only shown as saved once the save was confirmed (by the server for an account, by the
+    /// device store for a guest), so this never flips local state up front and never invents a save
+    /// for a missing bookmark service.
     private func toggleBookmark() async {
-        guard AppConfig.shared.isAccountFeatureEnabled else { return }
         let intent = PoseDetailSaveGate.intent(
             hasStoredSession: await boundary.hasStoredSession(),
             hasBookmarkService: model.bookmarkService != nil,
@@ -2170,7 +2182,8 @@ enum SavedSurfaceStage: Equatable {
 
     static func resolve(isSessionResolved: Bool, isSignedIn: Bool) -> SavedSurfaceStage {
         guard isSessionResolved else { return .resolvingSession }
-        return isSignedIn ? .list : .signInRequired
+        // A guest has the device's own list, so a resolved session is always a list.
+        return .list
     }
 
     /// Tone of the shared state card this stage renders on its own; `nil` hands off to the list,
@@ -2220,21 +2233,17 @@ struct SavedPosesScreen: View {
     }
 
     var body: some View {
-        if AppConfig.shared.isAccountFeatureEnabled {
-            VStack(spacing: 0) {
-                if showsHeader { header }
-                body(by: stage)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(AP.Color.background)
-            .neoHiddenNavigationBar()
-            .task { session.start() }
-            // A successful sign-in flips `SessionPresenceModel` through the boundary's `.signedIn`
-            // event, which mounts the list and loads it — no explicit resume needed here.
-            .signInPrompt($pendingSignIn)
-        } else {
-            EmptyView()
+        VStack(spacing: 0) {
+            if showsHeader { header }
+            body(by: stage)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(AP.Color.background)
+        .neoHiddenNavigationBar()
+        .task { session.start() }
+        // A successful sign-in flips `SessionPresenceModel` through the boundary's `.signedIn`
+        // event, which mounts the list and loads it — no explicit resume needed here.
+        .signInPrompt($pendingSignIn)
     }
 
     // MARK: header (F1)

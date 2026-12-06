@@ -1,11 +1,16 @@
-# TC-SAV-001 signed-out Saved asks to sign in
+# TC-SAV-001 a guest sees an empty Saved list, not a sign-in wall
+#
+# Build 33: Saved is a local list for a guest. Nothing saved means the empty state with its browse action.
 appId: ${APP_ID}
 tags: [TC-SAV-001, p0]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.header.saved"
-- assertVisible:
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- assertNotVisible:
     id: "saved.signIn"
+- assertNotVisible:
+    id: "poses.first-card"

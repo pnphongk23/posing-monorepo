@@ -1,0 +1,32 @@
+# Saves the catalogue's first pose from its detail and returns to the list. Starts on Explore, signed out or
+# in. Idempotent: the control reads "Save pose" until the pose is saved, so an already-saved pose is not
+# toggled off. A guest save never opens a sign-in prompt, so the flow asserts the saved state, not a screen.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Save pose"
+    commands:
+      - tapOn:
+          id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- assertNotVisible:
+    id: "signin.emailEntry"
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
