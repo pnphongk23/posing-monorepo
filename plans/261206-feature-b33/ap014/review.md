@@ -267,3 +267,107 @@ Chỉ `PUT`. Không đường nào của merge gọi DELETE. Unsave/save khi đ�
 - Unit: 178 tests, 0 failures (`green-round2-test.log`): PosesAdapterTests, PosesPaginationTests, PoseSessionBookmarkTests, SessionScopeCoordinatorTests, GuestSavedMergeTests, GuestSavedStoreTests, PoseCatalogCreatedBucketTests, FeatureStateTests, PosesSessionBoundaryTests, PoseOfflinePrefetchTests.
 - Mutation (`mutation-round2-test.log`, mutated source not committed, restored): removing `forgetSavedConfirmation()` turns `testSavingAPoseTheCatalogueDoesNotHoldForgetsTheConfirmation` red (PosesAdapterTests.swift:736, :737); removing the `bookmarkMark() != mark` condition turns `testAReadThatStartedBeforeABookmarkChangeDoesNotConfirmTheCatalogue` red at :688 (database keeps both `a` and `b`). No third test failed.
 - Maestro on the fixed build, one run each, all exit 0 (`round2-maestro/`): TC-SAV-003, 004, 010, 019, 023, 030, TC-OFF-001, 002, 003, 004, 010. Screenshots: `round2-after-pose-detail.jpg`, `round2-019-final.jpg`.
+
+## Round 3 (Reviewer Opus, 6fccd907..dfd26bfc)
+
+Phạm vi: fix `cc339a34`, `08dec14c`, `ecf1fe21`, `80724792`; test `f45c07c0`, `7ff55cbd`, `2900dc24`; RED `028be722`; evidence `dfd26bfc`.
+Chỉ đọc code, test và log. Không build, không chạy sim. Ảnh jpg không soát, chỉ dựa vào assert trong log Maestro.
+
+### Verdict: APPROVED (0 BLOCKER, 0 MAJOR, 3 MINOR)
+
+MAJOR R2-1 đã sửa đúng. R2-2..R2-5 sửa đúng và có test bắt được lỗi. Còn lại 2 race hẹp quanh đọc cũ (R3-1, R3-2), không mất dữ liệu,
+tự lành ở lần refresh sau. Bằng chứng mutation còn thiếu một phần (R3-3). Không có mục nào chặn build 33.
+Gate pre-merge vẫn phải có: full suite, và chạy lại TC-SAV-002.
+
+### Đối chiếu R2
+
+| Mục | Kết luận |
+|---|---|
+| R2-1 | OK. Cờ lưu trong `UserDefaults`, giá trị là `sub` của token (`PoseServiceAdapter.swift:281-297, 507-512`). `isSavedConfirmed` so cờ với `sub` hiện tại và với `sessionEpoch` (`:588-593`). Cold start đã đăng nhập đọc từ DB rồi refresh nền. Có test `testSavedRowsTheServerConfirmedAreStillTrustedAfterARelaunch`, fail ở RED (`savedCallCount` 2≠1). Cách lấy `sub` giống `AddPoseConsentStore.accountID`, chỗ đó đã có test. |
+| R2-2 | OK. `start()` đã vào trong Task của cuộc đua (`GuestSavedStore.swift:157-170`). Test giữ PUT, đổi generation, đặt `readWait: 0.05`: ở RED test fail vì timeout 2 s. |
+| R2-3 | OK, nhưng còn R3-1/R3-2. `persist` hạ `replacesSavedBucket` khi mark lệch (`:776-779`). Cờ chỉ được set khi mark không đổi (`:604-609`). Bản đọc cũ không được giữ trong memory (`:539, :558, :844`). |
+| R2-4 | OK. `replacesSavedBucket: savedRead != nil` (`:1272`). Test All với saved timeout, fail ở RED. |
+| R2-5 | OK. Có test, và mutation (bỏ `forgetSavedConfirmation()`) làm test đỏ ở `:736-737`. |
+| R2-6 | (a) Chặng sign-out đã có `XCTAssertEqual(calls.count, 1)` sau 50 lần `Task.yield()`. Vẫn dựa vào thời gian nhưng đủ dùng. (b) `red-round2-failures.txt` liệt kê đủ 11 lỗi. (c) Full suite **vẫn chưa chạy**: `green-round2-test.log` chỉ có 178 test chọn lọc. Đúng luật TDD (full suite để tới lúc merge), nhưng là điều kiện của gate pre-merge. |
+
+Quyết định TL đã chốt (cờ theo `sub`, thứ tự ghi/xoá, xoá tài khoản qua 401 → `clearSavedState`): không mở lại. Code khớp cả ba.
+Thứ tự đúng ở `persist` (commit xong mới `confirmSavedAfterCommit`, `:783`) và ở `clearSavedState` (`resetSessionEpochAndConfirmation` chạy trước transaction xoá, `:801`).
+
+### (1) `UserDefaultsSavedConfirmation` và `@unchecked Sendable`
+
+An toàn. Đây là `struct` chỉ có 2 `let` (`defaults`, `key`), không có state nào thay đổi được. `UserDefaults` thread-safe theo tài liệu.
+`@unchecked` chỉ cần vì SDK không đánh dấu `UserDefaults` là `Sendable`. `InMemorySavedConfirmation` có `var scope`, nhưng được `NSLock` bảo vệ.
+Hai hàm của cờ đều được gọi bên trong `lock` của cache store, cùng với `accountScope()`. `accountScope()` đọc Keychain qua `KeychainTokenStorage`.
+Storage này có lock riêng, cache trong RAM sau lần đọc đầu tiên, và không bao giờ gọi ngược lại cache store, nên không có deadlock.
+Chi phí là 1 lần `SecItemCopyMatching` mỗi lần launch, chạy trong lúc giữ lock. Chấp nhận được.
+
+### (2) Còn đường nào thay bucket bằng dữ liệu cũ
+
+Thay **bucket** thì không còn đường nào:
+- Đọc `.saved` lúc chưa xác nhận: hạ cờ replace khi mark lệch.
+- Đọc từ mạng khi DB trống: hạ cờ replace khi mark lệch.
+- Refresh nền `scheduleRefresh`: dùng mark chụp lúc `poses(for:)` bắt đầu, nên mọi thay đổi bookmark từ trước khi lên lịch đều được tính.
+- Route `.all` trang 1: cùng đi qua `persist`. Saved lỗi thì không replace.
+- Các trang sau là `networkOnly`. `writeCreated` không đụng hàng saved. Community replace chỉ hạ hàng saved xuống bucket saved, không xoá.
+- Merge khách đi qua `PoseCachingBookmarkService`, nên cũng tăng mark.
+
+Nhưng "chỉ upsert" vẫn ghi dữ liệu cũ theo chiều ngược lại (R3-1). Ngoài ra, chỗ kiểm tra mark để giữ memory không nguyên tử (R3-2).
+
+### (3) Mutation log có đủ không
+
+Chỉ đủ một phần.
+- `mutation-round2-test.log` là **một** lần chạy với 2 mutation cùng lúc. Log không ghi diff của source đã sửa.
+  Mỗi test đỏ trỏ đúng một đường, nên vẫn quy được lỗi về từng mutation. Mutation này chứng minh được R2-3 (điều kiện trong `persist`) và R2-5.
+- RED chứng minh R2-1, R2-2, R2-4, và chứng minh 2 test thứ tự ghi/xoá có kiểm tra. Nhưng 2 test thứ tự đỏ ở RED vì chưa nối cờ
+  (`events == []`), chứ không phải vì sai thứ tự. Đọc code thì test vẫn bắt được đảo thứ tự: probe đọc qua một connection khác của pool WAL,
+  nên nếu cờ được set trong transaction thì probe chỉ thấy 0 hàng. Có điều chưa có run nào chứng minh việc này.
+- Chưa mutate: guard memory `bookmarkMark() == mark` (`ecf1fe21`; đọc code thì `testAReadThatStarted…` sẽ đỏ), guard mark trong
+  `confirmSavedAfterCommit`, guard mark trong `scheduleRefresh` (không có test nào chạy refresh nền khi có bookmark đổi giữa chừng),
+  và chỗ so `sub` (`testAnotherAccount…` phủ được).
+- Xem R3-3.
+
+### MINOR
+
+**R3-1. Đọc cũ đi cùng một lần unsave làm pose sống lại trong catalogue** (`PoseServiceAdapter.swift:776-780, 352-356`).
+Khi mark lệch, `persist` chỉ bỏ phần replace. Các write nguồn `.saved` vẫn được upsert với `status = saved`.
+- Kịch bản: Saved đã được xác nhận và đang mở, refresh nền (`scheduleRefresh`) đã gửi đi. User bỏ lưu X.
+  Server xử lý GET trước DELETE, nên danh sách trả về vẫn có X.
+- `handleBookmarkChange(X, false)` xoá hoặc hạ hàng X. Sau đó refresh về, mark lệch → upsert X lại là saved.
+- Cờ xác nhận vẫn còn, vì không ai xoá nó. Vậy lần đọc Saved kế tiếp trả từ DB và **X hiện lại**. Lần refresh sau mới sửa.
+- Không mất dữ liệu, server đúng. Trước `80724792` cũng bị như vậy (khi đó là full replace), nên đây không phải regression.
+  Nhưng chiều save đã sửa còn chiều unsave thì chưa.
+- Fix: khi mark lệch, bỏ các write `.saved` của những pose đã đổi bookmark kể từ mark. Cách gọn hơn: bỏ toàn bộ write `.saved` của lần đọc đó,
+  vì không có cờ nào được set và lần đọc sau sẽ hỏi lại.
+- Test: xác nhận `[a, x]` → `scheduleRefresh` với remote giữ `[a, x]` → `handleBookmarkChange("x", false)` → chạy refresh → đọc Saved
+  phải ra `[a]`.
+
+**R3-2. Kiểm tra mark rồi mới ghi memory, 2 bước không nguyên tử. `handleBookmarkChange` cũng xoá memory trước rồi mới tăng mark**
+(`:539, :558, :844` so với `:643-644`).
+- Đọc: `bookmarkMark() == mark` (lấy lock) → `store(memoryEntry:)` (lấy lock lần nữa).
+- Bookmark: `invalidateSavedSensitiveEntries()` → `noteBookmarkChange()`.
+- Chuỗi xen kẽ: đọc vượt kiểm tra → bookmark xoá memory → đọc ghi entry cũ → bookmark tăng mark. Kết quả là entry cũ coi như "fresh" trong 300 s.
+  Lần reload ngay sau toggle (`PosesViewModel`) trả đúng entry này, thiếu pose vừa lưu.
+- Cửa sổ chỉ cỡ micro-giây, giữa 2 lần lấy lock trên 2 thread, nên mức độ thấp.
+- Fix: tăng mark và xoá memory trong **cùng một** lần lấy lock. Bên đọc thì gộp thành `storeIfUnchanged(entry, key, mark)`, kiểm tra và ghi trong 1 lần lấy lock.
+  Không cần test race, chỉ cần soát code.
+
+**R3-3. Bằng chứng chưa trọn.**
+- Mutation: chạy riêng từng mutation và lưu diff của source đã sửa vào log.
+  Thêm mutation cho guard memory (`ecf1fe21`), guard mark của `confirmSavedAfterCommit`, và đảo thứ tự ghi/xoá cờ.
+- TC-SAV-002 chưa chạy lại sau fix R2-1, dù vòng 2 đã yêu cầu. SAV-019 đã chạy lại và PASS.
+- Full suite chưa chạy sau 2 vòng fix trong cache dùng chung của AP-013.
+- Không có flow hay test nào cho ca "cold start, remote treo", tức test (3) của R2-1. Unit test relaunch đã phủ đường cache-first, nên mục này để tham khảo.
+
+### Ghi chú (không tính)
+
+- `confirmSavedAfterCommit` đọc `sub` **lúc commit**, không phải lúc bắt đầu đọc. Có thể xảy ra chuỗi sau: đổi thẳng A → B mà không sign-out,
+  token B đã lưu nhưng fan-out `clearSavedState` chưa chạy, và đúng lúc đó một lần đọc của A commit.
+  Khi đó cờ = B nằm trên các hàng của A, rồi bị `clearSavedState` xoá ngay sau.
+  Chỉ còn lại nếu app crash đúng trong cửa sổ mili-giây đó. Muốn chặt hơn thì chụp `sub` cùng lúc với epoch và chỉ confirm khi `sub` không đổi.
+- Thứ tự "crash-safe" đúng với crash của app. Với mất nguồn, SQLite (WAL) và cfprefsd không đảm bảo thứ tự lẫn nhau. Có thể bỏ qua.
+
+### Maestro (`round2-maestro/summary.txt`)
+
+PASS (exit 0, không có bước FAILED, chỉ SKIPPED nhánh điều kiện): TC-SAV-003, 004, 010, 019, 023, 030, TC-OFF-001, 002, 003, 004, 010.
+SAV-019 assert A, B, C đều hiện sau merge. Không thấy giá trị env nào trong log, chỉ có tên biến.
+Thiếu: TC-SAV-002 chạy lại (R3-3).
