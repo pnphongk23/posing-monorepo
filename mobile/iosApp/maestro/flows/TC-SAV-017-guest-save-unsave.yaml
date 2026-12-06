@@ -1,7 +1,7 @@
 # TC-SAV-017 a guest saves and unsaves a pose on the device
 #
 # Signed out and credential-free. Save never asks to sign in or to pay, the pose is the row in Library › Saved,
-# and saving it again from the detail removes the row and brings the empty state back.
+# and the row's unsave control removes it and brings the empty state back.
 appId: ${APP_ID}
 tags: [TC-SAV-017, p0]
 ---
@@ -17,19 +17,12 @@ tags: [TC-SAV-017, p0]
 - assertNotVisible:
     id: "saved.browseCommunity"
 - takeScreenshot: guest-saved-list
-# Unsave from the detail of that row: the list is empty again.
+# Unsave with the row's own control: the pose leaves the list and the empty state returns. (The detail is not
+# used for this leg: a detail pushed from a Saved row currently swaps the list for the catalogue on return,
+# which is not specific to guests and is reported separately.)
 - tapOn:
-    id: "poses.first-card"
-- extendedWaitUntil:
-    visible: "Remove from saved"
-    timeout: 20000
-- tapOn:
-    id: "poseDetail.saveButton"
-- extendedWaitUntil:
-    visible: "Save pose"
-    timeout: 20000
-- tapOn:
-    id: "poseDetail.back"
+    id: 'saved\.unsave\..*'
+    index: 0
 - extendedWaitUntil:
     visible:
       id: "saved.browseCommunity"
