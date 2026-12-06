@@ -624,6 +624,7 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         savedIDsRead = nil
         savedIDsReadToken &+= 1
         accountSavedIDs = nil
+        accountSavedIDsFromCache = false
         bookmarkRequests.removeAll()
         bookmarkRequestsInFlight = []
         unavailablePoseIDs.removeAll()
@@ -698,6 +699,8 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// The account's saved pose ids, `nil` until a read answered for this session. Only ever used to answer
     /// "saved" for a member: an id it does not hold is unknown, not confirmed unsaved.
     @Published private(set) var accountSavedIDs: Set<String>?
+    /// The ids came from the offline Saved catalog, so the next call still asks the server.
+    private var accountSavedIDsFromCache = false
     private var savedIDsRead: Task<Void, Never>?
     private var savedIDsReadToken: UInt64 = 0
 
@@ -707,15 +710,18 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         guard let savedIDsService else { return }
         let ticket = await beginSessionRequest()
         if !force {
-            if accountSavedIDs != nil { return }
+            if accountSavedIDs != nil, !accountSavedIDsFromCache { return }
             if let reading = savedIDsRead { return await reading.value }
         }
         savedIDsReadToken &+= 1
         let token = savedIDsReadToken
         let read = Task { @MainActor [weak self] in
-            let ids = try? await savedIDsService.savedPoseIDs()
+            let answer = try? await savedIDsService.savedPoseIDsRead()
             guard let self, token == self.savedIDsReadToken, await self.isCurrentSession(ticket) else { return }
-            if let ids { self.accountSavedIDs = ids }
+            if let answer {
+                self.accountSavedIDs = answer.ids
+                self.accountSavedIDsFromCache = answer.isFromCache
+            }
             self.savedIDsRead = nil
         }
         savedIDsRead = read

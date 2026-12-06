@@ -954,7 +954,12 @@ extension PoseAPIServiceAdapter: PoseSavedIDsServing {
     /// A failed read answers from the offline Saved catalog when it holds rows; with none the error
     /// propagates, because an unknown answer must never read as "nothing saved".
     func savedPoseIDs() async throws -> Set<String> {
-        guard await hasSession() else { return [] }
+        try await savedPoseIDsRead().ids
+    }
+
+    /// `isFromCache` marks ids taken from the offline Saved catalog, which may be incomplete.
+    func savedPoseIDsRead() async throws -> PoseSavedIDsRead {
+        guard await hasSession() else { return PoseSavedIDsRead(ids: [], isFromCache: false) }
         var ids = Set<String>()
         do {
             for page in 1...Self.savedIDsMaxPages {
@@ -962,10 +967,10 @@ extension PoseAPIServiceAdapter: PoseSavedIDsServing {
                 ids.formUnion(data.poses.map(\.id))
                 if data.poses.isEmpty || page * Self.savedIDsPageLimit >= data.total { break }
             }
-            return ids
+            return PoseSavedIDsRead(ids: ids, isFromCache: false)
         } catch {
             if let cached = await cache?.cachedSavedPoses(baseURL: baseURL) {
-                return Set(cached.map(\.id))
+                return PoseSavedIDsRead(ids: Set(cached.map(\.id)), isFromCache: true)
             }
             throw error
         }
