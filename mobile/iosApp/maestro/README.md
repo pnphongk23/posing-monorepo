@@ -13,6 +13,19 @@ Run Maestro with the working directory **outside the repo** unless `SHOTS_DIR` i
 PNG per flow into that directory): a `takeScreenshot` with a bare name lands in the current directory, which is
 how 19 run screenshots ended up inside `maestro/` and had to be moved out.
 
+### Requirements for the guards (`run.sh` runs them first)
+`check-traceability.sh` calls `check-flow-isolation.py`, which needs **python3 with PyYAML**. Install it with
+`python3 -m pip install pyyaml`; check with `python3 -I -c 'import yaml'`. Without it the guard prints
+`check-flow-isolation: PyYAML is required (python3 -m pip install pyyaml)`, exits 1, and `run.sh` stops before any
+flow runs (a missing dependency never reads as a pass). Note that `/usr/bin/python3` (Xcode's) has no PyYAML; use the
+python3 first on PATH that has it. `check-flow-isolation-selftest.sh` (fixtures, no simulator) runs inside the
+traceability check; `run-selftest.sh` (stub maestro/simctl) is run by hand after changing `run.sh`.
+
+### Tags that keep a flow out of a run
+`e2e` needs `E2E_EMAIL` (skipped without it); `stale` never runs; `manual-ax` (with `ax3` or `ax5`) needs the
+simulator set to dark mode and that text size by hand, and runs only as `RUN_MANUAL_AX=1 run.sh <UDID> <one flow>`
+once `run.sh` reads that state back from `simctl ui` (a different size, or two sizes in one run, exits 5 / 6).
+
 Flows need network (server catalogue). Saved/Account cases stay pending until `account_feature` is on in the server config.
 
 ## Selectors
