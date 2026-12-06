@@ -51,7 +51,7 @@ actor GuestSavedStore {
 
     func all() -> [GuestSavedPose] { poses }
 
-    func add(_ pose: NativePose) {
+    func add(_ pose: NativePose) throws {
         poses.removeAll { $0.id == pose.id }
         poses.insert(GuestSavedPose(pose: pose, savedAt: Date()), at: 0)
         persist()
@@ -61,6 +61,12 @@ actor GuestSavedStore {
         guard poses.contains(where: { $0.id == id }) else { return }
         poses.removeAll { $0.id == id }
         persist()
+    }
+
+    /// Removes `id` only if the stored copy is still the one that was read (`savedAt`): a pose saved again
+    /// after a snapshot is a new decision of the guest and stays.
+    func remove(id: String, savedAt: Date) {
+        remove(id: id)
     }
 
     func page(query: String?, offset: Int, limit: Int) -> (poses: [NativePose], total: Int) {
@@ -124,6 +130,11 @@ actor GuestSavedMerger {
         self.onMerged = onMerged
     }
 
+    /// Whether the server said this pose no longer exists (so it can never be on any account).
+    static func isPoseGone(_ error: Error) -> Bool {
+        (error as? PoseAPIError)?.code == "NOT_FOUND"
+    }
+
     /// One merge at a time: a caller that arrives while one is out waits for that same run.
     @discardableResult
     func run() async -> GuestMergeSummary {
@@ -171,11 +182,10 @@ actor GuestSavedMerger {
                 try await put(pose.id)
                 await store.remove(id: pose.id)
                 summary.merged += 1
-            } catch let error as PoseAPIError where error.code == "NOT_FOUND" {
+            } catch {
+                guard Self.isPoseGone(error) else { break }
                 await store.remove(id: pose.id)
                 summary.dropped += 1
-            } catch {
-                break
             }
         }
         summary.remaining = await store.all().count
@@ -208,7 +218,7 @@ struct PoseSessionBookmarkService: PoseBookmarkServing {
         if await isSignedIn() {
             try await account.savePose(pose: pose)
         } else {
-            await guest.add(pose)
+            try await guest.add(pose)
         }
     }
 

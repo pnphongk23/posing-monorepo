@@ -48,7 +48,7 @@ final class PoseSessionBookmarkTests: XCTestCase {
     func testGuestUnsaveRemovesFromTheDeviceOnly() async throws {
         let api = SpyBookmarkService()
         let store = makeStore()
-        await store.add(GuestSavedStoreTests.pose("a"))
+        try! await store.add(GuestSavedStoreTests.pose("a"))
         let service = PoseSessionBookmarkService(isSignedIn: { false }, account: api, guest: store)
 
         try await service.unsavePose(poseId: "a")
@@ -70,17 +70,121 @@ final class PoseSessionBookmarkTests: XCTestCase {
         XCTAssertEqual(ids, [], "an account's save is never copied to the guest's device")
     }
 
-    func testSignedOutAfterAnAccountSaveShowsNoAccountPose() async throws {
+    func testSignedInSaveOrUnsaveRetiresTheGuestCopyOfThatPose() async throws {
+        // A pose still waiting to merge: once the account decides about it, the account is the truth.
         let api = SpyBookmarkService()
         let store = makeStore()
-        let signedIn = GuestMergeBox(true)
-        let service = PoseSessionBookmarkService(isSignedIn: { signedIn.value }, account: api, guest: store)
-        try await service.savePose(pose: GuestSavedStoreTests.pose("account-pose"))
-        signedIn.value = false
+        try await store.add(GuestSavedStoreTests.pose("a"))
+        try await store.add(GuestSavedStoreTests.pose("b"))
+        let service = PoseSessionBookmarkService(isSignedIn: { true }, account: api, guest: store)
 
-        let page = await store.page(query: nil, offset: 0, limit: 20)
-        XCTAssertEqual(page.poses, [], "sign-out leaves a fresh guest, not the account's list")
-        XCTAssertEqual(page.total, 0)
+        try await service.savePose(pose: GuestSavedStoreTests.pose("a"))
+        try await service.unsavePose(poseId: "b")
+
+        let ids = await store.all().map(\.id)
+        XCTAssertEqual(ids, [], "an unsave on the account must not be undone by a later merge of the old guest copy")
+        XCTAssertEqual(api.calls, ["save:a", "unsave:b"])
+    }
+
+    func testGuestSaveThatCannotBeWrittenIsReportedByTheModel() async throws {
+        let blocker = directory.appendingPathComponent("blocker")
+        try Data().write(to: blocker)
+        let store = GuestSavedStore(fileURL: blocker.appendingPathComponent("guest-saved.json"))
+        let service = PoseSessionBookmarkService(isSignedIn: { false }, account: SpyBookmarkService(), guest: store)
+        let model = PosesViewModel(service: StaticPoseService(rows: []), bookmarkService: service)
+        let pose = GuestSavedStoreTests.pose("a")
+
+        let outcome = await model.toggleSaved(for: pose)
+
+        guard case .failed = outcome else { return XCTFail("expected a failure, got \(outcome)") }
+        XCTAssertFalse(model.savedState(for: pose))
+    }
+
+    func testSignOutShowsTheGuestListNotTheAccountOne() async {
+        let boundary = SessionBoundary(tokenStorage: GuestMergeSignedInStorage())
+        let remote = RecordingRemote()
+        remote.savedItems = [community("x")]
+        let adapter = PoseAPIServiceAdapter(
+            remote: remote, baseURL: "https://api.example.com", filterState: PoseFilterState(),
+            hasSession: { await boundary.hasStoredSession() }, guestStore: makeStore()
+        )
+        let model = PosesViewModel(service: adapter, boundary: boundary, debounceNanoseconds: 1_000_000)
+        model.filter = .saved
+        model.cancelPendingSearch()
+        await model.load()
+        XCTAssertEqual(model.state.rows.map(\.id), ["x"], "signed in: the account's saved pose")
+
+        await boundary.signOut()
+        model.filter = .saved
+        await model.load()
+
+        XCTAssertEqual(model.state.rows.map(\.id), [], "signed out: the device's list, which is empty; the account's pose is gone")
+    }
+
+    func testSignedInReaderDoesNotSeeTheGuestCopyAsSaved() async throws {
+        let store = makeStore()
+        try await store.add(GuestSavedStoreTests.pose("p2"))
+        let remote = RecordingRemote()
+        remote.communityItems = [community("p1"), community("p2")]
+        let adapter = PoseAPIServiceAdapter(
+            remote: remote, baseURL: "https://api.example.com", filterState: PoseFilterState(),
+            hasSession: { true }, guestStore: store
+        )
+
+        let page = try await adapter.posesPage(query: nil, filter: .community, offset: 0, limit: 20)
+
+        XCTAssertEqual(page.poses.map(\.isSaved), [false, false], "the guest's copy belongs to no account")
+    }
+
+    func testCommunityReadDoesNotWaitForTheMerge() async throws {
+        let store = makeStore()
+        try await store.add(GuestSavedStoreTests.pose("a"))
+        let server = FakeSavedServer()
+        server.holdAll = true
+        let merger = GuestSavedMerger(
+            store: store, put: { try await server.put($0) }, generation: { 1 }, readWait: 30
+        )
+        let remote = RecordingRemote()
+        remote.communityItems = [community("p1")]
+        let adapter = PoseAPIServiceAdapter(
+            remote: remote, baseURL: "https://api.example.com", filterState: PoseFilterState(),
+            hasSession: { true }, guestStore: store, merger: merger
+        )
+
+        let returned = expectation(description: "community read did not wait out the 30 s")
+        Task {
+            _ = try? await adapter.posesPage(query: nil, filter: .community, offset: 0, limit: 20)
+            returned.fulfill()
+        }
+        await fulfillment(of: [returned], timeout: 3)
+        server.releaseAll()
+    }
+
+    func testMergeThatLandsWhileTheListIsStillLoadingReadsAgain() async {
+        let service = HeldFirstReadService()
+        let model = PosesViewModel(service: service, debounceNanoseconds: 1_000_000)
+        model.filter = .saved
+        model.cancelPendingSearch()
+
+        let firstRead = expectation(description: "first read is out")
+        service.onRead = { count in if count == 1 { firstRead.fulfill() } }
+        let load = Task { await model.load() }
+        await fulfillment(of: [firstRead], timeout: 3)
+
+        let secondRead = expectation(description: "the merge triggered a second read")
+        service.onRead = { count in if count == 2 { secondRead.fulfill() } }
+        NotificationCenter.default.post(name: .guestSavedMerged, object: nil)
+        await fulfillment(of: [secondRead], timeout: 3)
+        service.releaseFirstRead()
+        await load.value
+
+        XCTAssertEqual(model.state.rows.map(\.id).sorted(), ["a", "b"], "the read that missed the merged pose is superseded")
+    }
+
+    func testPickerSavedChipReloadsWhenTheSessionChangesWithTheSheetOpen() {
+        let guest = CameraSavedScopeTaskKey.resolve(scope: .saved, stage: .list, isSignedIn: false)
+        let signedIn = CameraSavedScopeTaskKey.resolve(scope: .saved, stage: .list, isSignedIn: true)
+        XCTAssertNotEqual(guest, signedIn, "the load task restarts, so a reset chip does not spin forever")
     }
 
     // MARK: the model's tap
@@ -107,8 +211,8 @@ final class PoseSessionBookmarkTests: XCTestCase {
 
     func testGuestSavedReadsTheDeviceCopyNotTheServer() async throws {
         let store = makeStore()
-        await store.add(GuestSavedStoreTests.pose("a"))
-        await store.add(GuestSavedStoreTests.pose("b"))
+        try! await store.add(GuestSavedStoreTests.pose("a"))
+        try! await store.add(GuestSavedStoreTests.pose("b"))
         let remote = RecordingRemote()
         let adapter = PoseAPIServiceAdapter(
             remote: remote, baseURL: "https://api.example.com", filterState: PoseFilterState(),
@@ -126,7 +230,7 @@ final class PoseSessionBookmarkTests: XCTestCase {
 
     func testCameraPickerSavedChipReadsTheSameGuestCopy() async throws {
         let store = makeStore()
-        await store.add(GuestSavedStoreTests.pose("a"))
+        try! await store.add(GuestSavedStoreTests.pose("a"))
         let filterState = PoseFilterState()
         filterState.filter = .saved
         let adapter = PoseAPIServiceAdapter(
@@ -139,7 +243,7 @@ final class PoseSessionBookmarkTests: XCTestCase {
 
     func testCommunityRowsShowGuestSavedPosesAsSaved() async throws {
         let store = makeStore()
-        await store.add(GuestSavedStoreTests.pose("p2"))
+        try! await store.add(GuestSavedStoreTests.pose("p2"))
         let remote = RecordingRemote()
         remote.communityItems = [community("p1"), community("p2")]
         let adapter = PoseAPIServiceAdapter(
@@ -175,7 +279,7 @@ final class PoseSessionBookmarkTests: XCTestCase {
 
     func testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList() async throws {
         let store = makeStore()
-        await store.add(GuestSavedStoreTests.pose("a"))
+        try! await store.add(GuestSavedStoreTests.pose("a"))
         let server = FakeSavedServer(account: ["b"])
         server.holdAll = true
         let merger = GuestSavedMerger(
@@ -227,6 +331,49 @@ private extension NativePose {
         copy.isSaved = true
         return copy
     }
+}
+
+private final class HeldFirstReadService: PoseServing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var reads = 0
+    private var release: CheckedContinuation<Void, Never>?
+    private var released = false
+    var onRead: (@Sendable (Int) -> Void)?
+
+    func poses(query: String?) async throws -> [NativePose] { [] }
+    func pose(id: String) async throws -> NativePose { GuestSavedStoreTests.pose("x") }
+
+    func posesPage(query: String?, filter: PoseFilter, offset: Int, limit: Int) async throws -> PosePage {
+        let count = lock.withLock { () -> Int in reads += 1; return reads }
+        onRead?(count)
+        if count == 1 {
+            // The first read is answered before the merge landed: the account list has only b.
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                lock.withLock {
+                    if released { continuation.resume() } else { release = continuation }
+                }
+            }
+            return PosePage(poses: [GuestSavedStoreTests.pose("b")], hasMore: false, consumed: 1)
+        }
+        return PosePage(poses: [GuestSavedStoreTests.pose("a"), GuestSavedStoreTests.pose("b")], hasMore: false, consumed: 2)
+    }
+
+    func releaseFirstRead() {
+        let pending = lock.withLock { () -> CheckedContinuation<Void, Never>? in
+            released = true
+            defer { release = nil }
+            return release
+        }
+        pending?.resume()
+    }
+}
+
+private final class GuestMergeSignedInStorage: TokenStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    private var credentials: SessionCredentials? = SessionCredentials(accessToken: "access", refreshToken: "refresh")
+    func saveCredentials(_ credentials: SessionCredentials) { lock.withLock { self.credentials = credentials } }
+    func loadCredentials() -> SessionCredentials? { lock.withLock { credentials } }
+    func clearCredentials() { lock.withLock { credentials = nil } }
 }
 
 private final class SpyBookmarkService: PoseBookmarkServing, @unchecked Sendable {

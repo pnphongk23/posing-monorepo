@@ -182,6 +182,46 @@ final class SessionScopeCoordinatorTests: XCTestCase {
         XCTAssertEqual(remainingSaved, 0)
     }
 
+    /// The guest copy is moved when a session appears: at sign-in and at a launch that already holds one.
+    private func coordinatorCountingMerges(
+        cache: PoseCatalogCacheStore, boundary: SessionBoundary, merged: XCTestExpectation
+    ) -> (SessionScopeCoordinator, MergeCalls) {
+        let calls = MergeCalls()
+        let coordinator = SessionScopeCoordinator(
+            boundary: boundary,
+            cache: cache,
+            purchases: FakePurchasesAdapter.make(),
+            readAccount: { AccountSummary(id: "account-a", displayName: "A", createdAt: nil) },
+            mergeGuestSaves: { calls.record(); merged.fulfill() }
+        )
+        return (coordinator, calls)
+    }
+
+    func testSignInStartsTheGuestMergeAndSignOutDoesNot() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository)
+        let boundary = SessionBoundary(tokenStorage: InMemoryTokenStorage(credentials: storedCredentials))
+        let merged = expectation(description: "merge started")
+        merged.expectedFulfillmentCount = 2
+        merged.assertForOverFulfill = true
+        let (coordinator, calls) = coordinatorCountingMerges(
+            cache: cache, boundary: boundary, merged: merged
+        )
+        coordinator.start()
+        await coordinator.waitUntilSubscribed()
+
+        // Launch with a session: one merge. Sign-out: none. Sign-in again: one more.
+        let launch = coordinator.fanOutsSettled
+        await boundary.signOut()
+        await coordinator.waitUntilSettled(after: launch + 1)
+        await boundary.saveCredentials(storedCredentials)
+        await coordinator.waitUntilSettled(after: launch + 2)
+        await fulfillment(of: [merged], timeout: 3)
+
+        XCTAssertEqual(calls.count, 2, "launch and sign-in merge; the sign-out in between did not")
+    }
+
     /// A failed Account read leaves the provider context unlinked rather than guessing an identity,
     /// and must not disturb the session itself.
     func testLinkIsSkippedWhenTheAccountReadFails() async throws {
@@ -244,4 +284,11 @@ final class SessionScopeCoordinatorTests: XCTestCase {
             RevenueCatAdapter(provider: FakePurchasesProvider(), entitlementID: nil)
         }
     }
+}
+
+private final class MergeCalls: @unchecked Sendable {
+    private let lock = NSLock()
+    private var calls = 0
+    func record() { lock.withLock { calls += 1 } }
+    var count: Int { lock.withLock { calls } }
 }
