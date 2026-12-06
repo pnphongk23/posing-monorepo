@@ -1006,6 +1006,18 @@ struct APSavedList: View {
             .padding(.horizontal, AP.Space.space16)
             APPagingFooter(model: model, bottomInset: APGridLayout.dockClearance)
         }
+        // A link whose row is gone (the open pose was unsaved in its detail) never reports a pop, and a
+        // stale "detail open" would make the next real departure look like a cover. The list on screen
+        // again means no detail is open either.
+        .onChange(of: poses.map(\.id)) { ids in
+            if let opened = openedPoseID, !ids.contains(opened) { closeDetail() }
+        }
+        .onAppear { closeDetail() }
+    }
+
+    private func closeDetail() {
+        openedPoseID = nil
+        detailCover?.openedPoseID = nil
     }
 
     private func row(for pose: NativePose, index: Int) -> some View {
