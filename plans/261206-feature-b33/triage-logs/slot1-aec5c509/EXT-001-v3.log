@@ -1,0 +1,82 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-001-consent-cancel
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Run ../subflows/ext-add-pose-form.yaml...
+  Run ext-open-add-pose.yaml...
+    Tap on id: dock.create... COMPLETED
+    Assert that id: create.choosePhoto is visible... COMPLETED
+    Tap on id: create.choosePhoto... COMPLETED
+    Assert that "Photo,.*" is visible... COMPLETED
+    Tap on "Photo,.*"... COMPLETED
+    Assert that (Optional) "Change photo" is visible... COMPLETED
+    Run flow when "Change photo" is not visible...
+    Run flow when "Change photo" is not visible... SKIPPED
+  Run ext-open-add-pose.yaml... COMPLETED
+  Tap on id: addPose.tagsField... COMPLETED
+  Input text standing... COMPLETED
+  Assert that id: addPose.nameField is visible... COMPLETED
+  Tap on id: addPose.nameField... COMPLETED
+  Assert that id: addPose.tag.standing is visible... COMPLETED
+  Input text ${POSE_NAME}... COMPLETED
+  Scroll vertically... COMPLETED
+  Scroll vertically... COMPLETED
+Run ../subflows/ext-add-pose-form.yaml... COMPLETED
+Run flow when id: addPose.consent.message is not visible...
+  Tap on id: addPose.submitButton... COMPLETED
+Run flow when id: addPose.consent.message is not visible... COMPLETED
+Assert that id: addPose.consent.message is visible... COMPLETED
+Assert that ".*saved privately to your account until you delete your account.*", id: addPose.consent.message is visible... COMPLETED
+Assert that id: addPose.consent.allowButton is visible... COMPLETED
+Assert that id: addPose.consent.cancelButton is visible... COMPLETED
+Tap on id: addPose.consent.cancelButton... COMPLETED
+Assert that id: addPose.consent.message is not visible... COMPLETED
+Assert that "QA consent cancel", id: addPose.nameField is visible... COMPLETED
+Assert that "Change photo" is visible... COMPLETED
+Assert that "Add pose", id: addPose.title is visible... COMPLETED
+Run flow when id: addPose.consent.message is not visible...
+  Tap on id: addPose.submitButton... COMPLETED
+Run flow when id: addPose.consent.message is not visible... COMPLETED
+Assert that id: addPose.consent.message is visible... COMPLETED
+Tap on id: addPose.consent.cancelButton... COMPLETED
+Assert that id: addPose.title is visible... COMPLETED
+Tap on id: addPose.cancelButton... COMPLETED
+Assert that id: dock.library is visible... COMPLETED
+Tap on id: dock.library... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobs.tab.processing is visible... COMPLETED
+Assert that ".*QA consent cancel.*" is not visible... COMPLETED
+Tap on id: jobs.tab.finish... COMPLETED
+Assert that ".*QA consent cancel.*" is not visible... COMPLETED

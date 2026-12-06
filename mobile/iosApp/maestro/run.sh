@@ -35,20 +35,70 @@ purge_attachments() {
 purge_attachments
 ./check-traceability.sh
 export MAESTRO_CLI_NO_ANALYTICS=1
-# `e2e`-tagged flows run only when the run-time credentials exist; otherwise they are filtered out of
-# the run entirely (a flow that fails fast on a missing E2E_EMAIL must never redden the default suite).
+# Tags that keep a flow out of a run (a flow that fails fast on a missing precondition must never redden the suite):
+#  - `e2e` flows sign in with the real QA account, so they run only when E2E_EMAIL exists;
+#  - `stale` flows describe behaviour that moved (their header says what) and never run until rewritten;
+#  - `manual-ax` flows need the simulator set to dark mode and an accessibility text size by hand (see their
+#    headers), which this script never applies. They run only with RUN_MANUAL_AX=1, and only after the simulator
+#    is read back as dark and the exact size the flow's `ax3`/`ax5` tag names (one size per run); then they are
+#    the only flows that run (every other flow would be judged under dark/AX), and without the variable they stay out (they would pass at the normal size
+#    without proving the AX layout).
+has_tag() { grep -qE "^tags:.*(,|\[)[[:space:]]*$2[[:space:]]*(,|\])" "$1"; }
+# Prints why a flow file is left out of this run (nothing when it runs).
+skip_reason() {
+  local f=$1
+  if has_tag "$f" stale; then echo "stale"; return 0; fi
+  if [ -n "${RUN_MANUAL_AX:-}" ]; then
+    has_tag "$f" manual-ax || { echo "not manual-ax, and RUN_MANUAL_AX=1 runs only manual-ax flows"; return 0; }
+  elif has_tag "$f" manual-ax; then
+    echo "manual-ax, set RUN_MANUAL_AX=1 after the manual simulator setup"; return 0
+  fi
+  if [ -z "${E2E_EMAIL:-}" ] && has_tag "$f" e2e; then echo "e2e-tagged, E2E_EMAIL is not set"; return 0; fi
+  return 1
+}
+exclude_tags="stale"
+tag_args=()
+# The text size a manual-ax flow is built for, named by its `ax3` / `ax5` tag.
+ax_size_for() {
+  if has_tag "$1" ax5; then echo accessibility-extra-extra-extra-large
+  elif has_tag "$1" ax3; then echo accessibility-extra-large
+  else return 1; fi
+}
+if [ -n "${RUN_MANUAL_AX:-}" ]; then
+  want=()
+  files=(); for f in "${@:-flows}"; do if [ -d "$f" ]; then files+=("$f"/*.yaml); else files+=("$f"); fi; done
+  for f in "${files[@]}"; do
+    skip_reason "$f" >/dev/null && continue
+    size=$(ax_size_for "$f") || { echo "run.sh: $f is manual-ax but carries no ax3/ax5 tag naming its text size"; exit 6; }
+    case " ${want[*]-} " in *" $size "*) ;; *) want+=("$size") ;; esac
+  done
+  if [ ${#want[@]} -gt 1 ]; then
+    echo "run.sh: the selected manual-ax flows need different text sizes (${want[*]}) - run them one at a time"; exit 6
+  fi
+  if [ ${#want[@]} -eq 1 ]; then
+    appearance=$(xcrun simctl ui "$udid" appearance 2>/dev/null || true)
+    text_size=$(xcrun simctl ui "$udid" content_size 2>/dev/null || true)
+    if [ "$appearance/$text_size" != "dark/${want[0]}" ]; then
+      echo "run.sh: RUN_MANUAL_AX=1 but the simulator reads appearance '${appearance:-unknown}' and text size '${text_size:-unknown}';" \
+           "the selected flow needs dark and ${want[0]} (see its header)."; exit 5
+    fi
+  fi
+  tag_args=(--include-tags=manual-ax)
+else
+  exclude_tags="$exclude_tags,manual-ax"
+fi
 e2e_args=()
 if [ -n "${E2E_EMAIL:-}" ]; then
   e2e_args=(-e "E2E_EMAIL=$E2E_EMAIL")
   if [ -n "${E2E_PASSWORD:-}" ]; then e2e_args+=(-e "E2E_PASSWORD=$E2E_PASSWORD"); fi
   if [ -n "${E2E_EMAIL_B:-}" ]; then e2e_args+=(-e "E2E_EMAIL_B=$E2E_EMAIL_B"); fi
   if [ -n "${E2E_PASSWORD_B:-}" ]; then e2e_args+=(-e "E2E_PASSWORD_B=$E2E_PASSWORD_B"); fi
-  e2e_args+=(--exclude-tags=stale)
   echo "run.sh: E2E_EMAIL is set - e2e-tagged flows included"
 else
-  e2e_args=(--exclude-tags=e2e,stale)
+  exclude_tags="e2e,$exclude_tags"
   echo "run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded"
 fi
+e2e_args+=(--exclude-tags="$exclude_tags" ${tag_args[@]+"${tag_args[@]}"})
 # Purchase flows load their plans from RevenueCat with the key baked into the build from the gitignored
 # Secrets.local.xcconfig. A build without it shows "Couldn't load plans" and every PAY flow fails on the CTA,
 # which reads as three app bugs; stop here with the cause instead. Presence only, the value is never printed.
@@ -60,7 +110,9 @@ selects_pay_flow() {
     if [ -d "$f" ]; then files+=("$f"/*.yaml); else files+=("$f"); fi
   done
   for f in "${files[@]}"; do
-    case "$(basename "$f")" in TC-PAY-*) return 0 ;; esac
+    case "$(basename "$f")" in TC-PAY-*) ;; *) continue ;; esac
+    # A flow the run leaves out anyway needs no plans.
+    skip_reason "$f" >/dev/null || return 0
   done
   return 1
 }
@@ -77,26 +129,25 @@ cleanup_dead_containers() {
 }
 trap cleanup_dead_containers EXIT
 run() { maestro --device "$udid" test -e APP_ID=posing.camera.app "${e2e_args[@]}" "$@"; }
-# Without credentials `--exclude-tags=e2e` filters those flows out of the invocation; handed one file
-# at a time that leaves an invocation with no flow in it, which the shot loop would score as a failed
-# flow. Skip the file instead of asking maestro to run nothing.
-# `stale` flows describe behaviour that moved (their header says what); they never run until rewritten.
-stale_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*stale[[:space:]]*(,|\])' "$1"; }
-e2e_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*e2e[[:space:]]*(,|\])' "$1"; }
+# Flow files handed over one by one (the shot loop, or an explicit list from scripts/affected-tests.sh) are
+# filtered here: maestro's tag filter would leave an invocation with no flow in it, which reads as a failed run.
+# Directories go to maestro as they are and its tag filter applies.
 if [ -z "${SHOTS_DIR:-}" ]; then
-  run "${@:-flows}"
+  targets=()
+  for f in "${@:-flows}"; do
+    if [ -d "$f" ]; then targets+=("$f"); continue; fi
+    if reason=$(skip_reason "$f"); then echo "run.sh: skipping $f ($reason)"; else targets+=("$f"); fi
+  done
+  if [ ${#targets[@]} -eq 0 ]; then echo "run.sh: no flow left to run"; exit 0; fi
+  run "${targets[@]}"
   exit $?
 fi
 mkdir -p "$SHOTS_DIR"; rc=0; skipped=0
 [ $# -gt 0 ] || set -- flows/*.yaml
 for f in "$@"; do
-  if stale_tagged "$f"; then
-    echo "run.sh: skipping $f (stale)"
-    continue
-  fi
-  if [ -z "${E2E_EMAIL:-}" ] && e2e_tagged "$f"; then
-    echo "run.sh: skipping $f (e2e-tagged, E2E_EMAIL is not set)"
-    skipped=$((skipped + 1))
+  if reason=$(skip_reason "$f"); then
+    echo "run.sh: skipping $f ($reason)"
+    case "$reason" in e2e*) skipped=$((skipped + 1)) ;; esac
     continue
   fi
   run "$f" && xcrun simctl io "$udid" screenshot "$SHOTS_DIR/$(basename "$f" .yaml).png" >/dev/null 2>&1 || rc=1

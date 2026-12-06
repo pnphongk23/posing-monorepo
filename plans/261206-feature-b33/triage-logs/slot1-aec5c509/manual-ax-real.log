@@ -1,0 +1,2 @@
+traceability OK (77 flows)
+run.sh: RUN_MANUAL_AX=1 but the simulator reads appearance 'light' and text size 'large'; the selected flow needs dark and accessibility-extra-large (see its header).

@@ -11,6 +11,9 @@ appId: ${APP_ID}
     arguments:
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
+      # Debug-only launch switch (no remote-config edit): these flows are about the Add pose form and its consent
+      # sheet, not the Premium gate, which would otherwise cover Submit for the free QA account (TC-PAY-030 owns the gate).
+      AIPosePaywallEnabled: "NO"
 # With extraction on the app opens on Create; the Add pose / Jobs flows start from Explore (Poses home).
 - extendedWaitUntil:
     visible:

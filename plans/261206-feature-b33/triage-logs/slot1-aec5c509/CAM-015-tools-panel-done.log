@@ -1,0 +1,33 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-015-tools-panel-done
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.done is not visible... COMPLETED
+Assert that id: camera.tools.flash is visible... COMPLETED
+Assert that id: camera.tools.grid is visible... COMPLETED
+Assert that id: camera.tools.timer is visible... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Assert that id: camera.tools.poseGuide is not visible... COMPLETED
+Assert that id: camera.tools.opacity is not visible... COMPLETED
+Assert that id: camera.tools.lineColor.black is not visible... COMPLETED
+Tap on point (20%,45%)... COMPLETED
+Assert that id: camera.tools.flash is not visible... COMPLETED
+Assert that id: camera.tools.grid is not visible... COMPLETED
+Assert that id: camera.tools.timer is not visible... COMPLETED
+Assert that id: camera.tools.ratio is not visible... COMPLETED
+Assert that id: camera.close is visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.flash is visible... COMPLETED
