@@ -137,7 +137,7 @@ final class JobDetailOfflineTests: XCTestCase {
             baseURL: baseURL,
             boundary: SessionBoundary(tokenStorage: AccountTokenStorage()),
             cache: store,
-            didLoad: { _ in
+            didLoad: { _, _ in
                 await Task.yield()
                 stateWhenKept = presenter.route?.state
             },
@@ -149,6 +149,34 @@ final class JobDetailOfflineTests: XCTestCase {
 
         XCTAssertEqual(stateWhenKept, .loading, "restored art must be in the cache before the first draw")
         guard case .loaded? = presenter.route?.state else { return XCTFail("the guide should load") }
+    }
+
+    func testTheDeviceCopyGenerationIsTakenBeforeTheGuideFetch() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let artRoot = FileManager.default.temporaryDirectory.appendingPathComponent("detail-art-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: artRoot) }
+        let art = CreatedPoseArtStore(rootDirectory: artRoot)
+        let began = art.generation
+        var keptWith: Int?
+        let presenter = JobDetailPresenter(
+            baseURL: baseURL,
+            boundary: SessionBoundary(tokenStorage: AccountTokenStorage()),
+            cache: makeStore(temp),
+            artGeneration: { art.generation },
+            didLoad: { _, generation in keptWith = generation },
+            loadGuide: { _ in
+                // The Account signs out while the guide is on the wire.
+                art.removeAll()
+                return makeCreatedGuide("p1", name: "Tree")
+            }
+        )
+
+        presenter.open(row)
+        await presenter.loadTask?.value
+
+        XCTAssertEqual(keptWith, began, "a copy begun before the sign-out must carry the older generation and be dropped")
+        XCTAssertNotEqual(art.generation, began)
     }
 
     func testTheSharedLoaderTakesTheEpochBeforeTheRequest() async throws {
