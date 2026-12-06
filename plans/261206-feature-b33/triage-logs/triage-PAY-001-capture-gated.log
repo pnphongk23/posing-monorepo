@@ -1,0 +1,32 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-001-capture-gated
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.close is visible... COMPLETED
+Assert that "Turn any photo into a pose skeleton" is visible... COMPLETED
+Assert that "20 new poses every month" is visible... COMPLETED
+Assert that "Camera stays free" is visible... COMPLETED
+Assert that id: paywall.plan.annual is visible... COMPLETED
+Assert that id: paywall.plan.monthly is visible... COMPLETED
+Assert that ".*Renews automatically until you cancel in Apple ID settings.*", id: paywall.disclosure.autoRenew is visible... COMPLETED
+Assert that ".*Already Premium\? Sign in.*", id: paywall.account.signin is visible... COMPLETED
+Assert that ".*Sign in to (subscribe|purchase).*" is not visible... COMPLETED
+Assert that ".*Sign in first.*" is not visible... COMPLETED
+Assert that id: paywall.restore is visible... COMPLETED
+Assert that id: paywall.terms is visible... COMPLETED
+Assert that id: paywall.privacy is visible... COMPLETED
+Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED

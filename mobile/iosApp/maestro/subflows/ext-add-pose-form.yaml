@@ -1,51 +1,8 @@
-# Add pose form, 1.1 (18)+ copy: "Change photo" / inline Add tag field / "Add pose" CTA.
-# The photo comes from the system PHPicker, whose cells expose labels like "Photo, 31 October, 16:45"
-# (recent) or "Photo, 09 August 2012, 01:52" (library samples). Tapping by that label removes the
-# coordinate race that used to lose the selection while the sheet was still animating; every tap below
-# is preceded by a bounded wait so a missing element fails fast instead of hanging the run.
-# Recent photos sort newest-first, so the first matching cell is the one added with `simctl addmedia`.
+# Add pose form: Create -> Choose photo -> pick (ext-open-add-pose), then "Change photo" / inline Add tag field /
+# name. Every tap is preceded by a bounded wait so a missing element fails fast instead of hanging the run.
 appId: ${APP_ID}
 ---
-- extendedWaitUntil:
-    visible:
-      id: "poses.add-pose"
-    timeout: 15000
-- tapOn:
-    id: "poses.add-pose"
-- extendedWaitUntil:
-    visible:
-      id: "addPose.photoPicker"
-    timeout: 15000
-- tapOn:
-    id: "addPose.photoPicker"
-- extendedWaitUntil:
-    visible: 'Photo,.*'
-    timeout: 25000
-- tapOn: 'Photo,.*'
-- extendedWaitUntil:
-    visible: "Change photo"
-    timeout: 20000
-# One guarded retry: a tap that lands while the sheet is still animating closes it without a selection.
-- runFlow:
-    when:
-      notVisible: "Change photo"
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: "addPose.photoPicker"
-          timeout: 15000
-      - tapOn:
-          id: "addPose.photoPicker"
-      - extendedWaitUntil:
-          visible: 'Photo,.*'
-          timeout: 25000
-      - tapOn: 'Photo,.*'
-      - extendedWaitUntil:
-          visible: "Change photo"
-          timeout: 20000
-- extendedWaitUntil:
-    visible: "Change photo"
-    timeout: 15000
+- runFlow: ext-open-add-pose.yaml
 # Tags first: the inline Add tag field commits on comma, and the name tap below commits the rest.
 - tapOn:
     id: "addPose.tagsField"
