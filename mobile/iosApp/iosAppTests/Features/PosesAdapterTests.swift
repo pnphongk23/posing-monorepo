@@ -619,6 +619,122 @@ final class PosesAdapterTests: XCTestCase {
         XCTAssertEqual(poses.map(\.id).sorted(), ids)
     }
 
+    /// The confirmation outlives the process: a new launch over the same catalogue answers from it at once.
+    func testSavedRowsTheServerConfirmedAreStillTrustedAfterARelaunch() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = InMemorySavedConfirmation()
+        let first = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(), savedConfirmation: confirmation
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        _ = try await savedAdapter(remote: remote, cache: first).poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 1)
+
+        let relaunchScheduler = ManualPoseRefreshScheduler()
+        let relaunched = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: relaunchScheduler, savedConfirmation: confirmation
+        )
+        let poses = try await savedAdapter(remote: remote, cache: relaunched).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ["a", "b"])
+        XCTAssertEqual(remote.savedCallCount, 1, "a confirmed catalogue answers a cold start without the server")
+        XCTAssertEqual(relaunchScheduler.pendingCount, 1, "and is revalidated behind the answer")
+    }
+
+    /// A session change before the relaunch takes the confirmation with it.
+    func testASessionChangeBeforeARelaunchForgetsTheConfirmation() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let confirmation = InMemorySavedConfirmation()
+        let first = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(), savedConfirmation: confirmation
+        )
+        let remote = StubPoseRemote()
+        remote.communityItems = try ["a", "b", "c"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedItems = remote.communityItems
+        _ = try await savedAdapter(remote: remote, cache: first).poses(query: nil)
+        await first.clearSavedState()
+        try await PoseCachingBookmarkService(base: NoopBookmarkService(), cache: first).savePose(poseId: "a")
+
+        let relaunched = PoseCatalogCacheStore(
+            repository: temp.repository, scheduler: ManualPoseRefreshScheduler(), savedConfirmation: confirmation
+        )
+        let poses = try await savedAdapter(remote: remote, cache: relaunched).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ["a", "b", "c"])
+        XCTAssertEqual(remote.savedCallCount, 2)
+    }
+
+    /// A read that left before a bookmark change must not certify a list that change is missing from.
+    func testAReadThatStartedBeforeABookmarkChangeDoesNotConfirmTheCatalogue() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        try await seedPartialSavedCatalog(temp, ids: ["a", "b"], saved: [], cache: cache)
+        let remote = StubPoseRemote()
+        remote.savedItems = [try stubPose("b", name: "Pose b", uploadedAt: "2024-03-02T00:00:00Z")]
+        let landed = LockedFlag()
+        cache.setBeforeAccountScopedWriteForTesting {
+            guard landed.setOnce() else { return }
+            await cache.handleBookmarkChange(poseId: "a", isSaved: true)
+        }
+        let adapter = savedAdapter(remote: remote, cache: cache)
+
+        _ = try await adapter.poses(query: nil)
+        remote.savedItems = try ["a", "b"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        let second = try await adapter.poses(query: nil)
+
+        XCTAssertEqual(second.map(\.id).sorted(), ["a", "b"])
+        XCTAssertEqual(remote.savedCallCount, 2, "the second read asks the server again")
+    }
+
+    /// The All route that could not read the account's saved poses has not seen them, so it confirms nothing.
+    func testAnAllReadThatCouldNotReadSavedDoesNotConfirmTheCatalogue() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        let remote = StubPoseRemote()
+        let ids = ["a", "b", "c", "d"]
+        remote.communityItems = try ids.map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        remote.savedError = URLError(.timedOut)
+        let allFilter = PoseFilterState()
+        allFilter.filter = .all
+        let all = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: allFilter, cache: cache)
+        _ = try await all.poses(query: nil)
+        try await PoseCachingBookmarkService(base: NoopBookmarkService(), cache: cache).savePose(poseId: "d")
+        remote.savedError = nil
+        remote.savedItems = remote.communityItems
+        let before = remote.savedCallCount
+
+        let poses = try await savedAdapter(remote: remote, cache: cache).poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ids)
+        XCTAssertEqual(remote.savedCallCount, before + 1, "the Saved read goes to the server")
+    }
+
+    /// A saved pose the catalogue cannot hold makes the rows it has a part of the list again.
+    func testSavingAPoseTheCatalogueDoesNotHoldForgetsTheConfirmation() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let cache = PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        let remote = StubPoseRemote()
+        remote.communityItems = [try stubPose("b", name: "Pose b", uploadedAt: "2024-03-02T00:00:00Z")]
+        remote.savedItems = remote.communityItems
+        let adapter = savedAdapter(remote: remote, cache: cache)
+        _ = try await adapter.poses(query: nil)
+        XCTAssertEqual(remote.savedCallCount, 1)
+
+        await cache.handleBookmarkChange(poseId: "z", isSaved: true)
+        remote.savedItems = try ["b", "z"].map { try stubPose($0, name: "Pose \($0)", uploadedAt: "2024-03-02T00:00:00Z") }
+        let poses = try await adapter.poses(query: nil)
+
+        XCTAssertEqual(poses.map(\.id).sorted(), ["b", "z"])
+        XCTAssertEqual(remote.savedCallCount, 2)
+    }
+
     /// Measured cache-first claim: with the network unavailable the catalog hit answers in a
     /// fraction of the time a cold (network-bound) read needs.
     func testOfflineCatalogHitIsFasterThanNetworkMiss() async throws {
@@ -1380,5 +1496,20 @@ private final class SessionFlag: @unchecked Sendable {
     var value: Bool {
         get { lock.lock(); defer { lock.unlock() }; return stored }
         set { lock.lock(); stored = newValue; lock.unlock() }
+    }
+}
+
+/// One-shot flag for hooks that may be invoked more than once.
+private final class LockedFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+
+    /// `true` the first time only.
+    func setOnce() -> Bool {
+        lock.withLock {
+            if done { return false }
+            done = true
+            return true
+        }
     }
 }

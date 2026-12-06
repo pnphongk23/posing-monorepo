@@ -263,6 +263,21 @@ struct PoseCacheKey: Hashable, Sendable {
     }
 }
 
+/// Whether the catalog's Saved rows are the whole list, kept across launches. Set when a full read of the
+/// server's Saved list is committed, cleared by a session change.
+protocol SavedConfirmationStoring: Sendable {
+    func isConfirmed() -> Bool
+    func setConfirmed(_ confirmed: Bool)
+}
+
+final class InMemorySavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    private var confirmed = false
+
+    func isConfirmed() -> Bool { lock.withLock { confirmed } }
+    func setConfirmed(_ confirmed: Bool) { lock.withLock { self.confirmed = confirmed } }
+}
+
 enum PoseCachePolicy {
     /// A freshly fetched answer is served from memory without touching the network for this long.
     static let freshnessWindow: TimeInterval = 300
@@ -422,13 +437,16 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     private let freshnessWindow: TimeInterval
     private let now: @Sendable () -> Date
     private let scheduler: any PoseRefreshScheduling
+    private let savedConfirmation: any SavedConfirmationStoring
 
     init(
         repositoryProvider: @escaping @Sendable () -> PoseRepository?,
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
+        savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.savedConfirmation = savedConfirmation
         self.repositoryProvider = repositoryProvider
         self.freshnessWindow = freshnessWindow
         self.scheduler = scheduler
@@ -439,12 +457,14 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         repository: PoseRepository?,
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
+        savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.init(
             repositoryProvider: { repository },
             freshnessWindow: freshnessWindow,
             scheduler: scheduler,
+            savedConfirmation: savedConfirmation,
             now: now
         )
     }

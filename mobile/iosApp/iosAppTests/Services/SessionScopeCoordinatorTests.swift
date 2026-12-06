@@ -219,6 +219,9 @@ final class SessionScopeCoordinatorTests: XCTestCase {
         let launch = coordinator.fanOutsSettled
         await boundary.signOut()
         await coordinator.waitUntilSettled(after: launch + 1)
+        // Give a merge started by the sign-out every chance to run before it is counted.
+        for _ in 0..<50 { await Task.yield() }
+        XCTAssertEqual(calls.count, 1, "the sign-out did not start a merge")
         await boundary.saveCredentials(storedCredentials)
         await coordinator.waitUntilSettled(after: launch + 2)
         await fulfillment(of: [signInMerge], timeout: 3)
