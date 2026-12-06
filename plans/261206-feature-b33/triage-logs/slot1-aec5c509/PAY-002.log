@@ -1,0 +1,31 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-002-capture-ungated
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.shutter... COMPLETED
+Assert that id: paywall.close is not visible... COMPLETED
+Assert that id: paywall.cta is not visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/launch-paywall.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=${PAYWALL}, AIPoseAccountsEnabled=YES, AIPosePurchasesConfigured=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-paywall.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Assert that id: settings.premium.row is not visible... COMPLETED
+Assert that id: paywall.cta is not visible... COMPLETED

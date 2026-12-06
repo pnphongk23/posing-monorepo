@@ -1,0 +1,48 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-001-consent-cancel
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password...
+==== Debug output (logs & screenshots) ====
+
+/Users/phamnhuphong/.maestro/tests/2026-12-06_192504
+Exception in thread "Thread-5" java.lang.IllegalStateException: An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to lookup in current state: Shutdown
+
+	at util.CommandLineUtils.runCommand(CommandLineUtils.kt:50)
+	at util.CommandLineUtils.runCommand$default(CommandLineUtils.kt:16)
+	at util.LocalSimulatorUtils.terminate(LocalSimulatorUtils.kt:177)
+	at device.SimctlIOSDevice.stop(SimctlIOSDevice.kt:101)
+	at device.SimctlIOSDevice.close(SimctlIOSDevice.kt:192)
+	at xcuitest.installer.LocalXCTestInstaller.close(LocalXCTestInstaller.kt:249)
+	at xcuitest.XCTestDriverClient.close(XCTestDriverClient.kt:177)
+	at ios.xctest.XCTestIOSDevice.close(XCTestIOSDevice.kt:191)
+	at ios.LocalIOSDevice.close(LocalIOSDevice.kt:143)
+	at maestro.drivers.IOSDriver.close$lambda$4(IOSDriver.kt:88)
+	at maestro.utils.Metrics.measured(Metrics.kt:48)
+	at maestro.utils.Metrics.measured$default(Metrics.kt:42)
+	at maestro.drivers.IOSDriver.close(IOSDriver.kt:84)
+	at maestro.Maestro.close(Maestro.kt:486)
+	at maestro.cli.session.MaestroSessionManager$MaestroSession.close(MaestroSessionManager.kt:462)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$2(MaestroSessionManager.kt:128)
+	at kotlin.concurrent.ThreadsKt$thread$thread$1.run(Thread.kt:30)

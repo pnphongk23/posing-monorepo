@@ -1,0 +1,47 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-005-settings-hub-signed-in
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that id: settings.accountCard is visible... COMPLETED
+Assert that id: settings.account.row is visible... COMPLETED
+Assert that id: settings.signIn.card is not visible... COMPLETED
+Assert that id: settings.saved.row, Below id: settings.accountCard is visible... COMPLETED
+Assert that id: settings.appearance.system, Below id: settings.saved.row is visible... COMPLETED
+Scrolling DOWN until id: settings.about is visible with speed 40, visibility percentage 60%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that id: settings.replayOnboarding is visible... COMPLETED
