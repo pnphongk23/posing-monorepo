@@ -1,0 +1,37 @@
+# check-flow-isolation-selftest.sh
+ok    clean-inline (pass)
+ok    clean-via-subflow (pass)
+ok    clean-via-wrapper-subflow (pass)
+ok    env-assert-before-launch (pass)
+ok    tap-before-clean-launch (fail)
+ok    bare-launch-then-tap (fail)
+ok    launch-without-keychain (fail)
+ok    conditional-clean-launch (fail)
+ok    subflow-taps-before-its-launch (fail)
+ok    comment-names-clean-subflow (fail)
+ok    login-direct-untagged (fail)
+ok    login-direct-tagged (pass)
+ok    login-two-levels-untagged (fail)
+ok    login-via-trailing-comment (fail)
+ok    login-via-file-key (fail)
+ok    login-in-onflowstart (fail)
+ok    login-in-inline-commands (fail)
+ok    login-directly-in-hook (fail)
+ok    runs-an-e2e-flow-from-flows (fail)
+ok    login-only-in-comment (pass)
+ok    include-loop-terminates (pass)
+isolation guard selftest OK
+
+# check-traceability.sh
+traceability OK (77 flows)
+
+# run-selftest.sh
+ok    PAY-017 at AX5
+ok    PAY-017 at AX1 is refused
+ok    PAY-017 at AX3 is refused
+ok    PAY-017 at AX5 but light is refused
+ok    SAV-013 at AX3
+ok    SAV-013 at AX5 is refused
+ok    PAY-017 + SAV-013 together need two sizes
+ok    whole folder needs two sizes
+run.sh manual-ax selftest OK
