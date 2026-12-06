@@ -7,13 +7,13 @@
 - Saved: `SavedPosesScreen` trả `EmptyView` khi cờ tắt; khách thấy `saved.signIn`. `LibrarySegment.visible` ẩn Saved khi cờ tắt. Adapter: khách đọc `.saved` → rơi về community.
 - Không có chỗ lưu pose của khách. Save hiện không đi qua Premium gate nào (TC-SAV-026 chỉ khoá hồi quy).
 
-## Thiết kế
+## Thiết kế (cách gộp: PM đã chốt — gộp lên tài khoản rồi xoá local từng pose sau 2xx, không mất pose nào)
 1. **Lưu local của khách**: `GuestSavedStore` (actor, file JSON `Application Support/guest-saved.json`, ghi atomic). Mỗi mục = snapshot NativePose (id, name, category, imageURL, guideURL, instructions) + savedAt. Hiển thị không cần mạng. File hỏng/không đọc được → danh sách rỗng. Không đổi schema SQLite (tránh va AP-013).
 2. **Định tuyến lưu**: `PoseSessionBookmarkService: PoseBookmarkServing` quyết định mỗi lần gọi: có session → `PoseCachingBookmarkService(API)` như cũ; không → `GuestSavedStore`. Thêm `savePose(pose:)` vào protocol với default gọi `savePose(poseId:)` (test double cũ không phải sửa); guest override để lấy snapshot. `bookmarkService` luôn non-nil → bỏ `guard isAccountFeatureEnabled` và nhánh `.signIn` khi Save.
 3. **Đọc Saved cho khách**: `PoseAPIServiceAdapter.route(for: .saved)` không session → route mới `.guest` đọc store (phân trang local, lọc `query` local như saved). Community/All không session: overlay `isSaved=true` theo id trong store (TC-SAV-027).
 4. **UI gate**: `showsSaveControl` chỉ phụ thuộc `isPrivate`. `LibrarySegment.visible` luôn có Saved. `SavedPosesScreen` bỏ gate cờ; khách vào `.list` (không còn `saved.signIn`). Camera picker chip Saved của khách **giữ nguyên** (ngoài phạm vi — hỏi TL).
 5. **Gộp khi đăng nhập** — `GuestSavedMerger` (actor, một lần chạy tại một thời điểm, các caller chờ cùng task):
-   - Với từng mục theo savedAt: `PUT /api/me/saved/:id`. 2xx → xoá mục khỏi store ngay; 404 → xoá (pose không còn, tài khoản không thể giữ); 401/mạng/5xx/hủy → dừng, các mục còn lại giữ nguyên.
+   - Với từng mục theo savedAt: `PUT /api/me/saved/:id`. **chỉ 2xx mới xoá** mục đó khỏi store (PM chốt); lỗi mạng/5xx/401/hủy → dừng, các mục còn lại giữ nguyên, thử lại lần sau; 404 (pose hết published) → giữ lại ở local, không chặn các pose sau (không xoá khi chưa có xác nhận 2xx; hệ quả: pose đó nằm lại trong Saved của khách, hiện ngoài phạm vi).
    - Trước mỗi PUT kiểm `boundary.currentGeneration` == lúc bắt đầu; đổi (đăng xuất / 401 / đổi tài khoản) → dừng, không PUT bằng token tài khoản khác.
    - Chạy lại an toàn (PUT idempotent, mục đã gộp đã bị xoá). Không bao giờ ghi đè danh sách server, chỉ thêm.
    - Mồi gộp ở 3 chỗ, cùng một merger: (a) **đường đọc Saved/All có session** gọi `await merger.run()` trước khi fetch (không đua giữa gộp và nạp danh sách — không cần thứ tự sự kiện), (b) `SessionScopeCoordinator` khi `.signedIn` và lúc khởi động đã có session (thử lại sau lỗi mạng), (c) không polling.
@@ -26,7 +26,7 @@ Sửa tối thiểu: `PosesFeature.swift` (protocol default, `toggleBookmark`, `
 Test: `GuestSavedStoreTests`, `GuestSavedMergeTests`, `PoseSessionBookmarkTests`; sửa `APShellTests`, `LibrarySegmentTests`, `APSavedListTests` (gate cờ). Maestro: viết lại SAV-001, thêm 017/018/019/023.
 
 ## TC (docs/qa/test-cases/saved-bookmarks.md, TC-SAV-017…027; 001/007 cập nhật)
-017 khách lưu/bỏ lưu · 018 cờ account tắt vẫn lưu · 019 đăng nhập gộp có trùng + xoá bản khách · 020 lỗi mạng giữa chừng rồi chạy lại · 021 404 bỏ riêng pose · 022 phiên đổi giữa chừng · 023 đăng xuất không lộ Saved · 024 tài khoản khác nhận bộ của máy · 025 persist qua relaunch/file hỏng · 026 không paywall · 027 khách thấy trạng thái đã lưu ở catalogue.
+017 khách lưu/bỏ lưu · 018 cờ account tắt vẫn lưu · 019 gộp thành công (local rỗng, tài khoản đủ) + pose trùng không nhân đôi · 020 lỗi mạng giữa chừng rồi chạy lại · 021 404 giữ pose ở local, không chặn pose khác · 022 phiên đổi giữa chừng · 023 đăng xuất → Saved trống như khách mới · 024 tài khoản khác nhận bộ của máy · 025 persist qua relaunch/file hỏng · 026 không paywall · 027 khách thấy trạng thái đã lưu ở catalogue.
 
 ## Câu hỏi cho TL
 1. Camera picker chip Saved của khách: giữ gate đăng nhập (đề xuất, ngoài build 33) hay hiện danh sách khách?
