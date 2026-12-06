@@ -34,13 +34,26 @@ enum CreatedGuideLoader {
         poseId: String,
         fetch: @MainActor (String) async throws -> GuidePose
     ) async throws -> NativePose {
-        let pose = try await load(
-            poseId: poseId,
-            baseURL: AppConfig.shared.SERVER_BASE_URL,
-            cache: PoseCatalogCacheStore.shared,
-            fetch: fetch
-        )
-        await CreatedPoseOffline.keep(pose)
-        return pose
+        try await loadAndKeepTracking(
+            poseId: poseId, baseURL: AppConfig.shared.SERVER_BASE_URL, cache: PoseCatalogCacheStore.shared, fetch: fetch
+        ).pose
+    }
+
+    /// The same, with the pipeline and store injectable and the background copy returned. Both the catalogue
+    /// epoch and the art generation are taken before the fetch, so a session change while it is on the wire
+    /// keeps nothing of the previous Account.
+    @MainActor
+    static func loadAndKeepTracking(
+        poseId: String,
+        baseURL: String,
+        cache: (any CreatedGuideCaching)?,
+        pipeline: PoseOfflinePipeline = .shared,
+        store: CreatedPoseArtStore = CreatedPoseOffline.store,
+        fetch: @MainActor (String) async throws -> GuidePose
+    ) async throws -> (pose: NativePose, persisting: Task<Void, Never>) {
+        let generation = store.generation
+        let pose = try await load(poseId: poseId, baseURL: baseURL, cache: cache, fetch: fetch)
+        let persisting = await CreatedPoseOffline.keep(pose, pipeline: pipeline, store: store, generation: generation)
+        return (pose, persisting)
     }
 }

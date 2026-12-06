@@ -48,6 +48,8 @@ of Release. A flow first runs online (warm), then relaunches **without** `clearS
 
 Not automatable: it needs a real extraction. Create a pose → view the result on the result screen → force-quit the app → turn on airplane mode → open Library › Created › that pose. It must show its photo and skeleton and reach the camera overlay, with no "You're offline" or "Couldn't load this pose" screen. Unit tests cover the shared loader this path uses.
 
+Also: a created pose opened only on cellular has no photo offline, as designed (extra art downloads are Wi-Fi only).
+
 ## Out of scope
 
 - Private/created poses inside the camera pose picker (it only has All / Saved scopes today).

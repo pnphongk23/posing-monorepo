@@ -117,3 +117,7 @@ Rủi ro hồi quy thấp.
 
 ### Còn chờ
 Maestro TC-OFF-003, 004, 010 chờ credential rotation (PM duyệt merge trong lúc chờ). TC-OFF-010 và dòng thêm vào TC-OFF-004 tôi đã đọc và thấy đúng ý, nhưng chưa có lần chạy nào chứng minh.
+
+## Deferred (re-review follow-up)
+
+- R-b: `.cacheOriginalImage` for the camera/viewer outline (guide) load: not done this round; a second size of the guide is fetched again by the view's own load. Revisit after build 33.

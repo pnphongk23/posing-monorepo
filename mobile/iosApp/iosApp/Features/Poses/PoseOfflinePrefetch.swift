@@ -166,17 +166,21 @@ enum CreatedPoseOffline {
         CreatedPoseArtStore.removeAllAccounts(base: CreatedPoseArtStore.defaultBase)
     }
 
-    /// Puts the durable copy back before the screen draws, then makes sure there is one.
+    /// Puts the durable copy back before the screen draws, then makes sure there is one. `generation` is the
+    /// store's generation when the caller began (before its fetch); a session change since then drops the
+    /// copy when it lands. The returned task is the background copy, for a caller that needs to await it.
+    @discardableResult
     static func keep(
         _ pose: NativePose,
         pipeline: PoseOfflinePipeline = .shared,
-        store: CreatedPoseArtStore = CreatedPoseOffline.store
-    ) async {
+        store: CreatedPoseArtStore = CreatedPoseOffline.store,
+        generation: Int? = nil
+    ) async -> Task<Void, Never> {
+        let began = generation ?? store.generation
         await restore(pose, pipeline: pipeline, store: store)
-        let generation = store.generation
-        Task {
+        return Task {
             await PoseOfflinePrefetch.prefetch(pose, pipeline: pipeline)
-            await persist(pose, pipeline: pipeline, store: store, generation: generation)
+            await persist(pose, pipeline: pipeline, store: store, generation: began)
         }
     }
 

@@ -318,7 +318,7 @@ struct CameraCanvas: View {
     private func guideOverlay(for guide: NativePose) -> some View {
         ZStack {
             guideOutline(for: guide)
-            if outline.showsOfflineNote {
+            if outline.showsOfflineNote(for: guide.cameraGuideURL) {
                 offlineChip.offset(y: GuideFallbackStyle.chipOffset)
             }
         }
@@ -332,7 +332,7 @@ struct CameraCanvas: View {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
                     .placeholder { loadingStandIn(for: url) }
-                    .onFailure { outline.loadFailed($0) }
+                    .onFailure { outline.loadFailed($0, for: url) }
                     .onSuccess { _ in outline.loadSucceeded() }
                     .onFailureView { noOutlineStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
@@ -431,14 +431,19 @@ struct CameraFramingGrid: View {
 /// What the camera knows about its outline image's load: the offline note shows only when the load failed
 /// because the device cannot reach the server, never for a broken file or a refused request.
 struct GuideOutlineStatus: Equatable {
-    private(set) var showsOfflineNote = false
+    /// The outline whose load failed for want of a connection; any other outline is not affected by it.
+    private var offlineURL: URL?
 
-    mutating func loadFailed(_ error: Error) {
-        showsOfflineNote = OfflineFailure.isConnectivity(error)
+    func showsOfflineNote(for url: URL?) -> Bool {
+        url != nil && offlineURL == url
+    }
+
+    mutating func loadFailed(_ error: Error, for url: URL?) {
+        offlineURL = OfflineFailure.isConnectivity(error) ? url : nil
     }
 
     mutating func loadSucceeded() {
-        showsOfflineNote = false
+        offlineURL = nil
     }
 }
 
