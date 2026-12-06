@@ -307,7 +307,9 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     ) {
         self.service = service
         self.bookmarkService = bookmarkService
-        self.savedIDsService = savedIDsService
+        // The ids come from the service the model reads with, like the route slot: a call site that builds
+        // `PosesViewModel(service:bookmarkService:boundary:)` must not leave the account's saved state unknown.
+        self.savedIDsService = savedIDsService ?? (service as? any PoseSavedIDsServing)
         self.filterState = filterState
         self.boundary = boundary
         self.scope = boundary.map { SessionScope.of($0) }
