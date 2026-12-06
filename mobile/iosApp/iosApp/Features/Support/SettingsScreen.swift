@@ -208,7 +208,7 @@ struct SettingsScreen: View {
                     SettingsRow(
                         systemImage: "bookmark",
                         title: "Saved",
-                        // Signed out the row promises nothing: it says where Saved lives.
+                        // A guest has a Saved list on this device too, so the row asks for no sign-in.
                         value: SettingsHub.savedValue(isSignedIn: session.isSignedIn)
                     )
                 }
@@ -331,12 +331,10 @@ enum SettingsHub {
         appearance == .system ? "System follows your iPhone setting." : nil
     }
 
-    /// Signed out, the Saved row says where Saved lives instead of promising something it cannot show.
-    static func savedValue(isSignedIn: Bool) -> String? { isSignedIn ? nil : "Sign in to view" }
+    /// A guest's Saved list lives on the device, so neither state shows a supporting value.
+    static func savedValue(isSignedIn: Bool) -> String? { nil }
 
-    static func savedLabel(isSignedIn: Bool) -> String {
-        isSignedIn ? "Open Saved poses" : "Saved poses. Sign in to view"
-    }
+    static func savedLabel(isSignedIn: Bool) -> String { "Open Saved poses" }
 
     /// VoiceOver's reading of the Premium row, which has to carry the same status the badge shows.
     static func premiumLabel(_ status: AccountPremiumStatus) -> String {
@@ -494,7 +492,7 @@ private struct SettingsRow: View {
 
     private var hasReading: Bool { badge != nil || value != nil }
 
-    /// The one reading a row may carry: the `Active` badge, or a supporting value ("Sign in to view").
+    /// The one reading a row may carry: the `Active` badge, or a supporting value.
     @ViewBuilder private var reading: some View {
         if let badge {
             HStack(spacing: AP.Space.space4) {
