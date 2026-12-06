@@ -1,0 +1,10 @@
+ok    whole folder needs two sizes
+ok    attachment older than 10 min is purged before the run
+ok    nested old attachment is purged
+ok    attachment written during the run is purged after it
+ok    recent attachment is kept
+ok    Media is never touched
+ok    app data is never touched
+ok    another simulator's attachments are never touched
+ok    the Attachments directory itself stays
+run.sh selftest OK

@@ -12,7 +12,7 @@ udid=${1:?simulator udid}; shift || true
 # Flow paths from scripts/affected-tests.sh are repo-relative; this script runs from its own directory.
 flow_args=(); for a in "$@"; do flow_args+=("${a#mobile/iosApp/maestro/}"); done
 set -- ${flow_args[@]+"${flow_args[@]}"}
-# Disk gate: the lane-2 simulator accumulates XCTest attachments fast enough to fill the volume (it
+# Disk gate: a slot simulator accumulates XCTest attachments fast enough to fill the volume (it
 # happened on 1.1 build 17), and an ENOSPC mid-run reads as random test failures. Refuse to start
 # below the floor instead of discovering it halfway through a suite.
 min_free_gb=${RUN_MIN_FREE_GB:-3}
@@ -22,14 +22,14 @@ if [ "${free_gb:-0}" -lt "$min_free_gb" ]; then
        "~/Library/Developer/CoreSimulator/Devices/<udid>/data/Containers/Data/InternalDaemon/*/Attachments."
   exit 3
 fi
-# Disk hygiene, lane 2 only (never another simulator, never erase). Two sizes matter: XCTest
-# attachments inside the device, and the per-run xctestrunner build in $TMPDIR. Shared DerivedData
+# Disk hygiene for the simulator in use, on every slot (never another simulator, never erase). Two sizes
+# matter: XCTest attachments inside the device (only its Attachments folders, files older than 10 minutes,
+# before and after every run), and the per-run xctestrunner build in $TMPDIR. Shared DerivedData
 # (/tmp/dd-*) is deliberately NOT deleted here — it belongs to builds other workers are using, and a
 # test run must not pull it out from under them.
+purge_script="$PWD/../../../scripts/purge-sim-attachments.sh"
 purge_attachments() {
-  case "$udid" in CF871F97*) ;; *) return 0 ;; esac
-  find "$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/InternalDaemon/"*/Attachments \
-    -type f -mmin +10 -delete 2>/dev/null || true
+  "$purge_script" "$udid"
   find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'maestro_xctestrunner_*' -mmin +10 -exec rm -rf {} + 2>/dev/null || true
 }
 purge_attachments

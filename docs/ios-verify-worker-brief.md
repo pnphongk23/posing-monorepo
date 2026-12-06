@@ -25,7 +25,9 @@ iOS verify (do NOT write your own lock/sleep/pgrep loop — the script queues fo
   Disk: below 3 GB free the script auto-purges only the user-approved list (testmanagerd
   attachments of sims that are neither a slot device nor held by a live slot, $TMPDIR/
   maestro_xctestrunner_* older than 10 min, /tmp/dd-* nothing holds) and refuses only below 1.5 GB
-  after that. Do not purge by hand. Only the two slot simulators may exist — never create or clone
+  after that. Independently of free space, ios-verify.sh and maestro/run.sh purge the XCTest Attachments
+  (files older than 10 min, that simulator only, never Media/Photos/app data) of the sim in use before and
+  after every run, on every slot (scripts/purge-sim-attachments.sh). Do not purge by hand. Only the two slot simulators may exist — never create or clone
   one — and the script shuts down/cleans only the slot's own UDID.
 
   Test classes for this slice: <name the exact classes, e.g. AppConfigTests,
