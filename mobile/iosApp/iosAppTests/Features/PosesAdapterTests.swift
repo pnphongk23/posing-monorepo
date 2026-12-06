@@ -667,7 +667,8 @@ final class PosesAdapterTests: XCTestCase {
         let everything = PoseFilterState()
         everything.filter = .all
         let all = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: everything, cache: cache)
-        _ = try await all.poses(query: nil)
+        // No row in the catalogue matches, so the read goes to the server rather than being answered locally.
+        _ = try await all.poses(query: "zzz")
         XCTAssertEqual(remote.savedCallCount, 2, "the whole-catalogue read asked for the saved poses too")
 
         remote.savedItems = [try stubPose("a", name: "Pose a", uploadedAt: "2024-03-02T00:00:00Z")]
