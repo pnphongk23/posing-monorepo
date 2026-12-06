@@ -1,0 +1,33 @@
+traceability OK (91 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-042-saved-last-unsave-then-leave
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... FAILED
+Run ../subflows/pay-sign-in.yaml... FAILED
+
+Element not found: Id matching regex: settings.account.row
+
+Element with Id matching regex: settings.account.row not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/Users/phamnhuphong/.maestro/tests/2026-12-06_230726
+rc=1

@@ -1,0 +1,5 @@
+traceability OK (91 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+run.sh: skipping flows/TC-SAV-013-ax3-dark.yaml (manual-ax, set RUN_MANUAL_AX=1 after the manual simulator setup)
+run.sh: no flow left to run
+rc=0

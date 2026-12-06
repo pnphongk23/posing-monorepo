@@ -728,6 +728,24 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         await read.value
     }
 
+    /// The pose details currently on screen over this model's screens, by token. A detail reports its own
+    /// appearance and disappearance wherever it was pushed from (a row link, the resumed detail), so a
+    /// surface can ask "is a detail covering me" at the moment it has to decide, instead of remembering it.
+    private var visibleDetailTokens = Set<UUID>()
+    var hasVisibleDetail: Bool { !visibleDetailTokens.isEmpty }
+    /// Fires after every change of `hasVisibleDetail`'s input set.
+    let detailVisibilityChanges = PassthroughSubject<Void, Never>()
+
+    func detailAppeared(token: UUID) {
+        guard visibleDetailTokens.insert(token).inserted else { return }
+        detailVisibilityChanges.send()
+    }
+
+    func detailDisappeared(token: UUID) {
+        guard visibleDetailTokens.remove(token) != nil else { return }
+        detailVisibilityChanges.send()
+    }
+
     func isBookmarkInFlight(_ poseID: String) -> Bool {
         bookmarkRequests.contains(poseID)
     }
@@ -1112,6 +1130,17 @@ struct PosesScreen: View {
         }
         .background(
             Group {
+                // The collection this screen is on, readable by the UI tests (nothing on screen names it): the
+                // identifier carries the filter, and the element stays selected while it is the shown one.
+                // Debug builds only: a release build would hand VoiceOver an element nobody can use.
+                #if DEBUG
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("poses.filter.\(String(describing: model.filter))")
+                    .accessibilityAddTraits(.isSelected)
+                #endif
+
                 NavigationLink(
                     destination: AddPoseScreen(
                         posesModel: model,
@@ -1607,6 +1636,7 @@ struct PoseDetailScreen: View {
     @ObservedObject private var aspectRatioCache = PoseAspectRatioCache.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var visibilityToken = UUID()
     @State private var heroDidFail = false
     /// The hero failed because the device cannot reach the server, not because the photo is broken.
     @State private var heroFailedOffline = false
@@ -1654,6 +1684,8 @@ struct PoseDetailScreen: View {
             Task { await toggleBookmark() }
         }
         .task { await model.loadAccountSavedIDs() }
+        .onAppear { model.detailAppeared(token: visibilityToken) }
+        .onDisappear { model.detailDisappeared(token: visibilityToken) }
         .task {
             // §3.6: a detail route is only valid while the pose is still confirmed as published.
             // Private poses skip confirmPublished (D13)

@@ -1,0 +1,64 @@
+# TC-SAV-033 leaving Saved after a detail detour hands Explore its catalogue back
+#
+# Saved is opened from Settings, which uses the Explore tab's own model: the filter the detour leaves behind is
+# what Explore shows once the person walks back (the Library tab and the dock build fresh models, so a flow that
+# leaves through the dock cannot see a stale filter). Signed in, because Saved from Settings asks a guest to sign in.
+appId: ${APP_ID}
+tags: [TC-SAV-033, p1, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# Two saved poses, so the list is still a list after the detour.
+- runFlow: ../subflows/saved-seed.yaml
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.saved.row"
+- extendedWaitUntil:
+    visible:
+      id: 'saved\.unsave\..*'
+    timeout: 25000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+# A fixed 2 s on the detail, well past the 0.35 s grace (a plain delay: the named text never appears).
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: 'saved\.unsave\..*'
+    timeout: 20000
+# Back x2 more: Saved -> Settings -> Explore.
+- tapOn:
+    id: "saved.back"
+- extendedWaitUntil:
+    visible:
+      id: "settings.back"
+    timeout: 15000
+- tapOn:
+    id: "settings.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: 'poses\.card\..*'
+    timeout: 20000
+# The Explore model is back on the collection it had before Saved took the filter (its marker says which).
+- assertVisible:
+    id: "poses.filter.community"
+- assertNotVisible:
+    id: "poses.filter.saved"
+- assertNotVisible:
+    id: 'saved\.unsave\..*'
+- takeScreenshot: explore-after-saved-detour
