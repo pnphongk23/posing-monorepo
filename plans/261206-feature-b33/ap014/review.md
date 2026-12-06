@@ -155,3 +155,109 @@ Chủ giữ nguyên mật khẩu QA nên không còn "CHỜ credential". Sau RED
 ## Saved sau merge (019) — nguyên nhân và sửa
 
 Flow 019 phát hiện: sau sign-in + merge, Saved chỉ hiện A,B, thiếu C; relaunch giữ session thì C có lại (server vẫn giữ C: bước trước sign-out cho thấy B,C). Nguyên nhân: `PoseCatalogCacheStore.poses(for:)` coi các hàng Saved do merge/lưu cục bộ ghi vào catalog là cả danh sách. Sửa: Saved chỉ được trả từ catalog khi một lần đọc remote đã ghi đè bucket Saved trong phiên hiện tại (`savedConfirmedEpoch`); chưa xác nhận thì chờ remote, remote lỗi thì trả phần có sẵn. Test: `PosesAdapterTests` (5 ca; RED `red-cache-saved.log`, GREEN `green-cache-saved.log`, TC-SAV-041). Ảnh: `019-c-missing-before-relaunch.jpg`, `019-c-after-relaunch.jpg`, `after-1-library-saved-merged.jpg`, `after-3-picker-saved.jpg` (ảnh detail "after" chưa chụp lại).
+
+## Round 2 (Reviewer Opus, 6ebdb0c6..85d25875)
+
+Phạm vi: vòng sửa `62908063` → `db32d2d7` (+ `97963cc7`, RED `a6e74441`), merge main `9bb75d01`, fix cache `31ed71ef` → RED `92c20b68`
+→ `a9438fba`, Maestro `21df7a6a`/`e9ec37b5`, và merge main `85d25875` (chỉ có script, không đụng app). Chỉ đọc code, test và log.
+Không build, không chạy sim.
+
+### Verdict: CHANGES_REQUESTED (0 BLOCKER, 1 MAJOR, 6 MINOR)
+
+M1–M3 và MINOR 1–9, 11 của vòng 1 đã sửa đúng, test bắt được lỗi (RED `red-fix-round.md`: 8 test fail đúng lý do). Fix cache sửa đúng
+nguyên nhân SAV-019. Nhưng nó làm mọi lần mở app (cold start) đã đăng nhập phải chờ mạng mới hiện Saved. Đó là MAJOR R2-1.
+
+### (a) Vòng 1 đã sửa đúng chưa
+
+| Mục | Kết luận |
+|---|---|
+| M1 | OK. `GuestSavedStore.swift:143` khớp dương `NOT_FOUND` + `"Pose not found"`. 3 test qua `APIClient` thật + URLProtocol stub (Pose not found → drop; Route not found → giữ cả 2; HTML → giữ). Test "Route not found" fail ở RED. |
+| M2 | OK. Bỏ guard `.loading` (`PosesFeature.swift:301`). `testMergeThatLandsWhileTheListIsStillLoadingReadsAgain` giữ read đầu, post notification, chờ read thứ 2, fail ở RED. |
+| M3 | OK. `CameraSavedScopeTaskKey` (`CameraFeature.swift:2218`) cho `isSignedIn` vào key, view dùng đúng hàm này. Test hàm thuần, fail ở RED. |
+| MINOR 1 | OK, nhưng gây ra lỗi mới R2-2 (đọc có thể chờ quá `readWait`). |
+| MINOR 2 | OK. `remove(id:savedAt:)` (`:74`). `savedAt` so trong cùng một mảng nên ISO8601 làm tròn giây không ảnh hưởng. |
+| MINOR 3 | OK. `:236`, có test. |
+| MINOR 4 | OK cho `add` (rollback + throw, model báo `.failed`). `remove` vẫn nuốt lỗi ghi: chấp nhận được, hậu quả xấu nhất là pose hiện lại sau relaunch, không mất save. |
+| MINOR 5 | OK. Cả 2 test đều fail nếu bỏ guard (đã soát bằng cách đọc code). |
+| MINOR 6 | Phủ một phần, xem R2-6. |
+| MINOR 7, 8, 9, 11 | OK. Flow 019 mới assert A, B, C mỗi pose đúng 1 lần ngay sau merge, không relaunch. |
+
+### (b) Fix cache `savedConfirmedEpoch`
+
+Đúng nguyên nhân: bucket Saved sau `clearSavedState` chỉ chứa các hàng do merge/save ghi vào, mà vẫn được đọc như cả danh sách.
+Cờ xác nhận được set trong cùng transaction với kiểm tra epoch (`PoseServiceAdapter.swift:693`). `isSavedConfirmed` kiểm tra cả `sessionEpoch`
+(`:531`), nên đổi phiên giữa chừng không thể để lại xác nhận cho phiên mới. Pose chưa có trong DB thì `forgetSavedConfirmation` (`:568`) huỷ xác nhận.
+Lúc offline thật (airplane, lỗi nhanh), nhánh `catch` vẫn trả các hàng đang có, nên TC-OFF và hành vi offline của AP-013 không bị phá.
+
+Còn 1 race (R2-3). Ngoài ra route `.all` có thể ghi xác nhận sai (R2-4).
+
+### (c) 3 lệch Dev tự khai
+
+1. **Xác nhận chỉ dựa trang 1**: chấp nhận. Cache chỉ mirror và chỉ trả cửa sổ đầu, các trang sau luôn đọc remote. Với cache thì "cả danh sách" chính là trang 1.
+2. **Route `.all` chưa sửa**: chấp nhận. Sau mọi lần đăng nhập (không riêng merge), All đọc từ DB với cờ saved đã reset, rồi refresh nền sửa lại.
+   Hậu quả chỉ là cờ saved/hàng saved-only hiện trễ, không mất dữ liệu. Đây là pattern có sẵn. Riêng chỗ All ghi xác nhận khi `fetchSaved` lỗi thì xem R2-4.
+3. **Cold start online chờ remote cho Saved**: **MAJOR**, xem R2-1.
+
+### MAJOR
+
+**R2-1. Cold start đã đăng nhập: Saved và chip Saved ở picker chờ mạng, mạng chập chờn thì quay tối đa ~60 s (regression so với AP-013)**
+- `PoseServiceAdapter.swift:415, 480`: `savedConfirmedEpoch` chỉ nằm trong RAM, mỗi lần launch là `nil`. Lần đọc Saved đầu tiên của mỗi lần mở app luôn
+  phải chờ `GET /api/me/saved`, cộng thêm ≤3 s `settleBeforeRead` nếu còn bản khách. Trước fix: hiện ngay từ DB rồi refresh nền.
+- Kịch bản: user đã đăng nhập, bucket Saved đã đầy đủ từ lần trước. Mở app ở chỗ sóng yếu (wifi có mà không ra mạng, tàu điện): Library › Saved hiện skeleton
+  cho tới khi request timeout (APIClient dùng `URLSession.shared`, mặc định 60 s), rồi mới hiện các hàng có sẵn. Airplane mode thì lỗi nhanh nên TC-OFF vẫn PASS
+  và không bắt được. Mạng tốt thì chỉ thêm một lượt GET.
+- Fix nhỏ, giữ đúng sửa lỗi SAV-019: bucket chỉ thiếu khi **từ lần clear gần nhất chưa có lần đọc đủ nào**. Save/unsave/merge sau khi đã xác nhận thì bucket vẫn đủ.
+  Vậy nên lưu cờ "đã xác nhận từ lần clear" xuống đĩa (bảng meta trong DB hoặc UserDefaults): `clearSavedState` xoá cờ, `persist` với `replacesSavedBucket` set cờ.
+  Cold start dùng lại cờ đó nên vẫn cache-first. Phương án khác: chờ remote có giới hạn (~3 s) rồi trả hàng có sẵn và reload khi remote về.
+- Test: (1) cache mới (giả lập relaunch) trên DB đã được xác nhận → đọc Saved không gọi remote (`savedCallCount == 0`), refresh nền vẫn chạy.
+  (2) `clearSavedState` → relaunch → save local → đọc phải gọi remote (giữ `testSavingAfterSignIn…`). (3) TC-OFF thêm 1 ca remote treo (không lỗi nhanh)
+  → hàng có sẵn hiện trong ≤ vài giây.
+- Nếu PM chấp nhận cho build 33 thì phải mở ticket follow-up có hạn. Lỗi này nằm ở module offline AP-013 vừa ship.
+
+### MINOR
+
+**R2-2. `settleBeforeRead` không còn giới hạn bởi `readWait` khi run của phiên cũ còn bay** (`GuestSavedStore.swift:157, 171`).
+`let task = await start()` nằm **trước** cuộc đua với timer. `start()` lại chờ run cũ xong (fix MINOR 1). Kịch bản: PUT của phiên X treo (mạng xấu),
+user đổi sang Y (sign-out/sign-in, hoặc refresh lỗi rồi đăng nhập lại). Saved của Y quay tới khi PUT cũ timeout (~60 s), trái TC-SAV-028.
+Fix: đưa `start()` vào trong Task của cuộc đua (`Task { let t = await self.start(); _ = await t.value; once.resume() }`).
+Test: giữ PUT, bump generation, gọi `settleBeforeRead` với `readWait: 0.05` → phải về trong < 1 s.
+
+**R2-3. GET bắt đầu trước một thay đổi bookmark vẫn ghi xác nhận** (`PoseServiceAdapter.swift:480-487, 693`). Merge có A, B, đọc đã quá 3 s nên GET đi.
+Server xử lý GET trước PUT A, nhưng response GET về sau `handleBookmarkChange(A)`. Khi đó `persist` thay bucket bằng danh sách không có A và set xác nhận.
+Reload của `guestSavedMerged` lại đọc bucket đã xác nhận nên vẫn thiếu A tới lần refresh sau. Cửa sổ hẹp (cần response bị đảo thứ tự), không mất dữ liệu.
+Fix: đếm số lần `handleBookmarkChange`, chụp số đếm lúc bắt đầu load, chỉ set xác nhận khi số đếm không đổi. Test: dùng hook `setBeforeAccountScopedWriteForTesting`
+chen `handleBookmarkChange(A, true)` giữa lúc fetch xong và lúc commit → đọc sau đó phải gọi remote.
+
+**R2-4. Route `.all` ghi xác nhận cho bucket rỗng khi `fetchSaved` lỗi** (`PoseServiceAdapter.swift:1161`). `(try? fetchSaved) ?? .empty` nhưng vẫn
+`replacesSavedBucket: true`. Từ `a9438fba`, lần ghi này còn **xác nhận** bucket rỗng. Sau đó user save 1 pose → Saved hiện đúng 1 pose, ẩn phần còn lại.
+Đây đúng là lớp lỗi SAV-019, đi vào qua đường All. Việc xoá bucket khi lỗi là có sẵn; việc xác nhận là mới. Fix: `replacesSavedBucket` chỉ true khi `fetchSaved` thành công.
+Test: All với saved 503 + community OK → save `d` → đọc Saved phải gọi remote.
+
+**R2-5. Nhánh `forgetSavedConfirmation` không có test** (`:568`). Bỏ dòng này thì cả 5 test cache vẫn xanh. Đây chính là ca merge khi read đã xác nhận trước PUT
+và pose khách không nằm trong catalogue cache. Test: xác nhận bucket `[b]` → `handleBookmarkChange("z", true)` với `z` không có trong DB → đọc Saved phải gọi remote.
+
+**R2-6. Bằng chứng còn mỏng.**
+- `SessionScopeCoordinatorTests.testSignInStartsTheGuestMergeAndSignOutDoesNot` (`SessionScopeCoordinatorTests.swift:220`): chặng sign-out không bắt chắc mutation.
+  Nếu sign-out cũng gộp, lần gọi #2 sẽ fulfill `signInMerge` sớm. `waitUntilSettled` lại trả về **trước** khi Task merge của sign-in chạy, nên `count == 2` vẫn có thể đúng.
+  Sửa: assert `calls.count == 1` ngay sau sign-out settle (hoặc dùng inverted expectation), rồi mới sign-in.
+- `red-cache-saved.log` chỉ có 40 dòng cuối: "3 failures" nhưng chỉ thấy 1 test fail. Nên lưu danh sách test fail đầy đủ.
+- Từ sau `a9438fba` (fix trong cache dùng chung của AP-013) chỉ mới chạy 138 test chọn lọc, chưa chạy full suite. Full 1396 là run trước fix.
+
+### (d) Vùng AP-013 tự merge
+
+Các merge `9bb75d01`/`052f6f84`/`6623654b`/`85d25875` không có hunk giải conflict trong app (`git show --cc` rỗng).
+`SessionScopeCoordinator`: `handleSessionChange` giờ gồm `clearSavedState` + `CreatedPoseOffline.removeEverything()`. Merge khách vẫn chạy **sau** clear
+(sau `noteFanOutSettled`), nên ghi cache của merge rơi vào epoch mới. `DatabaseRepositories`: bucket `.created` bị lọc khỏi `pose(id:)`/`count()`,
+không đụng Saved. `PosesFeature`: `openOnline` offline vẫn trả true, nên pose khách đã lưu mở lúc offline không bị gắn "unavailable". Không thấy tương tác xấu.
+
+### (e) Merge khách
+
+Chỉ `PUT`. Không đường nào của merge gọi DELETE. Unsave/save khi đã đăng nhập chỉ gỡ **bản khách** (`:236`), không đụng save của tài khoản.
+404 chỉ bị drop khi message đúng `"Pose not found"`. Mọi 404 khác, 5xx, 401, lỗi mạng đều giữ pose. Server không đổi (`git diff main..HEAD -- web/` rỗng).
+
+### Maestro (theo log trong `maestro-logs/`)
+
+- PASS: TC-SAV-001, TC-SAV-002, TC-SAV-019 (`ap014-maestro-SAV-019-…log`, A/B/C mỗi pose 1 lần, không relaunch), TC-OFF-001/002/003/004/010.
+- FAILED rồi được thay bằng run PASS ở trên: `ap014-maestro-019-…log` (C chỉ hiện sau relaunch). Đây là lỗi mà `a9438fba` đã sửa.
+- **CHƯA CHẠY** (run.sh từ chối vì disk < 3 GB): TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SAV-023, TC-SAV-030. Theo luật "Maestro trong gate" ở trên,
+  các flow này phải PASS trước khi qua pre-merge. Sau khi sửa R2-1, chạy lại cả SAV-002 và SAV-019 vì cả hai đều đi qua đường đọc Saved của cache.
