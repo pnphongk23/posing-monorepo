@@ -965,7 +965,8 @@ final class APSavedListTests: XCTestCase {
 
         let restore = APSavedFilterRestore(grace: 0.02)
         // `onDisappear` fires when the detail is pushed; the detail then stays open far longer than the grace.
-        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.detailAppeared()
+        restore.surfaceDisappeared { model.filter = .community }
         try? await Task.sleep(nanoseconds: 200_000_000)
 
         XCTAssertEqual(model.filter, .saved, "the list is still behind the detail, so it keeps its collection")
@@ -981,7 +982,7 @@ final class APSavedListTests: XCTestCase {
         await APSavedEntry.prepare(model: model)
 
         let restore = APSavedFilterRestore(grace: 0.02)
-        restore.surfaceDisappeared(coveredByDetail: false) { model.filter = .community }
+        restore.surfaceDisappeared { model.filter = .community }
         try? await Task.sleep(nanoseconds: 200_000_000)
 
         XCTAssertEqual(model.filter, .community, "the catalogue's collection is back")
@@ -998,7 +999,8 @@ final class APSavedListTests: XCTestCase {
         await APSavedEntry.prepare(model: model)
 
         let restore = APSavedFilterRestore(grace: 0.02)
-        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.detailAppeared()
+        restore.surfaceDisappeared { model.filter = .community }
         restore.detailDisappeared { model.filter = .community }
         try? await Task.sleep(nanoseconds: 200_000_000)
 
@@ -1017,7 +1019,8 @@ final class APSavedListTests: XCTestCase {
             await APSavedEntry.prepare(model: model)
 
             let restore = APSavedFilterRestore(grace: 0.02)
-            restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+            restore.detailAppeared()
+            restore.surfaceDisappeared { model.filter = .community }
             if listFirst {
                 restore.surfaceAppeared()
                 restore.detailDisappeared { model.filter = .community }
@@ -1041,12 +1044,13 @@ final class APSavedListTests: XCTestCase {
         await APSavedEntry.prepare(model: model)
 
         let restore = APSavedFilterRestore(grace: 0.02)
-        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.detailAppeared()
+        restore.surfaceDisappeared { model.filter = .community }
         restore.surfaceAppeared()
         try? await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(model.filter, .saved)
 
-        restore.surfaceDisappeared(coveredByDetail: false) { model.filter = .community }
+        restore.surfaceDisappeared { model.filter = .community }
         try? await Task.sleep(nanoseconds: 200_000_000)
         XCTAssertEqual(model.filter, .community)
     }
@@ -1061,7 +1065,8 @@ final class APSavedListTests: XCTestCase {
         await APSavedEntry.prepare(model: model)
 
         let restore = APSavedFilterRestore(grace: 0.02)
-        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        restore.detailAppeared()
+        restore.surfaceDisappeared { model.filter = .community }
         await APSavedRowUnsave.perform(model.state.rows[0], at: 0, in: model, undo: APSavedUndo())
         try? await Task.sleep(nanoseconds: 200_000_000)
         restore.surfaceAppeared()
