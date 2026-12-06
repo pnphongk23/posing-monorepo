@@ -39,6 +39,15 @@ tags: [TC-CAM-014, p0]
     timeout: 15000
 - assertVisible:
     id: "camera.guideAdjust.showGuide"
+# Switching visibility off hides the guide on the preview; switching it back on restores it.
+- tapOn:
+    id: "camera.guideAdjust.showGuide"
+- assertNotVisible:
+    id: "camera.poseGuide"
+- tapOn:
+    id: "camera.guideAdjust.showGuide"
+- assertVisible:
+    id: "camera.poseGuide"
 - tapOn:
     id: "camera.guideAdjust.done"
 - assertNotVisible:
