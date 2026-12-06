@@ -38,5 +38,14 @@ for f in flows/*.yaml; do
     printf '%s\n' "$body" | grep -A2 -m1 'launchApp:' | grep -q 'clearState: true' || { echo "FAIL $f: does not start with a clean launch"; rc=1; }
   fi
 done
+# A flow that needs the QA account (E2E_* in its own steps, or in a subflow it runs) must carry the `e2e` tag, or
+# run.sh cannot filter it out when the credentials are not set and it fails on its first command.
+login_subflows=$(for s in subflows/*.yaml; do grep -vE '^[[:space:]]*#' "$s" | grep -q 'E2E_' && basename "$s"; done || true)
+for f in flows/*.yaml; do
+  needs=""
+  grep -vE '^[[:space:]]*#' "$f" | grep -q 'E2E_' && needs=yes
+  for s in $login_subflows; do grep -vE '^[[:space:]]*#' "$f" | grep -qF "$s" && needs=yes; done
+  [ -z "$needs" ] || grep -qE '^tags:.*[[,][[:space:]]*e2e[[:space:]]*[],]' "$f" || { echo "FAIL $f: uses the E2E account but has no e2e tag"; rc=1; }
+done
 [ $rc -eq 0 ] && echo "traceability OK ($(ls flows | wc -l | tr -d ' ') flows)"
 exit $rc
