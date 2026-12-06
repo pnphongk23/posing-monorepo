@@ -40,8 +40,8 @@ export MAESTRO_CLI_NO_ANALYTICS=1
 #  - `stale` flows describe behaviour that moved (their header says what) and never run until rewritten;
 #  - `manual-ax` flows need the simulator set to dark mode and an accessibility text size by hand (see their
 #    headers), which this script never applies. They run only with RUN_MANUAL_AX=1, and only after the simulator
-#    is read back as dark + accessibility-* text size; then they are the only flows that run (every other flow
-#    would be judged under dark/AX), and without the variable they stay out (they would pass at the normal size
+#    is read back as dark and the exact size the flow's `ax3`/`ax5` tag names (one size per run); then they are
+#    the only flows that run (every other flow would be judged under dark/AX), and without the variable they stay out (they would pass at the normal size
 #    without proving the AX layout).
 has_tag() { grep -qE "^tags:.*(,|\[)[[:space:]]*$2[[:space:]]*(,|\])" "$1"; }
 # Prints why a flow file is left out of this run (nothing when it runs).
@@ -58,14 +58,31 @@ skip_reason() {
 }
 exclude_tags="stale"
 tag_args=()
+# The text size a manual-ax flow is built for, named by its `ax3` / `ax5` tag.
+ax_size_for() {
+  if has_tag "$1" ax5; then echo accessibility-extra-extra-extra-large
+  elif has_tag "$1" ax3; then echo accessibility-extra-large
+  else return 1; fi
+}
 if [ -n "${RUN_MANUAL_AX:-}" ]; then
-  appearance=$(xcrun simctl ui "$udid" appearance 2>/dev/null || true)
-  text_size=$(xcrun simctl ui "$udid" content_size 2>/dev/null || true)
-  case "$appearance/$text_size" in
-    dark/accessibility-*) ;;
-    *) echo "run.sh: RUN_MANUAL_AX=1 but the simulator reads appearance '${appearance:-unknown}' and text size '${text_size:-unknown}'" \
-            "- set dark mode and an accessibility-* size first (see the flow headers)."; exit 5 ;;
-  esac
+  want=()
+  files=(); for f in "${@:-flows}"; do if [ -d "$f" ]; then files+=("$f"/*.yaml); else files+=("$f"); fi; done
+  for f in "${files[@]}"; do
+    skip_reason "$f" >/dev/null && continue
+    size=$(ax_size_for "$f") || { echo "run.sh: $f is manual-ax but carries no ax3/ax5 tag naming its text size"; exit 6; }
+    case " ${want[*]-} " in *" $size "*) ;; *) want+=("$size") ;; esac
+  done
+  if [ ${#want[@]} -gt 1 ]; then
+    echo "run.sh: the selected manual-ax flows need different text sizes (${want[*]}) - run them one at a time"; exit 6
+  fi
+  if [ ${#want[@]} -eq 1 ]; then
+    appearance=$(xcrun simctl ui "$udid" appearance 2>/dev/null || true)
+    text_size=$(xcrun simctl ui "$udid" content_size 2>/dev/null || true)
+    if [ "$appearance/$text_size" != "dark/${want[0]}" ]; then
+      echo "run.sh: RUN_MANUAL_AX=1 but the simulator reads appearance '${appearance:-unknown}' and text size '${text_size:-unknown}';" \
+           "the selected flow needs dark and ${want[0]} (see its header)."; exit 5
+    fi
+  fi
   tag_args=(--include-tags=manual-ax)
 else
   exclude_tags="$exclude_tags,manual-ax"
