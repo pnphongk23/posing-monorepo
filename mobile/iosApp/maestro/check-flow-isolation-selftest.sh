@@ -92,6 +92,19 @@ fixture login-in-inline-commands fail "$(hdr p1)
 - runFlow:
     commands:
       - inputText: \${E2E_EMAIL}"
+fixture login-directly-in-hook fail "appId: x
+tags: [TC-X-001, p1]
+onFlowStart:
+  - inputText: \${E2E_EMAIL}
+---
+- $clean"
+fixture runs-an-e2e-flow-from-flows fail "$(hdr p1)
+- $clean
+- runFlow: TC-X-002-login.yaml" flows/TC-X-002-login.yaml="appId: x
+tags: [TC-X-002, e2e]
+---
+- $clean
+- inputText: \${E2E_EMAIL}"
 fixture login-only-in-comment pass "$(hdr p1)
 - $clean
 # E2E_EMAIL is mentioned here only"

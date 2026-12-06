@@ -28,5 +28,7 @@ if [ -z "${QA_ALLOW_UNTRACKED:-}" ]; then
 fi
 # Clean start and login-tag guards (see the script header); parsed YAML, so comments never count.
 python3 -I check-flow-isolation.py . || rc=1
+# The guard itself is checked on every run: a selftest that goes red turns traceability red.
+./check-flow-isolation-selftest.sh >/dev/null || { echo "FAIL check-flow-isolation-selftest.sh (run it for details)"; rc=1; }
 [ $rc -eq 0 ] && echo "traceability OK ($(ls flows | wc -l | tr -d ' ') flows)"
 exit $rc
