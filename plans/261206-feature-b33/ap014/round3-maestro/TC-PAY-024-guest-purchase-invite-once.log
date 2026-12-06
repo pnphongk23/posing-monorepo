@@ -1,0 +1,34 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-024-guest-purchase-invite-once
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.cta is visible... COMPLETED
+Assert that id: paywall.account.signin is visible... COMPLETED
+Tap on id: paywall.cta... COMPLETED
+Assert that "Test valid purchase" is visible... COMPLETED
+Tap on "Test valid purchase"... COMPLETED
+Assert that id: postpurchase.invite is visible... COMPLETED
+Assert that "Create an account to use Premium on your other devices." is visible... COMPLETED
+Assert that "Create account or sign in", id: postpurchase.invite.create is visible... COMPLETED
+Assert that "Not now", id: postpurchase.invite.notnow is visible... COMPLETED
+Tap on id: postpurchase.invite.notnow... COMPLETED
+Assert that id: settings.premium.row is visible... COMPLETED
+Assert that id: postpurchase.invite is not visible... COMPLETED
+Tap on id: settings.premium.row... COMPLETED
+Assert that id: paywall.restore is visible... COMPLETED
+Tap on id: paywall.restore... COMPLETED
+Assert that id: postpurchase.invite is not visible... COMPLETED

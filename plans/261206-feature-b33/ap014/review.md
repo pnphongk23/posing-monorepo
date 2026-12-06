@@ -377,3 +377,10 @@ Thiếu: TC-SAV-002 chạy lại (R3-3).
 - R3-1: fixed. `persist` drops the Saved confirmation when a Saved-replacing read lands after a bookmark change, so the next Saved read asks the server. Test: `testAnUnsaveDuringARevalidationIsNotUndoneByItsOlderList`.
 - R3-2: accepted. The window is two lock acquisitions on two threads (microseconds); the worst outcome is one stale in-memory entry that the next read replaces, with the database and the server correct. Merging the checks into one lock would touch every memory read for no observable change.
 - R3-3: one more mutation in the slot run: swap the order of "drop the flag" and "remove the rows" in `clearSavedState`; `testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved` must go red.
+
+### Round 3 pre-merge evidence (HEAD 74c52050)
+
+- RED `red-round3-test.log` (fix reverted for the run): `testAnUnsaveDuringAnAllReadIsNotUndoneByItsOlderList` red at :677/:678. The refresh-based test was replaced: a stale background refresh is dropped by the generation guard before `persist`, so only a direct whole-catalogue read reaches the code the fix changes.
+- GREEN affected 179/0 (`green-round3-test.log`); mutation R3-3 red on `testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved` only (`mutation-round3-test.log`, `mutation-round3.diff`).
+- Full unit 1412/0 (`fullsuite-round3-test.log`); `scripts/tests` OK.
+- Maestro `affected-tests.sh main --pre-merge` flows plus every TC-SAV-* / TC-OFF-* (66 flows, `round3-maestro/`): 64 passed first run. TC-SAV-012 asserted the sign-in wall that the guest Saved list replaced; the flow now expects the empty guest list (passes). TC-SAV-023 failed once on a server "request timed out" at sign-in and passed on rerun with no change.
