@@ -13,6 +13,22 @@ unverified until they run on the sim.
 
 No (c) findings: no flow shows an app bug.
 
+## Root cause
+Build 32 ran only the 25 flows picked by the affected-tests selection, not the whole suite. The Create tab,
+the auto-opened picker, the camera eye and the Saved move changed UI that 12 other flows still drove, and none
+of those 12 were in the selection, so the stale flows reached build 33 unseen. The per-flow causes are in the table.
+
+## Rule from now on
+A TestFlight build must run **every** Maestro flow, not a selection. Selection by affected files stays fine for
+branch gates; the release gate is the full suite.
+
+## TDD record
+`ap015/pre-merge.log` is the RED for each of the 12 flows (failure lines at the top of this table).
+After the fixes and the rebuild, each flow is rerun on the same build and its result is appended below as GREEN.
+
+### GREEN results
+(pending Step B)
+
 ## Step B plan
 - Needs a rebuild of the current branch (the key change only takes effect in a new build). Existing `/tmp/dd-shared` was built without the key.
 - Run order: PAY-001 first (cheapest proof the key fixes it), then PAY-024/026, then 023/025/030 (e2e creds), then CAM-014 and EXT-001/005/008, GAL-022.
