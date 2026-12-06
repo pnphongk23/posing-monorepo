@@ -9,6 +9,37 @@ tags: [TC-SAV-019, p0, e2e]
     condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
     label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
 - runFlow: ../subflows/launch-accounts-on.yaml
+# Start from an account that does not hold the pose, so "it is saved after sign-in" can only come from the
+# merge (another flow may have saved the catalogue's first pose on this account).
+- runFlow: ../subflows/pay-sign-in.yaml
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Remove from saved"
+    commands:
+      - tapOn:
+          id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+- runFlow: ../subflows/sign-out.yaml
 - runFlow: ../subflows/guest-save-first-pose.yaml
 - runFlow: ../subflows/pay-sign-in.yaml
 # Saved waits for the merge (at most a few seconds) and then lists the account's poses.

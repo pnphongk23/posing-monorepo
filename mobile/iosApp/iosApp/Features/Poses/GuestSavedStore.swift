@@ -51,21 +51,28 @@ actor GuestSavedStore {
 
     func all() -> [GuestSavedPose] { poses }
 
+    /// Throws when the list could not be written; the list is then left as it was, so a save that would be
+    /// lost at the next launch is never shown as saved.
     func add(_ pose: NativePose) throws {
+        let before = poses
         poses.removeAll { $0.id == pose.id }
         poses.insert(GuestSavedPose(pose: pose, savedAt: Date()), at: 0)
-        persist()
+        do { try persist() } catch {
+            poses = before
+            throw error
+        }
     }
 
     func remove(id: String) {
         guard poses.contains(where: { $0.id == id }) else { return }
         poses.removeAll { $0.id == id }
-        persist()
+        try? persist()
     }
 
     /// Removes `id` only if the stored copy is still the one that was read (`savedAt`): a pose saved again
     /// after a snapshot is a new decision of the guest and stays.
     func remove(id: String, savedAt: Date) {
+        guard poses.contains(where: { $0.id == id && $0.savedAt == savedAt }) else { return }
         remove(id: id)
     }
 
@@ -84,14 +91,14 @@ actor GuestSavedStore {
         return (try? decoder.decode([GuestSavedPose].self, from: data)) ?? []
     }
 
-    private func persist() {
+    private func persist() throws {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(poses) else { return }
-        try? FileManager.default.createDirectory(
+        let data = try encoder.encode(poses)
+        try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true
         )
-        try? data.write(to: fileURL, options: .atomic)
+        try data.write(to: fileURL, options: .atomic)
     }
 }
 
@@ -114,7 +121,7 @@ actor GuestSavedMerger {
     private let generation: @Sendable () async -> Int
     private let readWait: TimeInterval
     private let onMerged: @Sendable (GuestMergeSummary) -> Void
-    private var inFlight: Task<GuestMergeSummary, Never>?
+    private var inFlight: (generation: Int, task: Task<GuestMergeSummary, Never>)?
 
     init(
         store: GuestSavedStore,
@@ -130,9 +137,12 @@ actor GuestSavedMerger {
         self.onMerged = onMerged
     }
 
-    /// Whether the server said this pose no longer exists (so it can never be on any account).
+    /// Whether the saved route itself said this pose no longer exists. The server's catch-all for an unknown
+    /// route carries the same `NOT_FOUND` code ("Route not found"), and so does nothing else worth losing a
+    /// pose over, so the route's own message is matched too: any other 404 keeps the pose.
     static func isPoseGone(_ error: Error) -> Bool {
-        (error as? PoseAPIError)?.code == "NOT_FOUND"
+        guard let api = error as? PoseAPIError else { return false }
+        return api.code == "NOT_FOUND" && api.message == "Pose not found"
     }
 
     /// One merge at a time: a caller that arrives while one is out waits for that same run.
@@ -144,7 +154,7 @@ actor GuestSavedMerger {
     /// Lets a Saved or All read go ahead once the merge is done, or after `readWait`, whichever is first.
     func settleBeforeRead() async {
         if inFlight == nil, await store.all().isEmpty { return }
-        let task = start()
+        let task = await start()
         let seconds = readWait
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             let once = ResumeOnce(continuation)
@@ -156,14 +166,20 @@ actor GuestSavedMerger {
         }
     }
 
-    private func start() -> Task<GuestMergeSummary, Never> {
-        if let inFlight { return inFlight }
+    /// The run for the session that exists now. A run still out for an earlier session stops at its next
+    /// pose, so a caller of the new session waits for it to end and then starts its own.
+    private func start() async -> Task<GuestMergeSummary, Never> {
+        let session = await generation()
+        while let running = inFlight {
+            if running.generation == session { return running.task }
+            _ = await running.task.value
+        }
         let task = Task { [self] in
-            let summary = await perform()
+            let summary = await perform(session: session)
             finish(summary)
             return summary
         }
-        inFlight = task
+        inFlight = (session, task)
         return task
     }
 
@@ -172,19 +188,18 @@ actor GuestSavedMerger {
         if summary.merged > 0 { onMerged(summary) }
     }
 
-    private func perform() async -> GuestMergeSummary {
+    private func perform(session: Int) async -> GuestMergeSummary {
         var summary = GuestMergeSummary()
-        let session = await generation()
         // Oldest save first, so a stop part-way leaves the newest ones for the next run.
         for pose in await store.all().reversed() {
             guard await generation() == session else { break }
             do {
                 try await put(pose.id)
-                await store.remove(id: pose.id)
+                await store.remove(id: pose.id, savedAt: pose.savedAt)
                 summary.merged += 1
             } catch {
                 guard Self.isPoseGone(error) else { break }
-                await store.remove(id: pose.id)
+                await store.remove(id: pose.id, savedAt: pose.savedAt)
                 summary.dropped += 1
             }
         }
@@ -217,6 +232,8 @@ struct PoseSessionBookmarkService: PoseBookmarkServing {
     func savePose(pose: NativePose) async throws {
         if await isSignedIn() {
             try await account.savePose(pose: pose)
+            // The account now decides about this pose; an older guest copy must not be merged over it.
+            await guest.remove(id: pose.id)
         } else {
             try await guest.add(pose)
         }
@@ -230,6 +247,7 @@ struct PoseSessionBookmarkService: PoseBookmarkServing {
     func unsavePose(poseId: String) async throws {
         if await isSignedIn() {
             try await account.unsavePose(poseId: poseId)
+            await guest.remove(id: poseId)
         } else {
             await guest.remove(id: poseId)
         }

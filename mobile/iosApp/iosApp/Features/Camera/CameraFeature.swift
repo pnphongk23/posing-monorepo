@@ -2218,7 +2218,9 @@ final class CameraSavedPosesModel: ObservableObject {
 enum CameraSavedScopeTaskKey {
     static func resolve(scope: CameraPickerScope, stage: SavedSurfaceStage, isSignedIn: Bool) -> String {
         switch (scope, stage) {
-        case (.saved, .list): return "saved-list"
+        // The session is part of the identity: when it changes with the sheet open the chip is reset, and
+        // only a new task key runs the load again.
+        case (.saved, .list): return "saved-list-\(isSignedIn)"
         case (.saved, .signInRequired): return "saved-signed-out"
         case (.saved, .resolvingSession): return "saved-resolving"
         case (.all, _): return "all"

@@ -297,7 +297,8 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self, self.filter == .saved || self.filter == .all else { return }
-                if case .loading = self.state { return }
+                // Also while a read is out: it may have been answered before the merge landed, and `load()`
+                // supersedes an older read by itself.
                 Task { await self.load() }
             }
     }
