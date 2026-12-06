@@ -1,0 +1,88 @@
+# AP-016 review: Saved list falls back to the catalogue after Back from a detail
+
+- Diff: `e162608b..310c058b`, one file: `mobile/iosApp/iosApp/Features/Poses/APSavedList.swift`
+- RED tests: `APSavedListTests` (AP-016 block), Maestro TC-SAV-031/033/034, `docs/qa/test-cases/saved-bookmarks.md`
+- Evidence read: `green-summary.md`, `green-unit.log`, `green-flow-03{1,3,4}.log` (sim iOS 26.1, 7CC9393C). I did not build or run the sim (the slot is in use), so everything below comes from reading code and logs.
+
+## Verdict: CHANGES_REQUESTED
+
+BLOCKER 0 · MAJOR 4 · MINOR 2
+
+What is right: on iOS 26.1, the main path TC-SAV-031 (open a detail, read it > 0.35 s, Back) is truly fixed. The RED run caught `poses.card.*` and GREEN passes. The state machine handles both callback orders on a normal Back. Switching tabs while the detail is open is also correct, because `AppFeatureRoot.screenContent` is a `switch tab` that tears down the whole stack, so `detailDisappeared → restore` is the right signal.
+
+What blocks approval: the "is a detail covering the list" flag (`detailCover.openedPoseID`) is cleared only from inside `APSavedList`. That view is not always mounted, and its `onAppear` does not always mean the detail is gone. That produces one confirmed regression and one plausible regression. TC-SAV-033 does not guard the behavior it names.
+
+---
+
+## MAJOR-1 (regression, confirmed by code reading): "covered" gets stuck after unsaving the last pose in its detail, and Explore loses its catalogue
+
+- Location: `APSavedList.swift:1012-1020` (clears only in `APSavedList.onChange`/`onAppear`), `APSavedList.swift:388` (reads `detailCover.openedPoseID`), `PosesFeature.swift:2328-2336` (`.empty` shows `APSavedEmptyPanel`, not `APSavedList`).
+- Scenario: Explore → Settings → Library › Saved (`SettingsScreen.swift:207`; this Saved screen uses **the Explore tab's model**). There is exactly 1 saved pose.
+  1. Open the detail (`openedPoseID = X`, `detailCover.openedPoseID = X`).
+  2. Tap "Remove from saved". `model.state` → `.empty` → `listBody` switches to `APSavedEmptyPanel` → **`APSavedList` is removed**. Its `onChange` never runs and its `@State openedPoseID` is gone, but `detailCover.openedPoseID` is still `X`.
+  3. Back. The surface's `onAppear` and the detail's `onDisappear` are both fine, but nobody clears `detailCover.openedPoseID`.
+  4. Back to Settings. The surface's `onDisappear` sees `coveredByDetail: true` (stale) → it cancels and does **not schedule** the restore. No callback comes after that.
+  5. Back to Explore. The Explore model is still on `.saved` (empty), so Explore shows the empty saved collection instead of the catalogue, until the person switches tabs (which builds a new model).
+- Before this fix: every `onDisappear` scheduled the restore, so step 4 put the catalogue back. This is a **new regression**. It also breaks the invariant the diff comments claim ("a stale 'detail open' would make the next real departure look like a cover"). The guard only works while the list has ≥ 2 rows.
+- Suggested fix: never decide "covered" from state owned by a view that can unmount. Minimum: inside the destination, `.onDisappear { detailCover?.openedPoseID = nil; detailCover?.detailDisappeared() }`. The destination always gets `onDisappear`, even after its row is gone. Better: see the shared direction under MAJOR-2.
+- Missing test: there is no flow for this path. Add a Maestro TC (e.g. TC-SAV-035): Explore › Settings › Saved (1 pose) → detail → Remove from saved → Back ×3 → Explore has `poses.card.*` (more than one card) and no `saved.browseCommunity`. It must be RED on `310c058b`.
+
+## MAJOR-2 (plausible, needs a device check): a cancelled swipe-back re-arms the old timer
+
+- Location: `APSavedList.swift:1015` (`.onAppear { closeDetail() }`), `APSavedList.swift:388`.
+- Scenario: on the detail, start an edge swipe back, then release before the threshold (cancel). In NavigationStack (iOS 16+), the view underneath gets `onAppear` when the interactive gesture starts, and if the gesture is cancelled it gets `onDisappear` again (UIKit's viewWillAppear → viewWillDisappear on cancel).
+  1. Gesture starts: the surface's `onAppear` → `surfaceAppeared()` (`covered = false`); `APSavedList.onAppear` → `closeDetail()` sets `openedPoseID = nil` **and** writes the selection binding to nil while the detail is still on screen.
+  2. Cancel: the surface's `onDisappear` → `coveredByDetail: detailCover.openedPoseID != nil` = **false** → `schedule(restore)`.
+  3. 0.35 s later `model.filter = entryFilter` while the detail is still open → Back shows the catalogue under the Saved segment. That is exactly the AP-016 bug.
+  Writing `openedPoseID = nil` mid-gesture can also make SwiftUI pop the detail or leave it out of sync (destination on screen, selection nil).
+- I have not run this. Please record evidence: an XCUITest or a manual run on the sim (partial edge swipe → release → wait 2 s → Back → Saved still has 1 row, no `poses.card.*`). Also check iOS 16/17 if a sim is available.
+- Suggested fix (shared direction, also closes MAJOR-1 and MAJOR-4): decide "teardown" **when the timer fires**, from visibility facts each view reports itself, not from a flag computed when the timer is scheduled.
+  - `APSavedDetailCover` holds `detailVisible` (the destination's `onAppear` sets it true, `onDisappear` sets it false), and the surface holds `surfaceVisible`.
+  - Any disappearance (surface or detail) schedules a check. When the grace runs out, restore only if `!surfaceVisible && !detailVisible`.
+  - Remove `.onAppear { closeDetail() }`. `openedPoseID` then only drives the link, not the restore decision.
+  - This does not depend on callback order (Back in either order, a cancelled swipe always ends with the detail visible) and does not depend on whether `APSavedList` is mounted.
+  - Extra unit tests for the state machine: "surface appear → surface disappear while the detail is still visible → no restore", and "detail disappears, list does not come back → restore".
+
+## MAJOR-3 (test quality, confirmed): TC-SAV-033 cannot fail because of the restore logic
+
+- Location: `mobile/iosApp/maestro/flows/TC-SAV-033-saved-detail-back-then-leave.yaml`, and the TC-SAV-033 row in `docs/qa/test-cases/saved-bookmarks.md:60`.
+- Why: `dock.explore` → `AppFeatureRoot.screenContent` builds `PosesScreen` with a **fresh** `PosesViewModel` (default `filter = .community`, `PosesFeature.swift:218`). The Library model, where the restore happened or not, has already been destroyed. Explore always shows the catalogue whether the restore ran or not. `green-summary.md` itself notes that 033 "had no failed step in the RED run": it passes on both sides.
+- Also, `testLeavingSavedAfterABackedOutDetailStillRestoresTheCatalogueFilter` hardcodes `coveredByDetail: false` on the second disappearance. The real risk is the view computing `true` from a stale `openedPoseID` (MAJOR-1), and that unit test cannot see it.
+- Suggested fix: point 033 at the path where the shared model is visible: Explore → Settings → Saved → open detail, stay 2 s → Back → Back (Settings) → Back (Explore) → assert the catalogue (`poses.card.*` visible, Saved's `saved.unsave.*` not visible). Prove it is a real guard by running it against a mutation (e.g. an empty `restoreCatalogueFilter`, or always `coveredByDetail: true`) and attaching the RED log. Update the "Automated" cell of TC-SAV-033 to the new route.
+
+## MAJOR-4 (plausible, existed before the fix, same symptom): the detail re-pushed after Try pose → Close camera, then Back
+
+- Location: `APResumedDetail` (`CreateHomeScreen.swift:517-550`, mounted on `LibraryScreen.swift:90`), `APSavedList.swift:388`.
+- Scenario: Library › Saved → detail → "Try pose" (`openCamera` → `tab = .camera`, the Library stack is destroyed) → Close → `tab = .library` (fresh model, `filter = .community`, `librarySegment` still `.saved`) → `APResumedDetail` pushes the detail again through its own `isActive` link. That link is **outside** `APSavedDetailCover`, so `openedPoseID` is nil. If the surface had mounted/appeared before the push finished (the session resolves async while the push animates), its `onDisappear` gets `coveredByDetail: false` → restore → `filter = .community` → Back shows the catalogue under Saved (`.task` is guarded by `didPrepare`, so nothing reloads Saved).
+- This path also failed before the fix and depends on timing, but Try pose is the main CTA on the detail, so users hit it often. If the TL does not want to widen AP-016, split it into a follow-up ticket with its own TC. Do not drop it.
+- Suggested fix: (a) as a safety net, in the surface's `onAppear` with `didPrepare == true`, if `model.filter != .saved` then run `APSavedEntry.prepare` again (lose the cursor only when things are already wrong rather than show the catalogue); and/or (b) hoist the cover to `SavedPosesScreen`/`LibraryScreen` so the resumed detail also reports `detailVisible`.
+- Suggested TC: Library › Saved (1 pose) → detail → Try pose → Close → wait 2 s on the re-pushed detail → Back → Saved has 1 row, no `poses.card.*`.
+
+---
+
+## MINOR-1: retain cycle `APSavedDetailCover` ↔ closure ↔ a copy of `APSavedSurface`
+
+- Location: `APSavedList.swift:381-383`.
+- `{ [self] in … }` captures a copy of the struct. That copy holds `_detailCover` (the State location → the same `APSavedDetailCover` instance) → the instance holds the closure → cycle. The copy also holds `model` (`PosesViewModel`), `filterRestore`, `undo`, `offline` and the `content` closure. Every Saved mount leaks a set of objects, including the Library/Explore model, which is rebuilt on every tab switch. This contradicts the stated invariant on the model ("a throwaway instance … neither leaks"). A leaked model still listens to `.guestSavedMerged`, so if its filter is stuck on `.saved` (MAJOR-1) it fires `load()` from a dead screen.
+- Suggested fix: move `entryFilter` and a weak `model` into `APSavedFilterRestore`, so the closure only needs `[weak filterRestore]`; or capture `[weak filterRestore, weak model]` and read `entryFilter` through a reference box. Do not capture `self`.
+
+## MINOR-2: the unit tests protect the state machine but not the view wiring
+
+- `APSavedListTests` only calls `APSavedFilterRestore` with sequences the test author chose. The real failures live in the wiring: when `openedPoseID` is written or cleared, whether `APSavedList` is mounted, and the `APResumedDetail` link. Only Maestro covers that, and only the 2-3 main paths. Once you move to fire-time checks (MAJOR-2), add state-machine cases for "cancelled swipe" and "the detail disappears while the list stays covered by another layer", plus the Maestro flows from MAJOR-1/3/4.
+
+---
+
+## Regression risk checked (no finding)
+
+- **Double push / immediate pop with the deprecated `NavigationLink(tag:selection:)` inside NavigationStack:** each row has its own tag and there is one shared `openedPoseID`. `loadMore` appends rows while the detail is open, so `onChange` keeps the id (it is still in `ids`) and nothing pops. TC-SAV-034 shows that removing the row does not pop or re-push on iOS 26.1. On iOS 15 (NavigationView), removing the active link usually pops the detail early. That was already true with `NavigationLink(destination:)`. If it happens, Back still recovers correctly (see MAJOR-1 for the stale flag). It was not run on iOS 15/16, so this remains a residual risk.
+- **Sheets (sign-in, share):** they do not fire `onDisappear` on the surface, so no restore.
+- **Deep link:** nothing pushes straight into Saved; the only external entry is `APResumedDetail` (MAJOR-4).
+- **TC-SAV-031/034 assertions:** strong enough. 031 has a positive check (Saved segment selected, `saved.unsave.*`) and a negative one (`poses.card.*`, which RED caught); 034 asserts it is still on the detail after the unsave, plus the empty panel, plus no catalogue. Missing: the step after 034 (leaving Saved), which is MAJOR-1.
+
+## To get APPROVED
+
+1. Fix MAJOR-1 and MAJOR-2 (preferably with the fire-time check), and remove `.onAppear { closeDetail() }`.
+2. Fix the MINOR-1 cycle.
+3. Rewrite TC-SAV-033 so it runs through Explore › Settings › Saved and attach a RED log from a mutation. Add the TC for MAJOR-1 (RED on 310c058b, GREEN after the fix).
+4. Record evidence for the cancelled swipe-back (MAJOR-2).
+5. MAJOR-4: either fix it plus a TC, or open a follow-up ticket with the TL's agreement, noted here.
