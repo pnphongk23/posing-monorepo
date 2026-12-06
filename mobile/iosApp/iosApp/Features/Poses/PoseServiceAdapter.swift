@@ -776,7 +776,12 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
                 // A bookmark change that landed after this read began is already in the rows; the read's
                 // list predates it, so it may add rows but must not replace the Saved bucket.
                 var applied = fetch
-                if self.bookmarkMark() != mark { applied.replacesSavedBucket = false }
+                if self.bookmarkMark() != mark {
+                    applied.replacesSavedBucket = false
+                    // The rows it adds may still list a pose that change removed, so they are not the whole
+                    // list: the next Saved read asks the server.
+                    if fetch.replacesSavedBucket { self.forgetSavedConfirmation() }
+                }
                 try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: applied, existing: existing), in: db)
                 return true
             }
