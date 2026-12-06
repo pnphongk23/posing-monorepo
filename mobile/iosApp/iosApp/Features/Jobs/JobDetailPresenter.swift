@@ -26,7 +26,7 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
     private let baseURL: String
     private let cache: (any CreatedGuideCaching)?
     /// Called with every pose the detail shows, live or kept, so its art can be kept on the device.
-    private let didLoad: (@MainActor (NativePose) -> Void)?
+    private let didLoad: (@MainActor (NativePose) async -> Void)?
     /// The open detail names one Account's pose, so a session change closes it and drops a guide still
     /// on the wire.
     private let scope: SessionScope
@@ -35,7 +35,7 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
         baseURL: String = AppConfig.shared.SERVER_BASE_URL,
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
         cache: (any CreatedGuideCaching)? = nil,
-        didLoad: (@MainActor (NativePose) -> Void)? = nil,
+        didLoad: (@MainActor (NativePose) async -> Void)? = nil,
         loadGuide: @escaping @MainActor (String) async throws -> GuidePose
     ) {
         self.baseURL = baseURL
@@ -76,7 +76,8 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
             // Back (or a different detail) may have happened while the request was out.
             guard !Task.isCancelled, route?.poseId == poseId else { return }
             // Before the state lands, so the art a purged cache lost is back in it by the first draw.
-            if case .loaded(let pose) = result { didLoad?(pose) }
+            if case .loaded(let pose) = result { await didLoad?(pose) }
+            guard !Task.isCancelled, route?.poseId == poseId else { return }
             route?.state = result
         }
     }
@@ -84,11 +85,9 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
     /// The live guide when the server answers (and it is kept for offline); the kept guide when the
     /// device cannot reach the server; the server's own refusal otherwise.
     private func resolve(_ poseId: String) async -> JobDetailRoute.State {
-        let epoch = cache?.beginAccountScopedOperation()
         do {
-            let guide = try await loadGuide(poseId)
-            if let cache, let epoch { _ = await cache.cacheCreatedGuide(guide, epoch: epoch) }
-            return .loaded(GuidePoseMapper.map(guide, baseURL: baseURL))
+            let pose = try await CreatedGuideLoader.load(poseId: poseId, baseURL: baseURL, cache: cache, fetch: loadGuide)
+            return .loaded(pose)
         } catch let error as URLError where OfflineFailure.isConnectivity(error) {
             // A pose only the list has seen carries no photo or skeleton path, so it is not kept yet.
             if let kept = await cache?.cachedCreatedGuide(id: poseId), !kept.skeletonUrl.isEmpty {
@@ -104,6 +103,13 @@ final class JobDetailPresenter: ObservableObject, SessionScoped {
 enum JobDetailCopy {
     /// A private pose never opened online has nothing on this device to show.
     static let unavailableOffline = OfflineCopy.availableWhenOnline
+    static let offlineTitle = "You're offline"
+    static let genericTitle = "Couldn't load this pose"
+
+    /// Only the offline message is a connectivity failure; every other message is the failure's own.
+    static func failureTitle(for message: String) -> String {
+        message == unavailableOffline ? offlineTitle : genericTitle
+    }
 }
 
 extension JobDetailPresenter {
@@ -111,7 +117,7 @@ extension JobDetailPresenter {
     static func keepingOffline(loadGuide: @escaping @MainActor (String) async throws -> GuidePose) -> JobDetailPresenter {
         JobDetailPresenter(
             cache: PoseCatalogCacheStore.shared,
-            didLoad: { CreatedPoseOffline.keep($0) },
+            didLoad: { await CreatedPoseOffline.keep($0) },
             loadGuide: loadGuide
         )
     }

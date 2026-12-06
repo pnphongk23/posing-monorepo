@@ -390,8 +390,7 @@ struct CreateHomeScreen: View {
         Task {
             defer { openingPoseId = nil }
             do {
-                let guide = try await jobsService.getGuide(id: poseId)
-                use(GuidePoseMapper.map(guide, baseURL: AppConfig.shared.SERVER_BASE_URL))
+                use(try await CreatedGuideLoader.loadAndKeep(poseId: poseId) { try await jobsService.getGuide(id: $0) })
             } catch {
                 actionMessage = error.localizedDescription
             }

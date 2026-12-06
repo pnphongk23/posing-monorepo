@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 /// backup.
 final class CreatedPoseArtStore: @unchecked Sendable {
     enum Kind: String, CaseIterable, Sendable {
-        case hero, overlay, thumbnail
+        case hero, overlay
     }
 
     static let defaultMaxBytes = 50_000_000
@@ -25,6 +25,7 @@ final class CreatedPoseArtStore: @unchecked Sendable {
     private let now: @Sendable () -> Date
     private let lock = NSLock()
     private let fileManager = FileManager.default
+    private var generationCount = 0
 
     init(
         rootDirectory: URL,
@@ -57,12 +58,21 @@ final class CreatedPoseArtStore: @unchecked Sendable {
         lock.withLock { poseFolders().reduce(0) { $0 + size(of: $1) } }
     }
 
+    /// Bumped by every `removeAll`. A copy that began before a wipe carries the older number and is dropped
+    /// when it lands, so a session change is never undone by a write that was already in flight.
+    var generation: Int {
+        lock.withLock { generationCount }
+    }
+
     var poseCount: Int {
         lock.withLock { poseFolders().count }
     }
 
-    func write(_ data: Data, kind: Kind, poseId: String) throws {
+    /// `generation` is the store's generation when the caller began; a write from before a `removeAll` is
+    /// skipped. `nil` writes unconditionally.
+    func write(_ data: Data, kind: Kind, poseId: String, generation: Int? = nil) throws {
         try lock.withLock {
+            if let generation, generation != generationCount { return }
             let folder = folder(for: poseId)
             try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
             excludeFromBackup()
@@ -81,8 +91,15 @@ final class CreatedPoseArtStore: @unchecked Sendable {
         }
     }
 
+    func contains(kind: Kind, poseId: String) -> Bool {
+        lock.withLock { fileManager.fileExists(atPath: file(kind, in: folder(for: poseId)).path) }
+    }
+
     func removeAll() {
-        lock.withLock { try? fileManager.removeItem(at: root) }
+        lock.withLock {
+            generationCount += 1
+            try? fileManager.removeItem(at: root)
+        }
     }
 
     /// A JPEG whose long edge is at most `maxLongEdge` pixels, never larger than the source; `nil` for

@@ -163,6 +163,8 @@ enum CameraSafeArea {
 struct CameraCanvas: View {
     @ObservedObject var model: CameraViewModel
     @State private var guideLoading = GuideLoadingTracker()
+    /// The outline failed because the device cannot reach the server, not because the file is broken.
+    @State private var outlineFailedOffline = false
     /// The reference currently up, if any. A value, not a binding: the canvas only draws it, and a pick is
     /// what changes it.
     let guide: NativePose?
@@ -320,6 +322,8 @@ struct CameraCanvas: View {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
                     .placeholder { loadingStandIn(for: url) }
+                    .onFailure { outlineFailedOffline = OfflineFailure.isConnectivity($0) }
+                    .onSuccess { _ in outlineFailedOffline = false }
                     .onFailureView { outlineMissingStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
                     // The extracted pose is line art on a transparent background, so it is drawn as
@@ -363,6 +367,14 @@ struct CameraCanvas: View {
     private func outlineMissingStandIn(for guide: NativePose) -> some View {
         VStack(spacing: AP.Space.space8) {
             noOutlineStandIn(for: guide)
+            if outlineFailedOffline {
+                offlineChip
+            }
+        }
+    }
+
+    private var offlineChip: some View {
+        Group {
             Text(OfflineCopy.availableWhenOnline)
                 .font(AP.Font.supporting)
                 .foregroundStyle(AP.Color.primaryText)

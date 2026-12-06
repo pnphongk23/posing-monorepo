@@ -303,6 +303,19 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     }
 
     func refresh() async {
+        // The catalogue write comes after the refresh has settled its state and its in-flight count: a
+        // write that waits on the database must not leave `.loading` on screen behind it.
+        if let pending = await performRefresh(), let cache {
+            await keepFinishedPoses(pending.items, in: cache, epoch: pending.epoch)
+        }
+    }
+
+    private struct PendingKeep {
+        let items: [ExtractionJobListItem]
+        let epoch: UInt64
+    }
+
+    private func performRefresh() async -> PendingKeep? {
         // The extraction kill switch owns the whole surface: while it is off this service is a
         // no-op that never puts a request on the wire, and it cannot paint rows the flag says the
         // build may not show. Without this guard a flag-off install still called
@@ -313,28 +326,29 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             finished = []
             isOffline = false
             loadState = .idle
-            return
+            return nil
         }
         // A refresh that was on the wire during a session change must not write the previous
         // Account's rows over the cleared state (the hand-written observer had no such check).
         let ticket = await scope.beginRequest()
         let cacheEpoch = cache?.beginAccountScopedOperation()
         guard await boundary.hasStoredSession() else {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             activeCount = 0
             inProgress = []
             finished = []
             loadState = .idle
-            return
+            return nil
         }
-        guard await scope.isValid(ticket) else { return }
+        guard await scope.isValid(ticket) else { return nil }
 
         refreshesInFlight += 1
         defer { refreshesInFlight -= 1 }
         loadState = .loading
+        var pending: PendingKeep?
         do {
             let response = try await listJobsRetryingTransientFailure(ticket: ticket)
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             lastRefreshAt = now()
             isOffline = false
             let allRows = response.data.map(JobRow.init(item:))
@@ -352,11 +366,9 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             finished = nextFinished
             activeCount = inProgress.count
             loadState = .loaded
-            if let cache, let cacheEpoch {
-                await keepFinishedPoses(response.data, in: cache, epoch: cacheEpoch)
-            }
+            if cache != nil, let cacheEpoch { pending = PendingKeep(items: response.data, epoch: cacheEpoch) }
         } catch let error as PoseAPIError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             if error.isUnauthorized {
                 activeCount = 0
                 inProgress = []
@@ -366,12 +378,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
                 loadState = .failed(error.message)
             }
         } catch let error as URLError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             // A refresh that SwiftUI or the poll loop cancelled never reached the network, so it says
             // nothing about connectivity: leave the banner, the rows and the load state as they were.
             if error.code == .cancelled || Task.isCancelled {
                 restoreLoadState()
-                return
+                return nil
             }
             isOffline = true
             // Preserve the rows on screen; a cold start has none, so what an earlier online run kept
@@ -379,12 +391,13 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             if finished.isEmpty { await restoreKeptPoses(ticket: ticket) }
             loadState = .loaded
         } catch is CancellationError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             restoreLoadState()
         } catch {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             loadState = .failed(error.localizedDescription)
         }
+        return pending
     }
 
     /// Keeps the succeeded jobs' poses so Created still lists them offline. A pose whose detail was

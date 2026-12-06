@@ -1517,6 +1517,8 @@ struct PoseDetailScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var heroDidFail = false
+    /// The hero failed because the device cannot reach the server, not because the photo is broken.
+    @State private var heroFailedOffline = false
     @State private var pendingSignIn: SignInIntent?
     /// Report §3.6 (`pose-detail.html` unavailable state): set only by the definitive
     /// `poseNotFound` signal from `PosesViewModel.confirmPublished` — a stale/deleted pose renders
@@ -1563,12 +1565,9 @@ struct PoseDetailScreen: View {
         .task {
             // §3.6: a detail route is only valid while the pose is still confirmed as published.
             // Private poses skip confirmPublished (D13)
-            if !isPrivate {
-                if !(await model.confirmPublished(pose)) { isUnavailable = true }
+            if !(await PoseOfflinePrefetch.openOnline(pose, isPrivate: isPrivate, confirmPublished: { await model.confirmPublished(pose) })) {
+                isUnavailable = true
             }
-            // Opening a pose online is what makes it usable offline: every size the camera and the
-            // viewer draw is fetched now.
-            await PoseOfflinePrefetch.prefetch(pose)
         }
     }
 
@@ -1577,7 +1576,7 @@ struct PoseDetailScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     poseHeroCard
-                    if heroDidFail { offlineNote }
+                    if heroDidFail && heroFailedOffline { offlineNote }
                     VStack(alignment: .leading, spacing: AP.Space.space16) {
                         // `poseDetail.title` keeps its label (the pose name) and value (the pose id) so
                         // the E2E lane can prove which pose the screen came back to.
@@ -1787,13 +1786,17 @@ struct PoseDetailScreen: View {
                     .setProcessor(AppImage.downsample(points: PoseDetailLayoutMetrics.heroArtworkPoints, contentMode: .fit))
                     .onSuccess { result in
                         heroDidFail = false
+                        heroFailedOffline = false
                         aspectRatioCache.updateRatio(
                             width: result.image.size.width,
                             height: result.image.size.height,
                             for: pose.id
                         )
                     }
-                    .onFailure { _ in heroDidFail = true }
+                    .onFailure { error in
+                        heroDidFail = true
+                        heroFailedOffline = OfflineFailure.isConnectivity(error)
+                    }
                     .placeholder {
                         AP.Color.controlFill
                             .accessibilityLabel(PoseDetailCopy.heroLoading)
