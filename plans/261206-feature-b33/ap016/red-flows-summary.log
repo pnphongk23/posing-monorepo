@@ -1,0 +1,6 @@
+031 df before: 7 GiB
+031 exit=1 failed=1
+033 df before: 7 GiB
+033 exit=0 failed=0
+034 df before: 7 GiB
+034 exit=1 failed=1

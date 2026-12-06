@@ -1,0 +1,42 @@
+traceability OK (91 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-030-guest-camera-picker-saved
+Run ../subflows/launch-accounts-off.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=NO})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-off.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.poseGuide is not visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.scope.saved is visible... COMPLETED
+Tap on id: posePicker.scope.saved... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Assert that id: posePicker.saved.signIn is not visible... COMPLETED
+Take screenshot guest-picker-saved... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+rc=0

@@ -1,0 +1,52 @@
+# TC-SAV-031 coming back from a pose detail opened in Saved shows the Saved list, not the catalogue
+#
+# Signed out and credential-free. The list is covered by the detail for longer than the filter-restore grace
+# (the detail is read, scrolled), so a restore that ignores the cover puts the catalogue's filter back and
+# Back then draws catalogue rows under the Saved segment. One saved pose means a correct list has a single
+# row: any `poses.card.*` after the first card is catalogue content.
+appId: ${APP_ID}
+tags: [TC-SAV-031, p1]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+# The list is what it should be before the detour: the Saved segment is selected and the saved pose is its row.
+- assertVisible:
+    id: "library.segment.saved"
+    selected: true
+- assertVisible:
+    id: 'saved\.unsave\..*'
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- assertVisible: "Remove from saved"
+# Stay on the detail for a fixed 2 s, well past the 0.35 s grace. Nothing named like this ever appears, so the
+# optional wait always runs to its timeout and the flow moves on: a plain delay, not a way around a missing screen.
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+- assertVisible: "Remove from saved"
+- tapOn:
+    id: "poseDetail.back"
+# Positive: the Saved segment is still selected and the saved pose is still its row.
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- assertVisible:
+    id: "library.segment.saved"
+    selected: true
+- assertVisible:
+    id: 'saved\.unsave\..*'
+# Negative: a catalogue under the Saved segment would carry more cards than the one saved pose.
+- assertNotVisible:
+    id: 'poses\.card\..*'
+- takeScreenshot: saved-after-detail-back
