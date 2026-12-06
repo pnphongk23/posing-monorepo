@@ -38,3 +38,13 @@ The hypothesis "flows leak state into each other" is not supported by this run: 
 2. SAV-002/003: add the `e2e` tag (SAV-001 is AP-014's).
 3. PAY: build the run with the RevenueCat key (`Secrets.local.xcconfig` present at build time); a pre-run check that the paywall loads plans would turn this into one clear failure instead of three.
 4. The result of AP-013's own run on the new main will show whether any real leak remains.
+
+## Follow-up done (same branch)
+
+- CAM-016: pills addressed as `camera.zoom.lens.<preset>` (CameraZoom.swift:484, id at CameraZoom.swift:41).
+- CAM-015: popover has Flash/Grid/Timer/Ratio (CameraToolsPopover.swift:35 `rows`, ids `camera.tools.<row>`); the guide controls moved out, so the flow now asserts they are absent there.
+- CAM-032: Mirror is the guide-adjust button `camera.guideAdjust.flip` (CameraGuideAdjust.swift:293, label "Mirror guide", value Mirrored/Normal at :292), reached through the eye `camera.guideToggle`.
+- SAV-002/003 tagged `e2e`; `check-traceability.sh` fails any flow using E2E_* (own steps or a subflow) without the tag. CAM-033 only mentions E2E_EMAIL in a comment and is not a login flow.
+- `run.sh` stops (exit 4) when a TC-PAY-* flow is selected and `REVENUECAT_PUBLIC_SDK_KEY` is missing/empty in `Config/Secrets.local.xcconfig` (presence only; `SECRETS_FILE` overrides the path for tests).
+- SAV-013/PAY-017: headers state the manual simulator setup and that the suite neither applies nor resets it.
+- Not run on a simulator yet; flows run when a slot is granted.
