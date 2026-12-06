@@ -84,3 +84,5 @@ mobile/iosApp/maestro/*.local.env
 **/__pycache__/
 # Maestro takeScreenshot output written next to run.sh (e2e shots can show the QA account); flows/ and subflows/ are untouched
 mobile/iosApp/maestro/*.png
+# Maestro debug output (commands dumps carry the e2e env values)
+**/commands-*.json
