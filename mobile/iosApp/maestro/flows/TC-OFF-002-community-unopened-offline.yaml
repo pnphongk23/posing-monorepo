@@ -11,6 +11,8 @@ tags: [TC-OFF-002, p0]
     arguments:
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
+- tapOn:
+    id: "dock.explore"
 # Online: the grid loads (thumbnails are cached) but no pose is opened.
 - extendedWaitUntil:
     visible:

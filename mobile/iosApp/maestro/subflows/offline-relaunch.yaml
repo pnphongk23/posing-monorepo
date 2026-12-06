@@ -11,5 +11,4 @@ appId: ${APP_ID}
       AIPoseAccountsEnabled: "YES"
       AIPoseOfflineFixture: "YES"
 - tapOn:
-    text: "Explore"
-    optional: true
+    id: "dock.explore"

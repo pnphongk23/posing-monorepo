@@ -12,8 +12,7 @@ tags: [TC-OFF-001, p0]
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
 - tapOn:
-    text: "Explore"
-    optional: true
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.first-card"

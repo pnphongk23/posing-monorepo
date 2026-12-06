@@ -1,0 +1,51 @@
+AP-013 GREEN — branch feat/ap013-offline-poses, code commit 2481bd36 (base main d605a5a5)
+
+Affected tests (IOS_VERIFY_AFFECTED_BASE=main, sim 7CC9393C, /tmp/dd-shared): 1317 tests, 1 failure.
+  The one failure: CameraPickerSheetGeometryTests.testTheResultsFillThePanelBelowTheChips
+  ("XCTUnwrap failed ... the sheet is drawn over the canvas", CameraFeatureTests.swift:4595).
+  Run alone on main d605a5a5 (-only-testing, same slot): fails with the identical message -> PRE-EXISTING, not caused by AP-013, not fixed here.
+
+Focused set (JobsServiceTests, JobsServiceSessionTests, JobDetailOfflineTests, PoseCatalogCreatedBucketTests,
+PoseCreatedArtStoreTests, PoseOfflinePrefetchTests, CameraOutlineCacheTests, AppImageDownsampleSizeTests,
+AppConfigServiceTests): 0 failures, EXIT 0.
+
+Root cause found while going green: the Pose cache's `status` column holds the saved flag (CHECK local|published), not the
+server status. Created rows now always store PoseCatalogMapping.unsavedStatus; reads return an empty status.
+Unit: PoseCatalogCreatedBucketTests.testAServerStatusTheCacheCannotStoreStillKeepsTheGuide (private/draft/succeeded).
+
+Mutation proofs (break one line on top of the committed code, run, see the group's own test fail, revert):
+  JobsService.resetForSessionChange: remove `cache.clearSavedState()`
+      -> JobsServiceTests.testSessionChangeClearsMemoryAndTheCreatedBucket FAILED
+  PoseCatalogCacheStore.writeCreated: remove the sessionEpoch check
+      -> PoseCatalogCreatedBucketTests.testAWriteThatStartedBeforeASessionChangeCommitsNothing,
+         testASessionChangeLandingBetweenFetchAndCommitDoesNotRepopulateTheOldAccount,
+         testASingleDetailWriteIsAlsoGuardedByTheEpoch FAILED
+  PoseCatalogCacheStore.clearSavedState: remove the DELETE of the created bucket
+      -> PoseCatalogCreatedBucketTests.testClearSavedStateRemovesCreatedRowsButNotLegacyLocalPoses FAILED
+  CreatedPoseArtStore.removeAllAccounts: make it a no-op
+      -> PoseCreatedArtStoreTests.testRemoveAllForSessionChangeWipesEveryAccountFolder FAILED
+  CatalogueCameraLastPoseResolver.cachedOutlineExists: probe with the bare key (no camera processor)
+      -> CameraOutlineCacheTests.testAnOutlineCachedUnderTheCameraProcessorIsFound FAILED
+  DebugLaunchArgumentOverride.booleanValue: remove the `guard isDebugBuild`
+      -> AppConfigServiceTests.testOfflineFixtureFlagIsReadInDebugAndIgnoredInRelease FAILED
+  AppImage.pixelSize: scale applied twice
+      -> AppImageDownsampleSizeTests.testListThumbnails..., testGridCards..., testFullScreenSizes... FAILED
+  JobRowView.thumbnailProcessor: size + 8
+      -> AppImageDownsampleSizeTests.testCreatedRowsDecodeThroughTheSmallThumbnailProcessor FAILED
+  AppImage.pixelSize: max -> min (the blurry-on-Retina case). The first version of the tests stayed GREEN under this
+  (upper bounds only, square cells only). Tests fixed: added lower bounds (decode >= drawn pixels) and
+  testAFilledCellKeepsTheLongEdgeOfANonSquareBox. Re-run with max->min: testAFilledCellKeepsTheLongEdgeOfANonSquareBox FAILED.
+  Behaviour already on main (guard rails, not new): AppImageDownsampleSizeTests upper bounds, testOfflineFixtureFlag's
+  isDebugBuild half, the epoch/clear tests for the community/saved buckets. Everything else above is new behaviour.
+  All mutations reverted: `git diff` empty afterwards.
+
+Maestro (sim 7CC9393C, Dev build of 2481bd36, -AIPoseOfflineFixture via subflows/offline-relaunch.yaml), per-flow exit code of run.sh/maestro:
+  TC-OFF-001 community opened offline       PASS
+  TC-OFF-002 community unopened offline     PASS
+  TC-OFF-003 created list offline           PASS
+  TC-OFF-004 created detail offline         PASS
+  First run: TC-OFF-002 FAILED at poses.first-card (the app opens on Create with extraction on, the Explore tap was
+  missing). Fixed: Explore is now a required tap on id dock.explore in TC-OFF-001/002 and offline-relaunch (no optional).
+
+After-images (JPEG <=1000px): after-created-offline-rows, after-private-detail-offline, after-camera-overlay-offline,
+after-unopened-pose-offline in this folder; the rest in ~/ai-pose-evidence/ap013/.
