@@ -1,0 +1,1 @@
+run.sh: refusing to start - 2 GB free on /, need 3 GB. Attachments live under ~/Library/Developer/CoreSimulator/Devices/<udid>/data/Containers/Data/InternalDaemon/*/Attachments.
