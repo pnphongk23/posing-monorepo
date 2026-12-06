@@ -27,7 +27,22 @@ branch gates; the release gate is the full suite.
 After the fixes and the rebuild, each flow is rerun on the same build and its result is appended below as GREEN.
 
 ### GREEN results
-(pending Step B)
+Build: branch `test/maestro-triage-b33` rebuilt incremental on `/tmp/dd-shared` with the real `Secrets.local.xcconfig`, sim 7CC9393C, e2e creds loaded. Logs: `triage-logs/` (Maestro stdout; screenshots stay in `~/.maestro/tests/`).
+Run stopped after EXT-008 because slot 1 was handed back to AP-013.
+
+| Flow | Result |
+|---|---|
+| TC-PAY-001 | GREEN |
+| TC-PAY-024 | GREEN |
+| TC-PAY-026 | FAIL: `paywall.cta` not found inside `subflows/pay-buy-monthly.yaml` (log `triage-PAY-026-*.log`); not yet diagnosed, flow vs app unknown |
+| TC-PAY-023 | GREEN |
+| TC-PAY-025 | GREEN |
+| TC-PAY-030 | GREEN |
+| TC-CAM-014 | GREEN |
+| TC-EXT-001 | FAIL: tap "Back" not found at the end (flow step I could not check statically); not yet fixed |
+| TC-EXT-005 | FAIL: `addPose.submitHint` not visible after picking a photo; not yet diagnosed |
+| TC-EXT-008 | GREEN |
+| TC-GAL-022 | NOT RUN (slot handed back) |
 
 ## Step B plan
 - Needs a rebuild of the current branch (the key change only takes effect in a new build). Existing `/tmp/dd-shared` was built without the key.
