@@ -99,3 +99,5 @@ tags: [TC-SAV-042, p0, e2e]
 - assertNotVisible:
     id: 'saved\.unsave\..*'
 - takeScreenshot: explore-after-last-unsave
+# The flow emptied the QA account's Saved; put one pose back so the flows that read Saved find it.
+- runFlow: ../subflows/guest-save-first-pose.yaml
