@@ -90,7 +90,7 @@ areas:
     flows: [TC-GAL-*, TC-SAV-*]
   poses:
     source: [mobile/iosApp/iosApp/Features/Poses/**]
-    tests: [APAddPoseRequestTests, APCatalogLogicTests, APCatalogViewTests, APDetailSavedTests, APSavedListTests, APShellTests, APStateViewsTests, AppTabRoutingTests, LegacyDatabaseCompatibilityTests, Pose*]
+    tests: [APAddPoseRequestTests, APCatalogLogicTests, APCatalogViewTests, APDetailSavedTests, APSavedListTests, APShellTests, APStateViewsTests, AppTabRoutingTests, GuestSaved*, LegacyDatabaseCompatibilityTests, Pose*]
     flows: [TC-BRW-*, TC-DET-*, TC-SAV-*]
   account:
     source: [mobile/iosApp/iosApp/Features/Support/AccountScreen.swift, mobile/iosApp/iosApp/Features/Support/AccountSessionModel.swift, mobile/iosApp/iosApp/Features/Support/AppleSignIn.swift, mobile/iosApp/iosApp/Features/Support/SessionPresenceModel.swift, mobile/iosApp/iosApp/Features/Support/SignIn.swift, mobile/iosApp/iosApp/OAuthHandoff.swift]
