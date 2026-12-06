@@ -40,8 +40,9 @@ blocker history.
 - **The signed-out paywall orders its sign-in options Apple → Google → email**
   (`PaywallSignInOption.allCases`, `SupportScreens.swift:567-578`), so TC-PAY-009 asserts Google with a
   `below: { id: paywall.signin.apple }` selector instead of relying on render order.
-- **TC-PAY-005 cannot prove the entitlement was dropped**: a signed-out shutter is gated by branch G4
-  regardless of entitlement (`PremiumGate.swift:75`). TC-PAY-006 is the real carry-over check — it
+- **TC-PAY-005 proves the entitlement was dropped through the Premium row** (Active before sign-out, not Active
+  after) and that the signed-out guest is asked to sign in at Choose photo, not paywalled. TC-PAY-006 is the real
+  carry-over check — it
   requires B to be signed in (so G4 does not apply) and to be gated with loaded plans.
 
 ## Running (after GO + credentials)

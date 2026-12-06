@@ -1,0 +1,68 @@
+# TC-PAY-005 an entitled account that signs out leaves a guest with no Premium, and a guest cannot create poses
+# e2e: signs in with account A (E2E_EMAIL / E2E_PASSWORD). A holds Premium after TC-PAY-004 (a Test Store subscription
+# persists on its RevenueCat customer); when it has lapsed, pay-ensure-premium buys Monthly through the Test Store.
+# Create pose is never pressed while A is entitled, so nothing is uploaded. After sign-out the Premium row is no longer
+# Active (the customer is a new anonymous one), and Create > Choose photo asks the guest to sign in instead of opening
+# the form or the paywall: the guest is asked to sign in right at Choose photo (CreateHomeScreen.swift:355), before the
+# Create pose form (AddPoseScreen.requestCreate / CreatePoseSubmitDecision: no session asks to sign in).
+appId: ${APP_ID}
+tags: [TC-PAY-005, p1, e2e]
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+      AIPosePaywallEnabled: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 30000
+# Create is the launch tab with extraction on; sign-in lives in Settings, reached from Explore.
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.more"
+    timeout: 20000
+- runFlow: ../subflows/pay-sign-in.yaml
+# A is entitled before the sign-out: the row reads Active (asserted by the subflow).
+- runFlow: ../subflows/pay-ensure-premium.yaml
+- runFlow: ../subflows/sign-out.yaml
+# The new anonymous customer holds no Premium.
+- runFlow: ../subflows/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.premium.status"
+    timeout: 20000
+- assertNotVisible:
+    id: "settings.premium.status"
+    text: "Active"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+# The signed-out guest meets the sign-in prompt at Choose photo, before any form, paywall or upload.
+- tapOn:
+    id: "dock.create"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 20000
+- tapOn:
+    id: "create.choosePhoto"
+- extendedWaitUntil:
+    visible:
+      id: "signin.apple"
+    timeout: 20000
+- assertNotVisible:
+    id: "paywall.cta"
+- assertNotVisible:
+    id: "addPose.nameField"
+- assertNotVisible:
+    id: "addPose.stageStatus"
