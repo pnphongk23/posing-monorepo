@@ -4,8 +4,19 @@ tags: [TC-EXT-008, p0, e2e]
 ---
 - runFlow: ../subflows/ext-launch.yaml
 - runFlow: ../subflows/ext-sign-in.yaml
+# Create -> Choose photo opens the picker at once. Cancelling it leaves the empty form with its hint.
 - tapOn:
-    id: "poses.add-pose"
+    id: "dock.create"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 20000
+- tapOn:
+    id: "create.choosePhoto"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 25000
+- tapOn: "Cancel"
 - extendedWaitUntil:
     visible:
       id: "addPose.submitButton"
@@ -14,7 +25,7 @@ tags: [TC-EXT-008, p0, e2e]
 - assertVisible:
     id: "addPose.submitHint"
 - assertVisible: "Choose a photo to continue."
-# Tapping with no photo opens the picker (1.1 (17) behaviour) instead of uploading anything.
+# Tapping with no photo opens the picker again instead of uploading anything.
 - tapOn:
     id: "addPose.submitButton"
 - extendedWaitUntil:
