@@ -37,16 +37,21 @@ purge_attachments
 export MAESTRO_CLI_NO_ANALYTICS=1
 # `e2e`-tagged flows run only when the run-time credentials exist; otherwise they are filtered out of
 # the run entirely (a flow that fails fast on a missing E2E_EMAIL must never redden the default suite).
+# `manual-ax` flows need the simulator set to dark mode and an accessibility text size by hand (see their headers),
+# which this script never applies; in a default run they would pass at the normal size without proving the AX
+# layout, so they stay out unless RUN_MANUAL_AX=1 says the setup was done.
+manual_ax_exclude=",manual-ax"
+[ -z "${RUN_MANUAL_AX:-}" ] || manual_ax_exclude=""
 e2e_args=()
 if [ -n "${E2E_EMAIL:-}" ]; then
   e2e_args=(-e "E2E_EMAIL=$E2E_EMAIL")
   if [ -n "${E2E_PASSWORD:-}" ]; then e2e_args+=(-e "E2E_PASSWORD=$E2E_PASSWORD"); fi
   if [ -n "${E2E_EMAIL_B:-}" ]; then e2e_args+=(-e "E2E_EMAIL_B=$E2E_EMAIL_B"); fi
   if [ -n "${E2E_PASSWORD_B:-}" ]; then e2e_args+=(-e "E2E_PASSWORD_B=$E2E_PASSWORD_B"); fi
-  e2e_args+=(--exclude-tags=stale)
+  e2e_args+=(--exclude-tags="stale$manual_ax_exclude")
   echo "run.sh: E2E_EMAIL is set - e2e-tagged flows included"
 else
-  e2e_args=(--exclude-tags=e2e,stale)
+  e2e_args=(--exclude-tags="e2e,stale$manual_ax_exclude")
   echo "run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded"
 fi
 # Purchase flows load their plans from RevenueCat with the key baked into the build from the gitignored
@@ -60,7 +65,10 @@ selects_pay_flow() {
     if [ -d "$f" ]; then files+=("$f"/*.yaml); else files+=("$f"); fi
   done
   for f in "${files[@]}"; do
-    case "$(basename "$f")" in TC-PAY-*) return 0 ;; esac
+    case "$(basename "$f")" in TC-PAY-*) ;; *) continue ;; esac
+    # A flow the run skips anyway (manual-ax without RUN_MANUAL_AX) needs no plans.
+    [ -n "${RUN_MANUAL_AX:-}" ] || ! grep -qE '^tags:.*(,|\[)[[:space:]]*manual-ax[[:space:]]*(,|\])' "$f" || continue
+    return 0
   done
   return 1
 }
@@ -82,6 +90,7 @@ run() { maestro --device "$udid" test -e APP_ID=posing.camera.app "${e2e_args[@]
 # flow. Skip the file instead of asking maestro to run nothing.
 # `stale` flows describe behaviour that moved (their header says what); they never run until rewritten.
 stale_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*stale[[:space:]]*(,|\])' "$1"; }
+manual_ax_tagged() { [ -z "${RUN_MANUAL_AX:-}" ] && grep -qE '^tags:.*(,|\[)[[:space:]]*manual-ax[[:space:]]*(,|\])' "$1"; }
 e2e_tagged() { grep -qE '^tags:.*(,|\[)[[:space:]]*e2e[[:space:]]*(,|\])' "$1"; }
 if [ -z "${SHOTS_DIR:-}" ]; then
   run "${@:-flows}"
@@ -92,6 +101,10 @@ mkdir -p "$SHOTS_DIR"; rc=0; skipped=0
 for f in "$@"; do
   if stale_tagged "$f"; then
     echo "run.sh: skipping $f (stale)"
+    continue
+  fi
+  if manual_ax_tagged "$f"; then
+    echo "run.sh: skipping $f (manual-ax, set RUN_MANUAL_AX=1 after the manual simulator setup)"
     continue
   fi
   if [ -z "${E2E_EMAIL:-}" ] && e2e_tagged "$f"; then
