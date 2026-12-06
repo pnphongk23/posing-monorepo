@@ -4,13 +4,14 @@ tags: [TC-CAM-014, p0]
 ---
 - runFlow: ../subflows/launch.yaml
 - runFlow: ../subflows/open-camera.yaml
-# No pose pill in the bar and no eye while no pose is chosen.
+# No pose pill in the bar; the eye is always there but dimmed and dead while no pose is chosen.
 - assertVisible:
     id: "camera.close"
 - assertVisible:
     id: "camera.tools"
-- assertNotVisible:
+- assertVisible:
     id: "camera.guideToggle"
+    enabled: false
 # The Poses chip on the scale row opens the sheet (it replaced the strip's Browse card).
 - runFlow: ../subflows/camera-open-picker.yaml
 - extendedWaitUntil:
@@ -26,17 +27,22 @@ tags: [TC-CAM-014, p0]
     timeout: 15000
 - assertNotVisible:
     id: "posePicker.search"
-# A pose is chosen, so the eye appears and owns the guide's visibility — its label is the action.
+# A pose is chosen, so the eye comes alive and opens the guide settings (visibility, opacity, scale, flip).
 - assertVisible:
     id: "camera.guideToggle"
-- assertVisible: '.*Hide pose guide.*'
+    enabled: true
 - tapOn:
     id: "camera.guideToggle"
+- extendedWaitUntil:
+    visible:
+      id: "camera.guideAdjust"
+    timeout: 15000
+- assertVisible:
+    id: "camera.guideAdjust.showGuide"
+- tapOn:
+    id: "camera.guideAdjust.done"
 - assertNotVisible:
-    id: "camera.poseGuide"
-- assertVisible: '.*Show pose guide.*'
-- tapOn:
-    id: "camera.guideToggle"
+    id: "camera.guideAdjust"
 - assertVisible:
     id: "camera.poseGuide"
 - assertVisible:

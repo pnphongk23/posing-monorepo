@@ -4,12 +4,7 @@ tags: [TC-EXT-005, p0, e2e]
 ---
 - runFlow: ../subflows/ext-launch.yaml
 - runFlow: ../subflows/ext-sign-in.yaml
-- extendedWaitUntil:
-    visible:
-      id: "poses.add-pose"
-    timeout: 15000
-- tapOn:
-    id: "poses.add-pose"
+- runFlow: ../subflows/ext-open-add-pose.yaml
 # Fast-fail on a build without the restyle: the hint and the tag chips only exist from 1.1 (18).
 - extendedWaitUntil:
     visible:

@@ -66,6 +66,12 @@ tags: [TC-EXT-001, p0, e2e]
 - tapOn: "Back"
 - extendedWaitUntil:
     visible:
+      id: "dock.explore"
+    timeout: 15000
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
       id: "poses.more"
     timeout: 15000
 - tapOn:
