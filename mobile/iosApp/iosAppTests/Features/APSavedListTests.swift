@@ -1156,6 +1156,80 @@ final class APSavedListTests: XCTestCase {
         XCTAssertEqual(model.filter, .saved, "Back shows the Saved collection")
     }
 
+    /// The detail reports itself to the model before the Saved surface exists (Try pose → Close camera: the
+    /// resumed detail is pushed while the session still resolves, so the surface mounts and attaches late).
+    /// Nobody was subscribed when the detail appeared, so the surface has to read what is already on screen.
+    ///
+    /// Mutation target: attach without reading `hasVisibleDetail` and the first assertion goes red.
+    @MainActor func testASurfaceAttachedAfterTheDetailAlreadyAppearedKeepsTheSavedCollection() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.entryFilter = .community
+        let detail = UUID()
+
+        model.detailAppeared(token: detail)              // the resumed detail is pushed first
+        restore.attach(model: model)                     // the surface mounts under it
+        restore.surfaceAppeared()
+        restore.surfaceDisappeared()                     // the push finishes
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "the detail is on screen over Saved")
+
+        model.detailDisappeared(token: detail)           // Back
+        restore.surfaceAppeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "Back shows the Saved collection")
+    }
+
+    /// The usual order through the real wiring: the surface attaches first and the detail's own token tells it
+    /// when the detail is up and down, so a real leave afterwards still restores.
+    @MainActor func testTheDetailTokenTellsTheSurfaceWhenTheDetailIsUpAndDown() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.entryFilter = .community
+        let detail = UUID()
+
+        restore.attach(model: model)
+        restore.surfaceAppeared()
+        model.detailAppeared(token: detail)
+        restore.surfaceDisappeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "the detail covers the surface")
+
+        model.detailDisappeared(token: detail)
+        restore.surfaceAppeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .saved, "Back keeps the collection")
+
+        restore.surfaceDisappeared()
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(model.filter, .community, "a real leave puts the catalogue back")
+    }
+
+    /// The surface is removed (its `@StateObject` goes with it) while the grace is still running. The restore
+    /// has to run anyway: dropping the last outside reference must not cancel a teardown restore.
+    ///
+    /// Mutation target: let the timer task stop holding the object so `deinit` cancels it, and this goes red.
+    @MainActor func testTheRestoreAfterATeardownRunsEvenWhenNothingElseHoldsTheObject() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        XCTAssertEqual(model.filter, .saved)
+
+        do {
+            let restore = APSavedFilterRestore(grace: 0.05)
+            restore.entryFilter = .community
+            restore.attach(model: model)
+            restore.surfaceAppeared()
+            restore.surfaceDisappeared()
+        }
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(model.filter, .community)
+    }
+
     /// A real teardown does put the Poses tab's collection back.
     ///
     /// Mutation target: stop scheduling the restore and the assertion goes red.
