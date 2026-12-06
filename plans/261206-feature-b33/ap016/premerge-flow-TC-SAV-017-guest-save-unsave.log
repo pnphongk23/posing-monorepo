@@ -1,0 +1,34 @@
+traceability OK (91 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-017-guest-save-unsave
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Assert that id: paywall\..* is not visible... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Take screenshot guest-saved-list... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+rc=0

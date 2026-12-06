@@ -1,0 +1,167 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/APSavedListTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+
+2026-12-06 23:11:14.320711+0700 posing[67492:48726103] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 23:11:14.334785+0700 posing[67492:48726194] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 23:11:14.334918+0700 posing[67492:48726194] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 23:11:14.345767+0700 posing[67492:48726193] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 23:11:14.354169+0700 posing[67492:48726103] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 23:11:14.363202+0700 posing[67492:48726192] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 23:11:14.383254+0700 posing[67492:48726103] [configure] WARN: ⚠️ Using a Test Store API key.
+The Test Store is for development only. Never use a Test Store API key in production. Test Store purchases are simulated, do not use StoreKit, and generate no revenue. Apps submitted with a Test Store API key will be rejected during App Review.
+2026-12-06 23:11:14.425190+0700 posing[67492:48726195] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 23:11:14.437119+0700 posing[67492:48726195] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 23:11:14.437718+0700 posing[67492:48726195] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 23:11:14.437793+0700 posing[67492:48726195] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 23:11:14.468705+0700 posing[67492:48726194] [Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 23:11:14.469111+0700 posing[67492:48726194] [Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 23:11:14.471354+0700 posing[67492:48726198] [Default] Error enumerating all transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 23:11:14.518756+0700 posing[67492:48726103] AIPOSE_PERF launch_first_paint ms=42 endpoint_source=cache-or-default
+2026-12-06 23:11:14.926427+0700 posing[67492:48726185] [connection] nw_endpoint_flow_failed_with_error [C3 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 23:11:14.926455+0700 posing[67492:48726197] [connection] nw_connection_get_connected_socket_block_invoke [C3] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 23:11:14.926549+0700 posing[67492:48726197] [Default] TCP Conn 0x60000330e940 Failed : error 0:50 [50]
+Test Suite 'Selected tests' started at 2026-12-06 23:11:14.934.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 23:11:14.935.
+Test Suite 'APSavedListTests' started at 2026-12-06 23:11:14.935.
+Test Case '-[iosAppTests.APSavedListTests testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore]' started.
+2026-12-06 23:11:15.022359+0700 posing[67492:48726175] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+2026-12-06 23:11:15.022555+0700 posing[67492:48726175] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1127: error: -[iosAppTests.APSavedListTests testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore] : XCTAssertEqual failed: ("community") is not equal to ("saved") - the detail is still on screen
+2026-12-06 23:11:15.868481+0700 posing[67492:48726103] AIPOSE_PERF endpoint_finalized source=default ms=1392
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1132: error: -[iosAppTests.APSavedListTests testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore] : XCTAssertEqual failed: ("community") is not equal to ("saved") - and Back finds the Saved collection
+Test Case '-[iosAppTests.APSavedListTests testACancelledSwipeBackWithTheDetailStillOpenDoesNotRestore]' failed (1.129 seconds).
+Test Case '-[iosAppTests.APSavedListTests testACoverCancelsTheFilterRestoreAndKeepsTheSavedCollection]' started.
+2026-12-06 23:11:16.197983+0700 posing[67492:48726197] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: 94f0a56c-e6d9-4814-91b0-f7a74206320e:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-12-06 16:11:14 +0000]
+2026-12-06 23:11:16.198744+0700 posing[67492:48726197] [identity] INFO: ℹ️ Log out called for user
+2026-12-06 23:11:16.203599+0700 posing[67492:48726197] [identity] INFO: ℹ️ Log out successful
+2026-12-06 23:11:16.416989+0700 posing[67492:48726195] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+Test Case '-[iosAppTests.APSavedListTests testACoverCancelsTheFilterRestoreAndKeepsTheSavedCollection]' passed (0.646 seconds).
+Test Case '-[iosAppTests.APSavedListTests testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection]' started.
+2026-12-06 23:11:16.911500+0700 posing[67492:48726192] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1151: error: -[iosAppTests.APSavedListTests testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection] : XCTAssertEqual failed: ("community") is not equal to ("saved") - the detail is open over Saved
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1156: error: -[iosAppTests.APSavedListTests testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection] : XCTAssertEqual failed: ("community") is not equal to ("saved") - Back shows the Saved collection
+Test Case '-[iosAppTests.APSavedListTests testADetailPushedAgainAfterTheCameraKeepsTheSavedCollection]' failed (0.419 seconds).
+Test Case '-[iosAppTests.APSavedListTests testADisappearanceWithNoDetailOpenStillRestoresTheCatalogueFilter]' started.
+Test Case '-[iosAppTests.APSavedListTests testADisappearanceWithNoDetailOpenStillRestoresTheCatalogueFilter]' passed (0.209 seconds).
+Test Case '-[iosAppTests.APSavedListTests testAFailedUnsaveLeavesTheRowOnTheServerAndOnTheNextEntry]' started.
+2026-12-06 23:11:17.340611+0700 posing[67492:48726199] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: $RCAnonymousID:28cb9340b78d4072aef20f5ea6419360:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-12-06 16:11:16 +0000]
+Test Case '-[iosAppTests.APSavedListTests testAFailedUnsaveLeavesTheRowOnTheServerAndOnTheNextEntry]' passed (0.006 seconds).
+Test Case '-[iosAppTests.APSavedListTests testAnUnsaveSurvivesLeavingAndReEnteringSaved]' started.
+Test Case '-[iosAppTests.APSavedListTests testAnUnsaveSurvivesLeavingAndReEnteringSaved]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testAPushedDetailKeepsTheSavedCollectionHoweverLongItStaysOpen]' started.
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:972: error: -[iosAppTests.APSavedListTests testAPushedDetailKeepsTheSavedCollectionHoweverLongItStaysOpen] : XCTAssertEqual failed: ("community") is not equal to ("saved") - the list is still behind the detail, so it keeps its collection
+Test Case '-[iosAppTests.APSavedListTests testAPushedDetailKeepsTheSavedCollectionHoweverLongItStaysOpen]' failed (0.214 seconds).
+Test Case '-[iosAppTests.APSavedListTests testARealTeardownRestoresTheCatalogueFilter]' started.
+2026-12-06 23:11:17.583394+0700 posing[67492:48726199] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+Test Case '-[iosAppTests.APSavedListTests testARealTeardownRestoresTheCatalogueFilter]' passed (0.428 seconds).
+Test Case '-[iosAppTests.APSavedListTests testBackFromADetailKeepsTheSavedCollectionInEitherCallbackOrder]' started.
+Test Case '-[iosAppTests.APSavedListTests testBackFromADetailKeepsTheSavedCollectionInEitherCallbackOrder]' passed (0.419 seconds).
+Test Case '-[iosAppTests.APSavedListTests testConfirmedUnsaveOffersUndoThatReSavesThroughTheService]' started.
+Test Case '-[iosAppTests.APSavedListTests testConfirmedUnsaveOffersUndoThatReSavesThroughTheService]' passed (0.010 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUndoStaysTruthfulAndKeepsTheRetryOffer]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUndoStaysTruthfulAndKeepsTheRetryOffer]' passed (0.017 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveOffersNoUndoAndKeepsThePlainFailureBar]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveOffersNoUndoAndKeepsThePlainFailureBar]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveRevertsTheTileAndKeepsTheFailureCopy]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveRevertsTheTileAndKeepsTheFailureCopy]' passed (0.336 seconds).
+Test Case '-[iosAppTests.APSavedListTests testGuestIsNeverShownTheSignInGate]' started.
+Test Case '-[iosAppTests.APSavedListTests testGuestIsNeverShownTheSignInGate]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testIdsAreWiredFromTheRowAndTheBarToTheElements]' started.
+Test Case '-[iosAppTests.APSavedListTests testIdsAreWiredFromTheRowAndTheBarToTheElements]' passed (0.006 seconds).
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedAfterABackedOutDetailStillRestoresTheCatalogueFilter]' started.
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedAfterABackedOutDetailStillRestoresTheCatalogueFilter]' passed (0.322 seconds).
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedPutsTheLibraryFilterAndItsRouteBack]' started.
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedPutsTheLibraryFilterAndItsRouteBack]' passed (0.013 seconds).
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedWithTheListUnmountedStillRestoresTheCatalogueFilter]' started.
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1101: error: -[iosAppTests.APSavedListTests testLeavingSavedWithTheListUnmountedStillRestoresTheCatalogueFilter] : XCTAssertEqual failed: ("community") is not equal to ("saved") - the detail is still open, so the collection stays
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedWithTheListUnmountedStillRestoresTheCatalogueFilter]' failed (0.413 seconds).
+Test Case '-[iosAppTests.APSavedListTests testListRowDrawsTheContentAndItsTileSideBySide]' started.
+Test Case '-[iosAppTests.APSavedListTests testListRowDrawsTheContentAndItsTileSideBySide]' passed (0.272 seconds).
+Test Case '-[iosAppTests.APSavedListTests testNearEndFiresOncePerPage]' started.
+Test Case '-[iosAppTests.APSavedListTests testNearEndFiresOncePerPage]' passed (0.348 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineAvailabilityComesFromTheCachedRows]' started.
+Test Case '-[iosAppTests.APSavedListTests testOfflineAvailabilityComesFromTheCachedRows]' passed (0.003 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineRowDimsAndDropsItsUnsaveControl]' started.
+Test Case '-[iosAppTests.APSavedListTests testOfflineRowDimsAndDropsItsUnsaveControl]' passed (0.348 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineSurfaceBannersAboveTheRowsAndDimsWhatTheCacheLacks]' started.
+Test Case '-[iosAppTests.APSavedListTests testOfflineSurfaceBannersAboveTheRowsAndDimsWhatTheCacheLacks]' passed (0.369 seconds).
+Test Case '-[iosAppTests.APSavedListTests testPagingFailureShowsCompactRetry]' started.
+Test Case '-[iosAppTests.APSavedListTests testPagingFailureShowsCompactRetry]' passed (0.307 seconds).
+Test Case '-[iosAppTests.APSavedListTests testRemovalSnackbarCarriesTheFlowsIds]' started.
+Test Case '-[iosAppTests.APSavedListTests testRemovalSnackbarCarriesTheFlowsIds]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testRowLinkDoesNotContainTheUnsaveTile]' started.
+Test Case '-[iosAppTests.APSavedListTests testRowLinkDoesNotContainTheUnsaveTile]' passed (0.007 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSavedEmptyUsesSingleCircleGlyph]' started.
+Test Case '-[iosAppTests.APSavedListTests testSavedEmptyUsesSingleCircleGlyph]' passed (0.296 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSavedEntryReadsTheSavedCollectionWithoutTheBundleSlot]' started.
+Test Case '-[iosAppTests.APSavedListTests testSavedEntryReadsTheSavedCollectionWithoutTheBundleSlot]' passed (0.004 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSecondTapWhileTheRequestIsOutIsIgnoredAndTheFirstOwnsTheBar]' started.
+Test Case '-[iosAppTests.APSavedListTests testSecondTapWhileTheRequestIsOutIsIgnoredAndTheFirstOwnsTheBar]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSessionChangeUnderTheTapIsDiscardedAndTheCollectionIsDropped]' started.
+Test Case '-[iosAppTests.APSavedListTests testSessionChangeUnderTheTapIsDiscardedAndTheCollectionIsDropped]' passed (0.005 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSwitchingTabsWhileADetailIsOpenRestoresTheCatalogueFilter]' started.
+Test Case '-[iosAppTests.APSavedListTests testSwitchingTabsWhileADetailIsOpenRestoresTheCatalogueFilter]' passed (0.215 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapFailureIsTheErrorBarAndKeepsTheRow]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapFailureIsTheErrorBarAndKeepsTheRow]' passed (0.002 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' started.
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' passed (0.005 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' passed (0.344 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' passed (0.005 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' passed (0.529 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList]' started.
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1077: error: -[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList] : XCTAssertEqual failed: ("community") is not equal to ("saved")
+Test Case '-[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList]' failed (0.320 seconds).
+Test Suite 'APSavedListTests' failed at 2026-12-06 23:11:22.929.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 7.975 (7.994) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 23:11:22.929.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 7.975 (7.994) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 23:11:22.929.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 7.975 (7.995) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796573484.949821 48726103 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 23:11:57.324 xcodebuild[67406:48725481] [MT] IDETestOperationsObserverDebug: 47.749 elapsed -- Testing started completed.
+2026-12-06 23:11:57.326 xcodebuild[67406:48725481] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 23:11:57.326 xcodebuild[67406:48725481] [MT] IDETestOperationsObserverDebug: 47.749 sec, +47.749 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_23-11-07-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

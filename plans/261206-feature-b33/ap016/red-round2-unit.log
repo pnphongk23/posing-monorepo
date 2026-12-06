@@ -1,0 +1,53 @@
+disk ok: 7095 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/APSavedListTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 2400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=42 · failures=7 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+Test Case '-[iosAppTests.APSavedListTests testTapFailureIsTheErrorBarAndKeepsTheRow]' passed (0.002 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' passed (0.002 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' passed (0.002 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' started.
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' passed (0.006 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' passed (0.361 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' passed (0.005 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' passed (0.524 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList]' started.
+/Users/phamnhuphong/Git/ai-pose-ap016/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:1076: error: -[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList] : XCTAssertEqual failed: ("community") is not equal to ("saved")
+Test Case '-[iosAppTests.APSavedListTests testUnsavingTheOpenPoseThenBackLeavesTheRestOfTheSavedList]' failed (0.323 seconds).
+Test Suite 'APSavedListTests' failed at 2026-12-06 21:30:10.264.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 8.441 (8.461) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 21:30:10.265.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 8.441 (8.462) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 21:30:10.265.
+	 Executed 42 tests, with 7 failures (0 unexpected) in 8.441 (8.463) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796567412.275037 48152864 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 21:30:43.778 xcodebuild[70692:48151952] [MT] IDETestOperationsObserverDebug: 56.224 elapsed -- Testing started completed.
+2026-12-06 21:30:43.778 xcodebuild[70692:48151952] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 21:30:43.778 xcodebuild[70692:48151952] [MT] IDETestOperationsObserverDebug: 56.224 sec, +56.224 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_21-29-45-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 87097344 bytes freed
+rc=65
