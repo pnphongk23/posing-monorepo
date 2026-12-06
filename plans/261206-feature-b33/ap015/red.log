@@ -64,3 +64,6 @@ Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' 
 	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.073) seconds
 	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.074) seconds
 	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.075) seconds
+
+# Overlapping refresh: cancelled B must not revert A's .loaded
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:669: error: -[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded] : XCTAssertEqual failed: ("loading") is not equal to ("loaded") - a cancelled refresh must not put back the spinner a newer refresh already cleared

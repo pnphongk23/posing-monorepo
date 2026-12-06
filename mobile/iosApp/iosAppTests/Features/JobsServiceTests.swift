@@ -32,12 +32,34 @@ private final class MockURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
     /// Set to leave a request on the wire until the caller cancels it; fired once the request started.
     nonisolated(unsafe) static var onRequestHeld: (@Sendable () -> Void)?
+    private static let heldLock = NSLock()
+    nonisolated(unsafe) private static var heldLoaders: [MockURLProtocol] = []
+
+    /// Answers a request left on the wire by `onRequestHeld`, in the order the requests arrived.
+    static func answerHeldRequest(at index: Int, body: Data) {
+        heldLock.lock()
+        let loader = heldLoaders[index]
+        heldLock.unlock()
+        let response = HTTPURLResponse(url: loader.request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+        loader.client?.urlProtocol(loader, didReceive: response, cacheStoragePolicy: .notAllowed)
+        loader.client?.urlProtocol(loader, didLoad: body)
+        loader.client?.urlProtocolDidFinishLoading(loader)
+    }
+
+    static func resetHeldRequests() {
+        heldLock.lock()
+        heldLoaders = []
+        heldLock.unlock()
+    }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         if let held = Self.onRequestHeld {
+            Self.heldLock.lock()
+            Self.heldLoaders.append(self)
+            Self.heldLock.unlock()
             held()
             return
         }
@@ -84,6 +106,7 @@ final class JobsServiceTests: XCTestCase {
         AppConfig.shared.applyExtractPoseEnabled(true)
         MockURLProtocol.requestHandler = nil
         MockURLProtocol.onRequestHeld = nil
+        MockURLProtocol.resetHeldRequests()
         super.tearDown()
     }
 
@@ -619,6 +642,33 @@ final class JobsServiceTests: XCTestCase {
         MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
         await service.refresh()
         XCTAssertTrue(service.isOffline, "a cancelled refresh proves nothing, so it must not clear a real offline state either")
+    }
+
+    func testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        MockURLProtocol.answerHeldRequest(at: 0, body: Data(JobsFixtures.extractionJobListJSON.utf8))
+        await refreshA.value
+        XCTAssertEqual(service.loadState, .loaded)
+
+        refreshB.cancel()
+        await refreshB.value
+
+        XCTAssertEqual(service.loadState, .loaded, "a cancelled refresh must not put back the spinner a newer refresh already cleared")
+        XCTAssertFalse(service.isOffline)
+        XCTAssertEqual(service.finished.count, 2)
     }
 
     // MARK: - 6c. A transient failure is retried once before it counts as offline
