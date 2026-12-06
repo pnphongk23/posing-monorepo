@@ -113,17 +113,9 @@ Không có BLOCKER.
    `404 {error:{code:"NOT_FOUND"}}`, `401 UNAUTHORIZED` qua `accountAuthMiddleware` (client có refresh). `pose_id` là TEXT nên
    id lạ cũng ra NOT_FOUND, không ra 500. `git diff main..HEAD -- web/` rỗng. **Không cần đổi server; build 33 chạy được với prod.**
 
-## Maestro chờ
+## Maestro
 
-Đang chờ credential rotation / PM pause, chưa chạy trên build này:
-
-- TC-SAV-002
-- TC-SAV-003
-- TC-SAV-004
-- TC-SAV-010
-- TC-SAV-019
-- TC-SAV-023
-- TC-SAV-030
+Các flow cần đăng nhập (TC-SAV-002/003/004/010/019/023/030) chạy trong gate, xem mục "Maestro trong gate" cuối file; chưa chạy trên build này.
 
 **Unit test có đủ thay tạm SAV-019 không?** Đủ cho *luật gộp* (khi nào xoá, khi nào giữ, dừng khi đổi session, chỉ PUT, coalesce),
 nên chấp nhận được cho review/merge trong lúc chờ. **Chưa đủ để release**, vì `GuestSavedMergeTests` dùng fake `put` và bỏ qua 3 khâu:
@@ -152,24 +144,10 @@ Test trước: `62908063` (test:), code sau: `db32d2d7` (fix:). **Chưa build, c
 | 6 | Chỉ thêm test | `SessionScopeCoordinatorTests.testSignInStartsTheGuestMergeAndSignOutDoesNot` (launch + sign-in gọi, sign-out không) |
 | 7 | Thay test cũ bằng test tầng model + `SessionBoundary` thật | `testSignOutShowsTheGuestListNotTheAccountOne` |
 | 8 | Assert `puts == ["a","b"]` thay cho đếm tập của fake | `testPoseAlreadyOnTheAccountIsNotDuplicated` |
-| 9 | Flow 019 mở đầu: đăng nhập, bỏ lưu pose đầu catalogue trên tài khoản, đăng xuất, rồi mới lưu như khách | chờ credential rotation |
+| 9 | Flow 019 mở đầu: đăng nhập, bỏ lưu pose đầu catalogue trên tài khoản, đăng xuất, rồi mới lưu như khách | chạy trong gate |
 | 10 | Không sửa (đúng design); TL báo PM | - |
 | 11 | Gỡ 4 `maestro/*.png` khỏi git, `.gitignore` thêm `mobile/iosApp/maestro/*.png`; ảnh camera picker chụp lại khi có slot | - |
 
-## Maestro chờ (CHỜ — credential rotation)
+## Maestro trong gate
 
-TC-SAV-002, TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SAV-019, TC-SAV-023, TC-SAV-030.
-
-TC-SAV-019 (merge khi đăng nhập) **phải PASS trước khi cắt `release/…`**; unit test của merger chỉ đủ cho review/merge.
-
-## Ảnh before / after
-
-Before: khách trên main `d605a5a5` (TL chụp). After: nhánh này, ảnh từ vòng GREEN trước fix round (fix round chưa có slot nên chưa chụp lại).
-
-| Màn | Before | After |
-|---|---|---|
-| Library › Saved | `before-1-library-saved.jpg` | `after-guest-saved-with-pose-accounts-off.jpg` (có pose đã lưu), `after-guest-saved-empty.jpg` (chưa lưu gì) |
-| Chi tiết pose sau khi bấm Save | `before-2-pose-detail-after-save.jpg` | chưa có ảnh after cùng màn (flow 017/018 kiểm "Remove from saved" bằng assert, không chụp) |
-| Chip Saved trong camera picker | `before-3-picker-saved.jpg` | `after-camera-picker-guest-all-scope.jpg` chỉ là màn camera, không thấy picker (review MINOR 11): chụp lại khi có slot |
-
-Còn thiếu: after của chi tiết pose, after của picker, ảnh sau khi đăng nhập và gộp (SAV-019, CHỜ credential rotation).
+Chủ giữ nguyên mật khẩu QA nên không còn "CHỜ credential". Sau RED→GREEN, chạy mỗi flow một lần `run.sh` với `e2e.local.env` hiện có (nạp qua file, không argv, không in giá trị): TC-SAV-002, 003, 004, 010, 019, 023, 030. Phải PASS hết mới qua pre-merge. TC-SAV-019 (merge khi đăng nhập) là lõi của AP-014.
