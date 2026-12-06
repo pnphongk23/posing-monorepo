@@ -279,6 +279,12 @@ final class APSavedFilterRestore: ObservableObject {
         }
     }
 
+    /// What the surface does on `onDisappear`. A pushed detail covers the list for as long as the person
+    /// reads it, which no grace period can match, so a cover never schedules the restore.
+    func surfaceDisappeared(coveredByDetail: Bool, restore: @escaping @MainActor () -> Void) {
+        schedule(restore)
+    }
+
     /// The surface is back: the disappearance was a cover, not teardown.
     func cancel() {
         task?.cancel()

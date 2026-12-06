@@ -1,0 +1,38 @@
+# TC-SAV-031 coming back from a pose detail opened in Saved shows the Saved list, not the catalogue
+#
+# Signed out and credential-free. The list is covered by the detail for longer than the filter-restore grace
+# (the detail is read, scrolled), so a restore that ignores the cover puts the catalogue's filter back and
+# Back then draws catalogue rows under the Saved segment. One saved pose means a correct list has a single
+# row: any `poses.card.*` after the first card is catalogue content.
+appId: ${APP_ID}
+tags: [TC-SAV-031, p1]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+# Stay on the detail well past the 0.35 s grace.
+- scroll
+- scroll
+- assertVisible: "Remove from saved"
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- scroll
+- assertNotVisible:
+    id: 'poses\.card\..*'
+- assertVisible:
+    id: 'saved\.unsave\..*'
+- takeScreenshot: saved-after-detail-back

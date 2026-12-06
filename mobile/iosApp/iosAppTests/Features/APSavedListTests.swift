@@ -951,6 +951,42 @@ final class APSavedListTests: XCTestCase {
         XCTAssertEqual(model.state.rows.map(\.id), ["b", "c"], "an unsave still leaves the list")
     }
 
+    /// A detail pushed from a row covers the list for as long as the person reads it. The restore timer
+    /// must not run while a detail is open: it used to fire a grace period after the push, put the
+    /// catalogue's filter back under the Saved segment, and Back then showed the catalogue (AP-016).
+    ///
+    /// Mutation target: schedule the restore on every disappearance, covered or not, and the filter
+    /// assertion goes red.
+    @MainActor func testAPushedDetailKeepsTheSavedCollectionHoweverLongItStaysOpen() async {
+        let server = SavedCollectionServer(ids: ["a", "b"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+        XCTAssertEqual(model.filter, .saved)
+
+        let restore = APSavedFilterRestore(grace: 0.02)
+        // `onDisappear` fires when the detail is pushed; the detail then stays open far longer than the grace.
+        restore.surfaceDisappeared(coveredByDetail: true) { model.filter = .community }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertEqual(model.filter, .saved, "the list is still behind the detail, so it keeps its collection")
+        XCTAssertEqual(model.state.rows.map(\.id), ["a", "b"], "and Back finds the rows it left")
+    }
+
+    /// The same disappearance with nothing covering the list is a teardown, and the restore still runs.
+    ///
+    /// Mutation target: never restore from `surfaceDisappeared` and the assertion goes red.
+    @MainActor func testADisappearanceWithNoDetailOpenStillRestoresTheCatalogueFilter() async {
+        let server = SavedCollectionServer(ids: ["a"])
+        let model = PosesViewModel(service: server, bookmarkService: server)
+        await APSavedEntry.prepare(model: model)
+
+        let restore = APSavedFilterRestore(grace: 0.02)
+        restore.surfaceDisappeared(coveredByDetail: false) { model.filter = .community }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertEqual(model.filter, .community, "the catalogue's collection is back")
+    }
+
     /// A real teardown does put the Poses tab's collection back.
     ///
     /// Mutation target: stop scheduling the restore and the assertion goes red.
