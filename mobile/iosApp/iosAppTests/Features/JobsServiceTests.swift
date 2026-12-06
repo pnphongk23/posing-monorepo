@@ -621,6 +621,74 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertTrue(service.isOffline, "a cancelled refresh proves nothing, so it must not clear a real offline state either")
     }
 
+    // MARK: - 6c. A transient failure is retried once before it counts as offline
+    private func failThenAnswer(_ first: URLError.Code, failures: Int, calls: Counter) {
+        MockURLProtocol.requestHandler = { request in
+            calls.increment()
+            if calls.value <= failures { throw URLError(first) }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+    }
+
+    func testConnectionLostOnceThenSuccessIsNotOffline() async {
+        let calls = Counter()
+        failThenAnswer(.networkConnectionLost, failures: 1, calls: calls)
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline, "a dead keep-alive connection (-1005) heals on the next request")
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(service.loadState, .loaded)
+        XCTAssertEqual(calls.value, 2)
+    }
+
+    func testTimedOutOnceThenSuccessIsNotOffline() async {
+        let calls = Counter()
+        failThenAnswer(.timedOut, failures: 1, calls: calls)
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(calls.value, 2)
+    }
+
+    func testConnectionLostTwiceIsOfflineAndKeepsRows() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+        XCTAssertEqual(service.finished.count, 2)
+
+        let calls = Counter()
+        MockURLProtocol.requestHandler = { _ in
+            calls.increment()
+            throw URLError(.networkConnectionLost)
+        }
+        await service.refresh()
+
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(calls.value, 2, "one retry inside the same refresh, no more")
+    }
+
+    func testNotConnectedIsOfflineAfterASingleRequest() async {
+        let calls = Counter()
+        MockURLProtocol.requestHandler = { _ in
+            calls.increment()
+            throw URLError(.notConnectedToInternet)
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(calls.value, 1, "a certain loss of network is not retried")
+    }
+
     func testPoseExtractionJobStatusEnvelopeSymmetry() throws {
         let jsonWithSuccess = """
         {

@@ -10,3 +10,57 @@ Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailu
 	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.927) seconds
 	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.927) seconds
 	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.928) seconds
+
+# H2 tests added (transient retry)
+Test Case '-[iosAppTests.JobsServiceTests testBackwardsClockDoesNotStretchTheResumeWait]' passed (0.063 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:592: error: -[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline] : XCTAssertFalse failed
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' failed (1.613 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:581: error: -[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline] : XCTAssertFalse failed - a request SwiftUI or the poll loop cancelled says nothing about the network
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' failed (0.192 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:607: error: -[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline] : XCTAssertFalse failed - a `.task` that SwiftUI cancels mid-request must not raise the offline banner
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' failed (0.010 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:642: error: -[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline] : XCTAssertFalse failed - a dead keep-alive connection (-1005) heals on the next request
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:643: error: -[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline] : XCTAssertEqual failed: ("0") is not equal to ("1")
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:644: error: -[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline] : XCTAssertEqual failed: ("0") is not equal to ("2")
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:646: error: -[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline] : XCTAssertEqual failed: ("1") is not equal to ("2")
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline]' failed (0.015 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:676: error: -[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows] : XCTAssertEqual failed: ("1") is not equal to ("2") - one retry inside the same refresh, no more
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows]' failed (0.006 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobList]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobListItemWithNullPoseDraft]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeFailedJobStatusWithError]' passed (0.012 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeGuidePoseDetail]' passed (0.009 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeProcessingJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeQueuedJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobStatusWithPoseId]' passed (0.022 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobWithOmittedProcessingTimeAndImages]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testExtractKillSwitchBlocksServiceRetryWithoutRequest]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnRefreshIssuesNoNetworkRequests]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnWritePathsThrowsSignInRequired]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobMovingFromProcessingToSucceededMovesToFinished]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobRowStatusAndActionMapping]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testNotConnectedIsOfflineAfterASingleRequest]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' passed (0.007 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesAfterTheFreshnessWait]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesUntilTheLastScreenStops]' passed (5.306 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingLifecycleAndIdempotency]' passed (0.157 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPoseExtractionJobStatusEnvelopeSymmetry]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testRefreshSplitsInProgressAndFinished]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testResumingPollingWithFreshDataDoesNotRefreshAgain]' passed (0.315 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSessionTeardownStopsPollingAndClearsState]' passed (0.057 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionExactMultipartPayloadAndNilDraft]' passed (0.024 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionIncludesDraftFields]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' passed (0.003 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:655: error: -[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline] : XCTAssertFalse failed
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:656: error: -[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline] : XCTAssertEqual failed: ("0") is not equal to ("2")
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:657: error: -[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline] : XCTAssertEqual failed: ("1") is not equal to ("2")
+Test Case '-[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline]' failed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobEarlyStreamTerminationCancelsInternalPollingTask]' passed (0.111 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobRecoversFromOfflineAndEmitsOnline]' passed (5.061 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnFailed]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnSucceeded]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' passed (0.012 seconds).
+	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.073) seconds
+	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.074) seconds
+	 Executed 38 tests, with 11 failures (0 unexpected) in 13.051 (13.075) seconds
