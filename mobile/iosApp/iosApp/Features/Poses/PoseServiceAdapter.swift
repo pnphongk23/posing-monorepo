@@ -263,6 +263,39 @@ struct PoseCacheKey: Hashable, Sendable {
     }
 }
 
+/// Which account the catalog's Saved rows were last confirmed whole for, kept across launches. Set after a full
+/// read of the server's Saved list is committed, cleared before a session change wipes the rows.
+protocol SavedConfirmationStoring: Sendable {
+    func confirmedScope() -> String?
+    func setConfirmedScope(_ scope: String?)
+}
+
+final class InMemorySavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    private var scope: String?
+
+    func confirmedScope() -> String? { lock.withLock { scope } }
+    func setConfirmedScope(_ scope: String?) { lock.withLock { self.scope = scope } }
+}
+
+/// The app's confirmation: it survives a relaunch, so a signed-in cold start still answers Saved from the catalogue.
+// UserDefaults is documented as thread-safe.
+struct UserDefaultsSavedConfirmation: SavedConfirmationStoring, @unchecked Sendable {
+    private let defaults: UserDefaults
+    private let key: String
+
+    init(defaults: UserDefaults = .standard, key: String = "poseCatalog.savedConfirmedScope") {
+        self.defaults = defaults
+        self.key = key
+    }
+
+    func confirmedScope() -> String? { defaults.string(forKey: key) }
+
+    func setConfirmedScope(_ scope: String?) {
+        if let scope { defaults.set(scope, forKey: key) } else { defaults.removeObject(forKey: key) }
+    }
+}
+
 enum PoseCachePolicy {
     /// A freshly fetched answer is served from memory without touching the network for this long.
     static let freshnessWindow: TimeInterval = 300
@@ -408,6 +441,9 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     /// around the network: GRDB serializes writers, so a stale write either committed before the
     /// clear (which then removes its rows) or runs after it and is skipped.
     private var sessionEpoch: UInt64 = 0
+    /// Counts bookmark changes. A Saved read that was sent before a change must not certify a list that the
+    /// change is missing from, so a confirmation is recorded only when the count is the one the read began at.
+    private var bookmarkChanges: UInt64 = 0
     #if DEBUG
     /// Test seam: runs immediately before an account-scoped write is queued, so a test can land a
     /// session change in the window between "fetch returned" and "rows committed".
@@ -417,13 +453,19 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     private let freshnessWindow: TimeInterval
     private let now: @Sendable () -> Date
     private let scheduler: any PoseRefreshScheduling
+    private let savedConfirmation: any SavedConfirmationStoring
+    private let accountScope: @Sendable () -> String?
 
     init(
         repositoryProvider: @escaping @Sendable () -> PoseRepository?,
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
+        savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
+        accountScope: @escaping @Sendable () -> String? = { "account" },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.savedConfirmation = savedConfirmation
+        self.accountScope = accountScope
         self.repositoryProvider = repositoryProvider
         self.freshnessWindow = freshnessWindow
         self.scheduler = scheduler
@@ -434,12 +476,16 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         repository: PoseRepository?,
         freshnessWindow: TimeInterval = PoseCachePolicy.freshnessWindow,
         scheduler: any PoseRefreshScheduling = DetachedPoseRefreshScheduler(),
+        savedConfirmation: any SavedConfirmationStoring = InMemorySavedConfirmation(),
+        accountScope: @escaping @Sendable () -> String? = { "account" },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.init(
             repositoryProvider: { repository },
             freshnessWindow: freshnessWindow,
             scheduler: scheduler,
+            savedConfirmation: savedConfirmation,
+            accountScope: accountScope,
             now: now
         )
     }
@@ -450,7 +496,20 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     /// sign-out/account-switch cleanup must reach (`SessionScopeCoordinator`), and the app builds
     /// a new `PoseServiceBundle` whenever the endpoint is resolved, so per-bundle caches would let
     /// a stale Account's rows survive in an unreachable instance.
-    static let shared = PoseCatalogCacheStore(repositoryProvider: { PoseCatalogDatabase.repository })
+    static let shared = PoseCatalogCacheStore(
+        repositoryProvider: { PoseCatalogDatabase.repository },
+        savedConfirmation: UserDefaultsSavedConfirmation(),
+        accountScope: { currentAccountScope() }
+    )
+
+    /// The account the stored session belongs to: the access token's `sub`. No token, or one that names no
+    /// account, scopes nothing, so no Saved confirmation is ever recorded or honoured for it.
+    static func currentAccountScope() -> String? {
+        guard let token = ServiceLocator.tokenStorage.loadCredentials()?.accessToken,
+              let payload = SessionTokenClaims.payload(fromAccessToken: token),
+              let subject = payload["sub"] as? String, !subject.isEmpty else { return nil }
+        return subject
+    }
 
     static func makeDefault() -> PoseCatalogCacheStore {
         shared
@@ -465,23 +524,38 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         // requested, so a revalidation queued here can never commit after the session that asked
         // for it has been dropped.
         let epoch = beginAccountScopedOperation()
+        let mark = bookmarkMark()
 
         if let hit = memoryEntry(for: key) {
             if !isStale(hit) { return hit.poses }
-            scheduleRefresh(for: key, baseURL: baseURL, epoch: epoch, load: load)
+            scheduleRefresh(for: key, baseURL: baseURL, epoch: epoch, mark: mark, load: load)
             return hit.poses
+        }
+
+        if key.route == .saved, !isSavedConfirmed(epoch: epoch) {
+            // Not the whole list yet: wait for the server. Unreachable, the rows that are there still answer.
+            do {
+                let fetch = try await load()
+                if await persist(fetch, epoch: epoch, mark: mark), bookmarkMark() == mark {
+                    store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: now()), for: key)
+                }
+                return fetch.poses
+            } catch {
+                guard let partial = await databasePoses(for: key, baseURL: baseURL) else { throw error }
+                return partial
+            }
         }
 
         if let offline = await databasePoses(for: key, baseURL: baseURL) {
             store(memoryEntry: Entry(poses: offline, refreshedAt: .distantPast), for: key)
-            scheduleRefresh(for: key, baseURL: baseURL, epoch: epoch, load: load)
+            scheduleRefresh(for: key, baseURL: baseURL, epoch: epoch, mark: mark, load: load)
             return offline
         }
 
         let fetch = try await load()
         // The answer is returned either way (the request already happened), but a stale session's
         // rows are neither committed nor kept where the next Account would read them.
-        if await persist(fetch, epoch: epoch) {
+        if await persist(fetch, epoch: epoch, mark: mark), bookmarkMark() == mark {
             store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: now()), for: key)
         }
         return fetch.poses
@@ -509,8 +583,47 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         lock.withLocked { sessionEpoch == epoch }
     }
 
-    private func bumpSessionEpoch() {
-        lock.withLocked { sessionEpoch &+= 1 }
+    /// Whether the catalogue's Saved rows are the whole list for the signed-in account: a full read of the
+    /// server's list was committed for this very account since the last session change.
+    private func isSavedConfirmed(epoch: UInt64) -> Bool {
+        lock.withLocked {
+            guard sessionEpoch == epoch, let scope = accountScope() else { return false }
+            return savedConfirmation.confirmedScope() == scope
+        }
+    }
+
+    /// A saved row the catalog could not mirror (the pose is in no cached feed) makes its Saved rows a part of
+    /// the list again.
+    private func forgetSavedConfirmation() {
+        lock.withLocked { savedConfirmation.setConfirmedScope(nil) }
+    }
+
+    /// Records the confirmation once the rows it vouches for are committed. Writing the rows first and the flag
+    /// after means a crash in between leaves "not confirmed", never a flag over rows that are not there.
+    private func confirmSavedAfterCommit(epoch: UInt64, mark: UInt64) {
+        lock.withLocked {
+            guard sessionEpoch == epoch, bookmarkChanges == mark, let scope = accountScope() else { return }
+            savedConfirmation.setConfirmedScope(scope)
+        }
+    }
+
+    /// A read that began before a bookmark change may have missed it, so its result is committed to the catalogue
+    /// (which the change also updates) but not kept in memory, where it would be served as current.
+    private func bookmarkMark() -> UInt64 {
+        lock.withLocked { bookmarkChanges }
+    }
+
+    private func noteBookmarkChange() {
+        lock.withLocked { bookmarkChanges &+= 1 }
+    }
+
+    /// Advances the epoch and drops the confirmation in one step, before any row is removed: a crash after
+    /// this leaves "not confirmed" over rows that are still there, never the reverse.
+    private func resetSessionEpochAndConfirmation() {
+        lock.withLocked {
+            sessionEpoch &+= 1
+            savedConfirmation.setConfirmedScope(nil)
+        }
     }
 
     /// Community-only writes carry nothing that belongs to an Account, so a session change does not
@@ -528,6 +641,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     /// one.
     func handleBookmarkChange(poseId: String, isSaved: Bool, epoch: UInt64? = nil) async {
         invalidateSavedSensitiveEntries()
+        noteBookmarkChange()
 
         guard let repository = repositoryProvider() else { return }
         let capturedEpoch = epoch ?? beginAccountScopedOperation()
@@ -535,7 +649,10 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             try await repository.database.pool.write { db in
                 guard self.isSessionEpochCurrent(capturedEpoch) else { return }
                 guard let record = try PoseRecord.fetchOne(db, key: poseId),
-                      PoseCatalogBucket(rawValue: record.ownerAccountId) != nil else { return }
+                      PoseCatalogBucket(rawValue: record.ownerAccountId) != nil else {
+                    if isSaved { self.forgetSavedConfirmation() }
+                    return
+                }
 
                 if isSaved {
                     var updated = record
@@ -642,7 +759,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     ///
     /// The read, the merge and the commit happen inside one GRDB write transaction, together with
     /// the session-epoch check: a fetch that crossed an account switch commits nothing.
-    private func persist(_ fetch: PoseCatalogFetch, epoch: UInt64) async -> Bool {
+    private func persist(_ fetch: PoseCatalogFetch, epoch: UInt64, mark: UInt64) async -> Bool {
         guard let repository = repositoryProvider() else { return false }
         let accountScoped = isAccountScoped(fetch)
 
@@ -651,14 +768,25 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         #endif
 
         do {
-            return try await repository.database.pool.write { db -> Bool in
+            let committed = try await repository.database.pool.write { db -> Bool in
                 // GRDB serializes writers, so this either commits before the reset (which then
                 // removes its rows) or is skipped here — never commits on the far side of it.
                 guard !accountScoped || self.isSessionEpochCurrent(epoch) else { return false }
                 let existing = try PoseCatalogCacheStore.cachedRows(in: db)
-                try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: fetch, existing: existing), in: db)
+                // A bookmark change that landed after this read began is already in the rows; the read's
+                // list predates it, so it may add rows but must not replace the Saved bucket.
+                var applied = fetch
+                if self.bookmarkMark() != mark {
+                    applied.replacesSavedBucket = false
+                    // The rows it adds may still list a pose that change removed, so they are not the whole
+                    // list: the next Saved read asks the server.
+                    if fetch.replacesSavedBucket { self.forgetSavedConfirmation() }
+                }
+                try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: applied, existing: existing), in: db)
                 return true
             }
+            if committed, fetch.replacesSavedBucket { confirmSavedAfterCommit(epoch: epoch, mark: mark) }
+            return committed
         } catch {
             return false
         }
@@ -675,7 +803,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     /// still in flight fails its check instead of repopulating the rows this call is removing.
     func clearSavedState() async {
         invalidateSavedSensitiveEntries()
-        bumpSessionEpoch()
+        resetSessionEpochAndConfirmation()
         guard let repository = repositoryProvider() else { return }
         do {
             try await repository.database.pool.write { db in
@@ -707,6 +835,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         for key: PoseCacheKey,
         baseURL: String,
         epoch: UInt64,
+        mark: UInt64,
         load: @escaping @Sendable () async throws -> PoseCatalogFetch
     ) {
         let generation = generation(of: key)
@@ -717,7 +846,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             let fetch = try? await load()
             defer { self.lock.withLocked { _ = self.inFlight.remove(key) } }
             guard let fetch, self.generation(of: key) == generation else { return }
-            guard await self.persist(fetch, epoch: epoch) else { return }
+            guard await self.persist(fetch, epoch: epoch, mark: mark), self.bookmarkMark() == mark else { return }
             self.store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: self.now()), for: key)
         }
     }
@@ -1123,7 +1252,10 @@ struct PoseAPIServiceAdapter: PoseServing {
             guard page == 1 else {
                 return .networkOnly(community, raw: community, consumed: communityData.poses.count, hasMore: hasMore)
             }
-            let savedData = (try? await remote.fetchSaved(page: 1, limit: limit)) ?? .empty
+            // A failed saved read means the account's saved poses were not seen, so the catalogue's Saved bucket
+            // is neither replaced nor confirmed by this page.
+            let savedRead = try? await remote.fetchSaved(page: 1, limit: limit)
+            let savedData = savedRead ?? .empty
             let saved = Self.filterLocally(
                 savedData.poses.map { CommunityPoseMapper.map($0, isSaved: true, baseURL: baseURL) },
                 route: .saved,
@@ -1142,7 +1274,7 @@ struct PoseAPIServiceAdapter: PoseServing {
                     writes: communityData.poses.map { write($0, source: .community) }
                         + savedData.poses.map { write($0, source: .saved) },
                     replacesCommunityBucket: query == nil,
-                    replacesSavedBucket: true
+                    replacesSavedBucket: savedRead != nil
                 )
             )
         }

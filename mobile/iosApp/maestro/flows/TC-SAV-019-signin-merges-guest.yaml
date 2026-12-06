@@ -1,7 +1,11 @@
 # TC-SAV-019 signing in moves the guest's saved poses onto the account
 #
-# The guest saves the catalogue's first pose, then signs in. The same pose in the catalogue now reads as saved
-# (it is on the account), and after signing out the guest copy is empty: it was moved, not duplicated.
+# A guest saved poses A and B; the account already holds B and C. After signing in, Library › Saved lists A, B and
+# C once each (B is not duplicated), and after signing out the guest copy is empty: it was moved, not duplicated.
+#
+# The three poses are the catalogue's third, first and second cards (A, B, C). Their ids (the detail title's value) are read from each
+# detail, so nothing is hard-coded. The catalogue's own detail is not used as proof of a save: the community feed
+# carries no saved badge.
 appId: ${APP_ID}
 tags: [TC-SAV-019, p0, e2e]
 ---
@@ -9,24 +13,44 @@ tags: [TC-SAV-019, p0, e2e]
     condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
     label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
 - runFlow: ../subflows/launch-accounts-on.yaml
-- runFlow: ../subflows/guest-save-first-pose.yaml
+
+# --- The account holds exactly B and C. Whatever else it has saved is removed first (server-confirmed unsaves);
+# bounded, and an absent control skips the tap.
 - runFlow: ../subflows/pay-sign-in.yaml
-# Saved waits for the merge (at most a few seconds) and then lists the account's poses.
-- runFlow: ../subflows/open-library-saved.yaml
-- extendedWaitUntil:
-    visible:
-      id: "poses.first-card"
-    timeout: 30000
-- takeScreenshot: merged-account-saved
-# The account now holds the pose: the catalogue's first card reads "Remove from saved".
 - tapOn:
-    id: "dock.explore"
+    id: "poses.more"
+- tapOn:
+    id: "poses.menu.settings"
+- tapOn:
+    id: "settings.saved.row"
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "Remove from saved"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 25000
+- tapOn:
+    id: "saved.browseCommunity"
 - extendedWaitUntil:
     visible:
       id: "poses.first-card"
     timeout: 30000
+# B: the first card.
 - tapOn:
     id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- copyTextFrom:
+    id: "poseDetail.title"
+- evalScript: ${output.nameB = maestro.copiedText}
+- tapOn:
+    id: "poseDetail.saveButton"
 - extendedWaitUntil:
     visible: "Remove from saved"
     timeout: 20000
@@ -36,7 +60,125 @@ tags: [TC-SAV-019, p0, e2e]
     visible:
       id: "poses.open-search"
     timeout: 20000
-# Signed out again: the guest copy was emptied by the merge, and the account's poses are not shown.
+# C: the second card.
+- tapOn:
+    id: 'poses\.card\..*'
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- copyTextFrom:
+    id: "poseDetail.title"
+- evalScript: ${output.nameC = maestro.copiedText}
+- tapOn:
+    id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+# A: the third card. Read, not saved: the account must not hold it.
+- tapOn:
+    id: 'poses\.card\..*'
+    index: 1
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- copyTextFrom:
+    id: "poseDetail.title"
+- evalScript: ${output.nameA = maestro.copiedText}
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+
+# --- Step (a): the account's own Saved holds B and C, and not A, before anything is signed out.
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "saved.unsave.${output.nameB}"
+    timeout: 30000
+- assertVisible:
+    id: "saved.unsave.${output.nameC}"
+- assertNotVisible:
+    id: "saved.unsave.${output.nameA}"
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+
+# --- Signed out: the guest saves A and B.
+- runFlow: ../subflows/sign-out.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- tapOn:
+    id: 'poses\.card\..*'
+    index: 1
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Save pose"
+    commands:
+      - tapOn:
+          id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+
+# --- Sign in: the merge runs. Saved waits for it (at most a few seconds) and then lists the account's poses.
+- runFlow: ../subflows/pay-sign-in.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'saved\.unsave\..*'
+    timeout: 30000
+- assertVisible:
+    id: "saved.unsave.${output.nameA}"
+- assertVisible:
+    id: "saved.unsave.${output.nameB}"
+- assertVisible:
+    id: "saved.unsave.${output.nameC}"
+# Each exactly once: a second match would be a duplicate row.
+- assertNotVisible:
+    id: "saved.unsave.${output.nameA}"
+    index: 1
+- assertNotVisible:
+    id: "saved.unsave.${output.nameB}"
+    index: 1
+- assertNotVisible:
+    id: "saved.unsave.${output.nameC}"
+    index: 1
+- takeScreenshot: merged-account-saved
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+
+# --- Signed out again: the guest copy was emptied by the merge, and the account's poses are not shown.
 - runFlow: ../subflows/sign-out.yaml
 - runFlow: ../subflows/open-library-saved.yaml
 - extendedWaitUntil:
@@ -45,3 +187,7 @@ tags: [TC-SAV-019, p0, e2e]
     timeout: 20000
 - assertNotVisible:
     id: "poses.first-card"
+- assertNotVisible:
+    id: "saved.unsave.${output.nameA}"
+- assertNotVisible:
+    id: "saved.unsave.${output.nameB}"

@@ -2215,6 +2215,19 @@ final class CameraSavedPosesModel: ObservableObject {
 
 /// What the Saved chip draws, from the session stage and the load state. Pure, so the three branches
 /// (signed out, nothing saved, rows) are unit-tested and the sheet cannot invent a fourth.
+enum CameraSavedScopeTaskKey {
+    static func resolve(scope: CameraPickerScope, stage: SavedSurfaceStage, isSignedIn: Bool) -> String {
+        switch (scope, stage) {
+        // The session is part of the identity: when it changes with the sheet open the chip is reset, and
+        // only a new task key runs the load again.
+        case (.saved, .list): return "saved-list-\(isSignedIn)"
+        case (.saved, .signInRequired): return "saved-signed-out"
+        case (.saved, .resolvingSession): return "saved-resolving"
+        case (.all, _): return "all"
+        }
+    }
+}
+
 enum CameraSavedScopePresentation: Equatable {
     case resolvingSession
     case signInRequired
@@ -2618,12 +2631,7 @@ private struct PosePickerSheet: View {
 
     /// Identity of "the Saved chip is showing for this session stage".
     private var savedScopeTaskKey: String {
-        switch (model.scope, savedStage) {
-        case (.saved, .list): return "saved-list"
-        case (.saved, .signInRequired): return "saved-signed-out"
-        case (.saved, .resolvingSession): return "saved-resolving"
-        case (.all, _): return "all"
-        }
+        CameraSavedScopeTaskKey.resolve(scope: model.scope, stage: savedStage, isSignedIn: session.isSignedIn)
     }
 
     private var savedPresentation: CameraSavedScopePresentation {

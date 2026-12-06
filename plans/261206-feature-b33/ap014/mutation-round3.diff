@@ -1,0 +1,20 @@
+diff --git a/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift b/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift
+index 01383064..98abdfdd 100644
+--- a/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift
++++ b/mobile/iosApp/iosApp/Features/Poses/PoseServiceAdapter.swift
+@@ -803,7 +803,6 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
+     /// still in flight fails its check instead of repopulating the rows this call is removing.
+     func clearSavedState() async {
+         invalidateSavedSensitiveEntries()
+-        resetSessionEpochAndConfirmation()
+         guard let repository = repositoryProvider() else { return }
+         do {
+             try await repository.database.pool.write { db in
+@@ -814,6 +813,7 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
+                     arguments: [PoseCatalogBucket.created.rawValue]
+                 )
+             }
++            resetSessionEpochAndConfirmation()
+         } catch {
+             // Best effort: a failed clear is healed by the next session change.
+         }

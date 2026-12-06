@@ -124,6 +124,7 @@ Still requested (flows keep a `TODO(QA-261029-ID)` text selector): `settings.pri
 | TC-SAV-032 | P1 | unit |
 | TC-SAV-033 | P1 | automated — `flows/TC-SAV-033-saved-detail-back-then-leave.yaml` |
 | TC-SAV-034 | P1 | automated — `flows/TC-SAV-034-unsave-from-detail-then-back.yaml` |
+| TC-SAV-041 | P0 | unit — `PosesAdapterTests`; end to end through TC-SAV-019 |
 | TC-SET-001 | P0 | automated — `flows/TC-SET-001-settings-about.yaml` |
 | TC-SET-002 | P1 | manual |
 | TC-SET-003 | P1 | manual |

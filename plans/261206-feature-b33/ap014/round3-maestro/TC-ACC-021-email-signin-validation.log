@@ -1,0 +1,22 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-ACC-021-email-signin-validation
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.account.row... COMPLETED
+Tap on id: signin.emailEntry... COMPLETED
+Assert that id: signin.password is visible... COMPLETED
+Tap on id: signin.submit... COMPLETED
+Assert that "Enter a valid email address, like name@example.com" is visible... COMPLETED
+Assert that "Enter your password" is visible... COMPLETED
+Assert that id: signin.error is not visible... COMPLETED
+Assert that id: signin.submit is visible... COMPLETED
+Assert that id: signin.email is visible... COMPLETED

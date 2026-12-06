@@ -1,0 +1,12 @@
+TC-SAV-003-unsave-removes exit=0
+TC-SAV-004-empty-browse exit=0
+TC-SAV-010-unsave-undo exit=0
+TC-SAV-023-signout-hides-account-saved exit=0
+TC-SAV-030-guest-camera-picker-saved exit=0
+TC-SAV-019-signin-merges-guest exit=0
+TC-OFF-001-community-opened-offline exit=0
+TC-OFF-002-community-unopened-offline exit=0
+TC-OFF-003-created-list-offline exit=0
+TC-OFF-004-created-detail-offline exit=0
+TC-OFF-010-created-never-opened-offline exit=0
+done
