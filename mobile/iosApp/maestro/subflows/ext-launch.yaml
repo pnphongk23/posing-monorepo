@@ -11,7 +11,14 @@ appId: ${APP_ID}
     arguments:
       AIPoseExtractPoseEnabled: "true"
       AIPoseAccountsEnabled: "YES"
+# With extraction on the app opens on Create; the Add pose / Jobs flows start from Explore (Poses home).
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 30000
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
-    timeout: 30000
+    timeout: 20000

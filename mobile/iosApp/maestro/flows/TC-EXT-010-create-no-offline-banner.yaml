@@ -1,0 +1,49 @@
+# TC-EXT-010 Create does not show the offline banner while the network is up
+appId: ${APP_ID}
+tags: [TC-EXT-010, p0, e2e]
+---
+# The banner is `jobsService.isOffline`; the sim is online for the whole run, so any banner here is a
+# false offline. Launch args pin extraction + accounts on and the account is the run-time E2E one.
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 30000
+- tapOn:
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.more"
+    timeout: 20000
+- runFlow: ../subflows/pay-sign-in.yaml
+# Cold start of a signed-in account: the real case (a returning user opens the app). The stored session
+# makes the list refresh run from `.task`, from the poll loop and from the scene turning active at once.
+- launchApp:
+    stopApp: true
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "create.choosePhoto"
+    timeout: 30000
+# Hold on Create for the first 10 s: the wait ends early if the banner shows up, and the assert then fails.
+- extendedWaitUntil:
+    visible:
+      id: "create.offlineBanner"
+    timeout: 10000
+    optional: true
+- assertNotVisible:
+    id: "create.offlineBanner"
+- takeScreenshot: TC-EXT-010-create-online

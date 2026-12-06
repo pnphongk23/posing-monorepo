@@ -30,11 +30,39 @@ private final class TestTokenStorage: TokenStoring, @unchecked Sendable {
 
 private final class MockURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    /// Set to leave a request on the wire until the caller cancels it; fired once the request started.
+    nonisolated(unsafe) static var onRequestHeld: (@Sendable () -> Void)?
+    private static let heldLock = NSLock()
+    nonisolated(unsafe) private static var heldLoaders: [MockURLProtocol] = []
+
+    /// Answers a request left on the wire by `onRequestHeld`, in the order the requests arrived.
+    static func answerHeldRequest(at index: Int, body: Data) {
+        heldLock.lock()
+        let loader = heldLoaders[index]
+        heldLock.unlock()
+        let response = HTTPURLResponse(url: loader.request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+        loader.client?.urlProtocol(loader, didReceive: response, cacheStoragePolicy: .notAllowed)
+        loader.client?.urlProtocol(loader, didLoad: body)
+        loader.client?.urlProtocolDidFinishLoading(loader)
+    }
+
+    static func resetHeldRequests() {
+        heldLock.lock()
+        heldLoaders = []
+        heldLock.unlock()
+    }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if let held = Self.onRequestHeld {
+            Self.heldLock.lock()
+            Self.heldLoaders.append(self)
+            Self.heldLock.unlock()
+            held()
+            return
+        }
         guard let handler = Self.requestHandler else {
             XCTFail("No MockURLProtocol requestHandler provided")
             return
@@ -77,6 +105,8 @@ final class JobsServiceTests: XCTestCase {
     override func tearDown() {
         AppConfig.shared.applyExtractPoseEnabled(true)
         MockURLProtocol.requestHandler = nil
+        MockURLProtocol.onRequestHeld = nil
+        MockURLProtocol.resetHeldRequests()
         super.tearDown()
     }
 
@@ -549,6 +579,245 @@ final class JobsServiceTests: XCTestCase {
         await service.refresh()
         XCTAssertFalse(service.isOffline)
         XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    // MARK: - 6b. A cancelled refresh is not an offline signal
+    private func answerWithJobList() {
+        MockURLProtocol.requestHandler = { request in
+            (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+    }
+
+    func testCancelledRefreshKeepsRowsAndDoesNotSetOffline() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline, "a request SwiftUI or the poll loop cancelled says nothing about the network")
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    func testCancelledFirstRefreshDoesNotSetOffline() async {
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline)
+        XCTAssertTrue(service.inProgress.isEmpty)
+        XCTAssertTrue(service.finished.isEmpty)
+    }
+
+    func testCancellingARefreshOnTheWireDoesNotSetOffline() async {
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let onTheWire = expectation(description: "list request left the app")
+        MockURLProtocol.onRequestHeld = { onTheWire.fulfill() }
+
+        let refresh = Task { await service.refresh() }
+        await fulfillment(of: [onTheWire], timeout: 5)
+        refresh.cancel()
+        await refresh.value
+
+        XCTAssertFalse(service.isOffline, "a `.task` that SwiftUI cancels mid-request must not raise the offline banner")
+    }
+
+    func testOfflineStaysWhenLaterRefreshIsCancelled() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.notConnectedToInternet) }
+        await service.refresh()
+        XCTAssertTrue(service.isOffline)
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        await service.refresh()
+        XCTAssertTrue(service.isOffline, "a cancelled refresh proves nothing, so it must not clear a real offline state either")
+    }
+
+    func testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        MockURLProtocol.answerHeldRequest(at: 0, body: Data(JobsFixtures.extractionJobListJSON.utf8))
+        await refreshA.value
+        XCTAssertEqual(service.loadState, .loaded)
+
+        refreshB.cancel()
+        await refreshB.value
+
+        XCTAssertEqual(service.loadState, .loaded, "a cancelled refresh must not put back the spinner a newer refresh already cleared")
+        XCTAssertFalse(service.isOffline)
+        XCTAssertEqual(service.finished.count, 2)
+    }
+
+    func testCancellingBothOverlappingRefreshesLeavesNoSpinner() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        refreshA.cancel()
+        await refreshA.value
+        refreshB.cancel()
+        await refreshB.value
+
+        XCTAssertNotEqual(service.loadState, .loading, "no refresh is left running, so nothing may keep the spinner on")
+        XCTAssertFalse(service.isOffline)
+    }
+
+    func testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading() async {
+        let aOnTheWire = expectation(description: "refresh A on the wire")
+        let bOnTheWire = expectation(description: "refresh B on the wire")
+        let arrivals = Counter()
+        MockURLProtocol.onRequestHeld = {
+            arrivals.increment()
+            (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+
+        let refreshA = Task { await service.refresh() }
+        await fulfillment(of: [aOnTheWire], timeout: 5)
+        let refreshB = Task { await service.refresh() }
+        await fulfillment(of: [bOnTheWire], timeout: 5)
+
+        refreshA.cancel()
+        await refreshA.value
+        XCTAssertEqual(service.loadState, .loading, "B is still on the wire, so the list is still loading")
+
+        MockURLProtocol.answerHeldRequest(at: 1, body: Data(JobsFixtures.extractionJobListJSON.utf8))
+        await refreshB.value
+        XCTAssertEqual(service.loadState, .loaded)
+        XCTAssertEqual(service.finished.count, 2)
+    }
+
+    func testTransientFailureIsNotRetriedAfterTheSessionChanged() async {
+        let calls = Counter()
+        let onTheWire = expectation(description: "first list request on the wire")
+        let proceed = DispatchSemaphore(value: 0)
+        MockURLProtocol.requestHandler = { request in
+            calls.increment()
+            if calls.value == 1 {
+                onTheWire.fulfill()
+                proceed.wait()
+                throw URLError(.networkConnectionLost)
+            }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        while await sessionBoundary.subscriberCountForTests() == 0 { await Task.yield() }
+
+        let refresh = Task { await service.refresh() }
+        await fulfillment(of: [onTheWire], timeout: 5)
+        await sessionBoundary.signOut()
+        while service.loadState != .idle { await Task.yield() }
+        proceed.signal()
+        await refresh.value
+
+        XCTAssertEqual(calls.value, 1, "the previous Account's refresh must not ask the server again")
+        XCTAssertFalse(service.isOffline)
+        XCTAssertTrue(service.finished.isEmpty)
+        XCTAssertEqual(service.loadState, .idle)
+    }
+
+    // MARK: - 6c. A transient failure is retried once before it counts as offline
+    private func failThenAnswer(_ first: URLError.Code, failures: Int, calls: Counter) {
+        MockURLProtocol.requestHandler = { request in
+            calls.increment()
+            if calls.value <= failures { throw URLError(first) }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+    }
+
+    func testConnectionLostOnceThenSuccessIsNotOffline() async {
+        let calls = Counter()
+        failThenAnswer(.networkConnectionLost, failures: 1, calls: calls)
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline, "a dead keep-alive connection (-1005) heals on the next request")
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(service.loadState, .loaded)
+        XCTAssertEqual(calls.value, 2)
+    }
+
+    func testTimedOutOnceThenSuccessIsNotOffline() async {
+        let calls = Counter()
+        failThenAnswer(.timedOut, failures: 1, calls: calls)
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(calls.value, 2)
+    }
+
+    func testConnectionLostTwiceIsOfflineAndKeepsRows() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+        XCTAssertEqual(service.finished.count, 2)
+
+        let calls = Counter()
+        MockURLProtocol.requestHandler = { _ in
+            calls.increment()
+            throw URLError(.networkConnectionLost)
+        }
+        await service.refresh()
+
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(calls.value, 2, "one retry inside the same refresh, no more")
+    }
+
+    func testNotConnectedIsOfflineAfterASingleRequest() async {
+        let calls = Counter()
+        MockURLProtocol.requestHandler = { _ in
+            calls.increment()
+            throw URLError(.notConnectedToInternet)
+        }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertTrue(service.isOffline)
+        XCTAssertEqual(calls.value, 1, "a certain loss of network is not retried")
     }
 
     func testPoseExtractionJobStatusEnvelopeSymmetry() throws {

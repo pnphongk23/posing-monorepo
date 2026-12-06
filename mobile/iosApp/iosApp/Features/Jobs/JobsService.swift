@@ -232,7 +232,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     @Published private(set) var finished: [JobRow] = []
     @Published private(set) var activeCount: Int = 0
     @Published private(set) var isOffline: Bool = false
-    @Published private(set) var loadState: JobsLoadState = .idle
+    @Published private(set) var loadState: JobsLoadState = .idle {
+        didSet { if loadState != .loading { lastSettledLoadState = loadState } }
+    }
+    /// The last state a refresh (or a reset) left behind that was not `.loading`: what a cancelled
+    /// refresh falls back to when nothing else is running.
+    private var lastSettledLoadState: JobsLoadState = .idle
 
     private let api: PoseAPIService
     private let boundary: SessionBoundary
@@ -243,6 +248,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     private let now: @Sendable () -> Date
     private let sleep: @Sendable (UInt64) async -> Void
     private var lastRefreshAt: Date?
+    private var refreshesInFlight = 0
 
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
@@ -307,9 +313,11 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         }
         guard await scope.isValid(ticket) else { return }
 
+        refreshesInFlight += 1
+        defer { refreshesInFlight -= 1 }
         loadState = .loading
         do {
-            let response = try await api.listMyExtractJobs(limit: 50)
+            let response = try await listJobsRetryingTransientFailure(ticket: ticket)
             guard await scope.isValid(ticket) else { return }
             lastRefreshAt = now()
             isOffline = false
@@ -338,15 +346,49 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             } else {
                 loadState = .failed(error.message)
             }
-        } catch is URLError {
+        } catch let error as URLError {
             guard await scope.isValid(ticket) else { return }
+            // A refresh that SwiftUI or the poll loop cancelled never reached the network, so it says
+            // nothing about connectivity: leave the banner, the rows and the load state as they were.
+            if error.code == .cancelled || Task.isCancelled {
+                restoreLoadState()
+                return
+            }
             isOffline = true
             // Preserve cached inProgress and finished rows
             loadState = .loaded
+        } catch is CancellationError {
+            guard await scope.isValid(ticket) else { return }
+            restoreLoadState()
         } catch {
             guard await scope.isValid(ticket) else { return }
             loadState = .failed(error.localizedDescription)
         }
+    }
+
+    /// A cancelled refresh leaves `.loading` only when it was the last one running and its spinner is
+    /// still on screen: a newer refresh that already wrote `.loaded` or `.failed` owns the state, and a
+    /// refresh still on the wire keeps the list loading.
+    private func restoreLoadState() {
+        guard refreshesInFlight == 1, loadState == .loading else { return }
+        loadState = lastSettledLoadState
+    }
+
+    /// A request fired as the app comes back often rides a keep-alive connection iOS has already
+    /// dropped (`-1005`) or times out while the radio wakes (`-1001`). Those heal on the next request,
+    /// so the list is asked once more before the failure counts as offline. A failure that is certain
+    /// to be a missing network (`notConnectedToInternet`, `dataNotAllowed`, host unreachable…) is not retried.
+    private func listJobsRetryingTransientFailure(ticket: SessionTicket) async throws -> ExtractionJobListResponse {
+        do {
+            return try await api.listMyExtractJobs(limit: 50)
+        } catch let error as URLError where Self.isTransient(error) && !Task.isCancelled {
+            guard await scope.isValid(ticket) else { throw error }
+            return try await api.listMyExtractJobs(limit: 50)
+        }
+    }
+
+    private static func isTransient(_ error: URLError) -> Bool {
+        error.code == .networkConnectionLost || error.code == .timedOut
     }
 
     /// Create and Library › Created both poll; SwiftUI does not order one's `onDisappear` before the

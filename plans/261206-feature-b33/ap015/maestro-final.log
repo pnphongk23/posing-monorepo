@@ -1,0 +1,12 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+
+Waiting for flows to complete...
+[Failed] TC-EXT-001-consent-cancel (1m) (Assertion is false: id: addPose.photoPicker is visible)
+[Passed] TC-EXT-003-extract-flag-off (21s)
+[Failed] TC-EXT-005-add-pose-form-validation (56s) (Assertion is false: id: addPose.submitHint is visible)
+[Failed] TC-EXT-008-incomplete-submit (55s) (Assertion is false: id: addPose.submitButton is visible)
+[Passed] TC-EXT-010-create-no-offline-banner (53s)
+
+3/5 Flows Failed
+
