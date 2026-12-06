@@ -48,6 +48,28 @@ private final class SavedIDsStub: PoseSavedIDsServing, @unchecked Sendable {
     }
 }
 
+/// Holds the read until the test lets it answer, so a Save / Unsave can land while it is in flight.
+private final class GatedSavedIDs: PoseSavedIDsServing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Set<String>, Never>?
+    private var started = false
+    var hasStarted: Bool { lock.withLock { started } }
+
+    func savedPoseIDs() async throws -> Set<String> {
+        await withCheckedContinuation { (pending: CheckedContinuation<Set<String>, Never>) in
+            lock.withLock { started = true; continuation = pending }
+        }
+    }
+
+    func answer(_ ids: Set<String>) {
+        let pending = lock.withLock { () -> CheckedContinuation<Set<String>, Never>? in
+            defer { continuation = nil }
+            return continuation
+        }
+        pending?.resume(returning: ids)
+    }
+}
+
 private final class AcceptingBookmarks: PoseBookmarkServing, @unchecked Sendable {
     private let lock = NSLock()
     private var saved: [String] = []
@@ -208,5 +230,66 @@ final class PoseDetailSavedStateTests: XCTestCase {
 
         await model.loadAccountSavedIDs(force: true)
         XCTAssertEqual(ids.callCount, 2, "an explicit refresh reads again")
+    }
+
+    // A Save / Unsave while the ids are unknown must not invent a set that says "everything else is unsaved".
+    func testSavingWhileTheIDsAreUnknownLeavesThemUnknown() async {
+        let ids = SavedIDsStub(failure: URLError(.notConnectedToInternet))
+        let bookmarks = AcceptingBookmarks()
+        let model = makeModel(ids: ids, bookmarks: bookmarks)
+        await model.load()
+        await model.loadAccountSavedIDs()
+        XCTAssertNil(model.accountSavedIDs)
+
+        let outcome = await model.toggleSaved(for: explorePose("explore-1"))
+
+        XCTAssertEqual(outcome, .saved(true))
+        XCTAssertNil(model.accountSavedIDs, "one confirmed save does not make the account's saved set known")
+        XCTAssertTrue(model.savedState(for: explorePose("explore-1")), "the confirmed save itself still shows")
+
+        ids.set(ids: ["explore-1", "explore-2"])
+        await model.loadAccountSavedIDs(force: true)
+        XCTAssertTrue(model.savedState(for: explorePose("explore-2")), "the next read still finds the other saved pose")
+    }
+
+    // A read that was in flight when the user saved or unsaved answers with the older truth; the confirmed state wins.
+    func testLateReadDoesNotOverrideASaveConfirmedWhileItWasInFlight() async {
+        let gated = GatedSavedIDs()
+        let bookmarks = AcceptingBookmarks()
+        let model = PosesViewModel(
+            service: CommunityFeed(rows: [explorePose()]),
+            bookmarkService: bookmarks,
+            savedIDsService: gated
+        )
+        model.filter = .community
+        await model.load()
+
+        let read = Task { await model.loadAccountSavedIDs() }
+        await waitUntil("the read to start") { gated.hasStarted }
+        let outcome = await model.toggleSaved(for: explorePose())
+        XCTAssertEqual(outcome, .saved(true))
+        gated.answer([])
+        await read.value
+
+        XCTAssertTrue(model.savedState(for: explorePose()), "the read predates the save, the save wins")
+    }
+
+    func testLateReadDoesNotOverrideAnUnsaveConfirmedWhileItWasInFlight() async {
+        let gated = GatedSavedIDs()
+        let model = PosesViewModel(
+            service: CommunityFeed(rows: [explorePose()]),
+            bookmarkService: AcceptingBookmarks(),
+            savedIDsService: gated
+        )
+        model.filter = .community
+        await model.load()
+
+        let read = Task { await model.loadAccountSavedIDs() }
+        await waitUntil("the read to start") { gated.hasStarted }
+        model.updateSavedLocally(poseID: "explore-1", saved: false)
+        gated.answer(["explore-1"])
+        await read.value
+
+        XCTAssertFalse(model.savedState(for: explorePose()), "the read predates the unsave, the unsave wins")
     }
 }

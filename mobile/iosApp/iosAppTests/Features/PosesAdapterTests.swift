@@ -623,6 +623,30 @@ final class PoseSavedIDsAdapterTests: XCTestCase {
         XCTAssertEqual(ids, ["a", "b"], "the offline catalog still knows which poses the account saved")
     }
 
+    func testReadStopsAtThePageCapAndKeepsWhatItRead() async throws {
+        let remote = PagedSavedRemote(total: 100_000) { page in
+            [try stubPose("p\(page)", name: "P\(page)", uploadedAt: "2024-03-02T00:00:00Z")]
+        }
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(remote.pagesRequested, PoseAPIServiceAdapter.savedIDsMaxPages, "a wrong total must not loop")
+        XCTAssertEqual(ids.count, PoseAPIServiceAdapter.savedIDsMaxPages, "the ids read before the cap are kept")
+    }
+
+    func testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore() async throws {
+        let remote = PagedSavedRemote(total: 5_000) { page in
+            page <= 2 ? [try stubPose("p\(page)", name: "P\(page)", uploadedAt: "2024-03-02T00:00:00Z")] : []
+        }
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(ids, ["p1", "p2"])
+        XCTAssertEqual(remote.pagesRequested, 3, "the 0-row page is the last request")
+    }
+
     func testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty() async throws {
         let offline = StubPoseRemote()
         offline.savedError = URLError(.notConnectedToInternet)
@@ -634,6 +658,30 @@ final class PoseSavedIDsAdapterTests: XCTestCase {
         } catch {
             XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet)
         }
+    }
+}
+
+/// Answers `/api/me/saved` page by page from a closure, so a test can shape the pages and a wrong `total`.
+private final class PagedSavedRemote: PoseRemoteFetching, @unchecked Sendable {
+    private let lock = NSLock()
+    private var requested = 0
+    private let total: Int
+    private let rows: @Sendable (Int) throws -> [CommunityPose]
+
+    init(total: Int, rows: @escaping @Sendable (Int) throws -> [CommunityPose]) {
+        self.total = total
+        self.rows = rows
+    }
+
+    var pagesRequested: Int { lock.withLock { requested } }
+
+    func fetchCommunity(page: Int, limit: Int, query: String?) async throws -> PoseRemotePage {
+        PoseRemotePage(poses: [], total: 0)
+    }
+
+    func fetchSaved(page: Int, limit: Int) async throws -> PoseRemotePage {
+        lock.withLock { requested += 1 }
+        return PoseRemotePage(poses: try rows(page), total: total)
     }
 }
 

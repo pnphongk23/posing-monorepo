@@ -5,7 +5,7 @@ overrides → list row → `pose.isSaved`. A signed-in account has no layer that
 route; a guest has one (`markingGuestSaves`).
 
 Design (server and flags unchanged):
-1. **Source**: `GET /api/me/saved`, paged at limit 100 until `total` is covered, through the existing remote
+1. **Source**: `GET /api/me/saved`, paged at limit 100 until `total` is covered, but at most 10 pages (1000 ids): beyond the cap, or on a page with 0 rows, the read stops and keeps what it has, through the existing remote
    (`PoseAPIServiceAdapter.savedPoseIDs()` → `Set<String>`). Offline / failure: ids of the cached Saved catalog rows
    when there are any (AP-013), otherwise throw — an unknown answer is never an empty set. No session: empty, and no call.
 2. **Storage**: `PosesViewModel.accountSavedIDs: Set<String>?` (`nil` = unknown). Not written into list rows, so Explore
@@ -15,4 +15,8 @@ Design (server and flags unchanged):
    (`updateSavedLocally` also edits the set), so no re-read per detail. `resetForSessionChange` sets it back to `nil`
    (SessionScope), and a read that started under the previous ticket is discarded.
 4. **Failure**: a failed read leaves `nil`, never blocks the detail; the next refresh retries.
-5. **Tests**: `PoseDetailSavedStateTests` (model) and `PoseSavedIDsAdapterTests` (adapter); TC-SAV-031…036; one e2e flow.
+5. **Tests**: `PoseDetailSavedStateTests` (model) and `PoseSavedIDsAdapterTests` (adapter); TC-SAV-035…036; one e2e flow.
+
+Rules added in review: a Save / Unsave while `accountSavedIDs == nil` leaves it `nil` (a one-id set would claim every other pose is
+unsaved); a read that lands after a Save / Unsave confirmed during the read loses to that confirmed override (the override stays
+first in `savedState`).

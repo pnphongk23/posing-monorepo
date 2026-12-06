@@ -812,6 +812,9 @@ private final class PosePageLimitProbe: @unchecked Sendable {
 }
 
 extension PoseAPIServiceAdapter: PoseSavedIDsServing {
+    static let savedIDsPageLimit = 100
+    static let savedIDsMaxPages = 10
+
     func savedPoseIDs() async throws -> Set<String> { [] }
 }
 
