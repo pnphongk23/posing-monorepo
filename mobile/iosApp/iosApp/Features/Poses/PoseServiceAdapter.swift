@@ -408,6 +408,11 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
     /// around the network: GRDB serializes writers, so a stale write either committed before the
     /// clear (which then removes its rows) or runs after it and is skipped.
     private var sessionEpoch: UInt64 = 0
+    /// The session epoch under which a full Saved read from the server was last committed. The catalog's
+    /// Saved rows are the whole list only while this equals `sessionEpoch`: rows written by a merge or by a
+    /// save after sign-in are a part of it, and answering a read with them hides the rest of the account's
+    /// poses. A session change bumps the epoch, which forgets the confirmation.
+    private var savedConfirmedEpoch: UInt64?
     #if DEBUG
     /// Test seam: runs immediately before an account-scoped write is queued, so a test can land a
     /// session change in the window between "fetch returned" and "rows committed".
@@ -472,6 +477,20 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             return hit.poses
         }
 
+        if key.route == .saved, !isSavedConfirmed(epoch: epoch) {
+            // Not the whole list yet: wait for the server. Unreachable, the rows that are there still answer.
+            do {
+                let fetch = try await load()
+                if await persist(fetch, epoch: epoch) {
+                    store(memoryEntry: Entry(poses: fetch.poses, refreshedAt: now()), for: key)
+                }
+                return fetch.poses
+            } catch {
+                guard let partial = await databasePoses(for: key, baseURL: baseURL) else { throw error }
+                return partial
+            }
+        }
+
         if let offline = await databasePoses(for: key, baseURL: baseURL) {
             store(memoryEntry: Entry(poses: offline, refreshedAt: .distantPast), for: key)
             scheduleRefresh(for: key, baseURL: baseURL, epoch: epoch, load: load)
@@ -509,6 +528,16 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
         lock.withLocked { sessionEpoch == epoch }
     }
 
+    private func isSavedConfirmed(epoch: UInt64) -> Bool {
+        lock.withLocked { savedConfirmedEpoch == epoch && sessionEpoch == epoch }
+    }
+
+    /// A saved row the catalog could not mirror (the pose is in no cached feed) makes its Saved rows a part of
+    /// the list again.
+    private func forgetSavedConfirmation() {
+        lock.withLocked { savedConfirmedEpoch = nil }
+    }
+
     private func bumpSessionEpoch() {
         lock.withLocked { sessionEpoch &+= 1 }
     }
@@ -535,7 +564,10 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
             try await repository.database.pool.write { db in
                 guard self.isSessionEpochCurrent(capturedEpoch) else { return }
                 guard let record = try PoseRecord.fetchOne(db, key: poseId),
-                      PoseCatalogBucket(rawValue: record.ownerAccountId) != nil else { return }
+                      PoseCatalogBucket(rawValue: record.ownerAccountId) != nil else {
+                    if isSaved { self.forgetSavedConfirmation() }
+                    return
+                }
 
                 if isSaved {
                     var updated = record
@@ -657,6 +689,9 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
                 guard !accountScoped || self.isSessionEpochCurrent(epoch) else { return false }
                 let existing = try PoseCatalogCacheStore.cachedRows(in: db)
                 try PoseCatalogWritePlan.apply(PoseCatalogWritePlan.merge(fetch: fetch, existing: existing), in: db)
+                if fetch.replacesSavedBucket {
+                    self.lock.withLocked { self.savedConfirmedEpoch = epoch }
+                }
                 return true
             }
         } catch {
