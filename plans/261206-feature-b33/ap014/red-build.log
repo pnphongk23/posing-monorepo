@@ -1,0 +1,4 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/JobsServiceTests" "-only-testing:iosAppTests/JobsServiceSessionTests" "-only-testing:iosAppTests/JobDetailOfflineTests" "-only-testing:iosAppTests/PoseCatalogCreatedBucketTests" "-only-testing:iosAppTests/PoseCreatedArtStoreTests" "-only-testing:iosAppTests/PoseOfflinePrefetchTests" "-only-testing:iosAppTests/CameraOutlineCacheTests" "-only-testing:iosAppTests/AppImageDownsampleSizeTests" "-only-testing:iosAppTests/AppConfigServiceTests"
+
+Resolve Package Graph

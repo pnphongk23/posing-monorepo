@@ -178,9 +178,9 @@ final class GuestSavedMergeTests: XCTestCase {
         let server = FakeSavedServer()
         server.holdAll = true
         let merged = expectation(description: "merge finished later")
-        let merger = makeMerger(store, server: server, readWait: 0.05) { summary in
+        let merger = makeMerger(store, server: server, readWait: 0.05, onMerged: { summary in
             if summary.merged == 1 { merged.fulfill() }
-        }
+        })
 
         let returned = expectation(description: "read returned while the merge is still out")
         Task {
@@ -218,10 +218,10 @@ final class GuestSavedMergeTests: XCTestCase {
         let server = FakeSavedServer()
         let said = expectation(description: "onMerged")
         let seen = GuestMergeBox<GuestMergeSummary?>(nil)
-        let merger = makeMerger(store, server: server) { summary in
+        let merger = makeMerger(store, server: server, onMerged: { summary in
             seen.value = summary
             said.fulfill()
-        }
+        })
         _ = await merger.run()
         await fulfillment(of: [said], timeout: 3)
         XCTAssertEqual(seen.value?.merged, 2)
@@ -232,7 +232,7 @@ final class GuestSavedMergeTests: XCTestCase {
         let server = FakeSavedServer()
         let said = expectation(description: "onMerged")
         said.isInverted = true
-        let merger = makeMerger(store, server: server) { _ in said.fulfill() }
+        let merger = makeMerger(store, server: server, onMerged: { _ in said.fulfill() })
         _ = await merger.run()
         await fulfillment(of: [said], timeout: 0.3)
     }

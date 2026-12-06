@@ -1,0 +1,57 @@
+disk ok: 7633 MB free on / (need >= 1536 MB after purge)
+  slot 1: held by pid 98879 on 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 for 5s
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+xcodebuild running (informational, the script queues instead of failing):
+  /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO -only-testing:iosAppTests/JobsServiceTests -only-testing:iosAppTests/JobsServiceSessionTests -only-testing:iosAppTests/JobDetailOfflineTests -only-testing:iosAppTests/PoseCatalogCreatedBucketTests -only-testing:iosAppTests/PoseCreatedArtStoreTests -only-testing:iosAppTests/PoseOfflinePrefetchTests -only-testing:iosAppTests/CameraOutlineCacheTests -only-testing:iosAppTests/AppImageDownsampleSizeTests -only-testing:iosAppTests/AppConfigServiceTests
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: still queued for a build slot after 16s (2 slots max on this Mac)
+  slot 1: held by pid 98879 on 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 for 21s
+ios-verify: still queued for a build slot after 31s (2 slots max on this Mac)
+  slot 1: held by pid 98879 on 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 for 36s
+ios-verify: build slot 1 acquired after waiting 46s (sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/GuestSavedStoreTests -only-testing:iosAppTests/GuestSavedMergeTests -only-testing:iosAppTests/PoseSessionBookmarkTests -only-testing:iosAppTests/APShellTests -only-testing:iosAppTests/LibrarySegmentTests -only-testing:iosAppTests/FeatureStateTests -only-testing:iosAppTests/APSavedListTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-build.log ---
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PremiumGateDebugOverrideTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PremiumGateModelTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PremiumGateTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PurchaseEntitlementFlowTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Services/RevenueCatAdapterTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Services/SessionBoundaryTests.swift (in target 'iosAppTests' from project 'iosApp')
+    cd /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp
+    
+
+SwiftCompile normal arm64 Compiling\ PaywallScreenLayoutTests.swift,\ PoseSessionBookmarkTests.swift,\ PerformanceBaselineTests.swift,\ PoseDetailFeatureTests.swift,\ PosePickerViewModelTests.swift,\ PosesAdapterTests.swift,\ PosesPaginationTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PaywallScreenLayoutTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Performance/PerformanceBaselineTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseDetailFeatureTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PosePickerViewModelTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PosesPaginationTests.swift (in target 'iosAppTests' from project 'iosApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling APAddPoseRequestTests.swift, APCatalogLogicTests.swift, APCatalogViewTests.swift, APDesignTokensTests.swift, APDetailSavedTests.swift, APIClientTests.swift, APSavedListTests.swift (in target 'iosAppTests' from project 'iosApp')
+
+note: Run script build phase 'RevenueCat key provenance (Release-Prod)' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'iosApp' from project 'iosApp')
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ DeleteAccountTests.swift,\ EndpointPolicyTests.swift,\ GuestSavedMergeTests.swift,\ GuestSavedStoreTests.swift,\ FeatureStateTests.swift,\ GalleryFeatureTests.swift,\ GalleryPhotoDeletionTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/DeleteAccountTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Services/EndpointPolicyTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/FeatureStateTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GalleryFeatureTests.swift /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Database/GalleryPhotoDeletionTests.swift (in target 'iosAppTests' from project 'iosApp')
+	SwiftCompile normal arm64 /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift (in target 'iosAppTests' from project 'iosApp')
+	Building workspace iosApp for testing with scheme Dev
+(3 failures)
+ios-verify: build-for-testing failed (full log: /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-build.log)
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 0 bytes freed
+exit=1
