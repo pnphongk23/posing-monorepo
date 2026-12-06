@@ -371,3 +371,9 @@ Khi mark lệch, `persist` chỉ bỏ phần replace. Các write nguồn `.saved
 PASS (exit 0, không có bước FAILED, chỉ SKIPPED nhánh điều kiện): TC-SAV-003, 004, 010, 019, 023, 030, TC-OFF-001, 002, 003, 004, 010.
 SAV-019 assert A, B, C đều hiện sau merge. Không thấy giá trị env nào trong log, chỉ có tên biến.
 Thiếu: TC-SAV-002 chạy lại (R3-3).
+
+### Round 3 decisions (Dev)
+
+- R3-1: fixed. `persist` drops the Saved confirmation when a Saved-replacing read lands after a bookmark change, so the next Saved read asks the server. Test: `testAnUnsaveDuringARevalidationIsNotUndoneByItsOlderList`.
+- R3-2: accepted. The window is two lock acquisitions on two threads (microseconds); the worst outcome is one stale in-memory entry that the next read replaces, with the database and the server correct. Merging the checks into one lock would touch every memory read for no observable change.
+- R3-3: one more mutation in the slot run: swap the order of "drop the flag" and "remove the rows" in `clearSavedState`; `testTheConfirmationIsClearedBeforeTheSavedRowsAreRemoved` must go red.
