@@ -161,3 +161,15 @@ Test trước: `62908063` (test:), code sau: `db32d2d7` (fix:). **Chưa build, c
 TC-SAV-002, TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SAV-019, TC-SAV-023, TC-SAV-030.
 
 TC-SAV-019 (merge khi đăng nhập) **phải PASS trước khi cắt `release/…`**; unit test của merger chỉ đủ cho review/merge.
+
+## Ảnh before / after
+
+Before: khách trên main `d605a5a5` (TL chụp). After: nhánh này, ảnh từ vòng GREEN trước fix round (fix round chưa có slot nên chưa chụp lại).
+
+| Màn | Before | After |
+|---|---|---|
+| Library › Saved | `before-1-library-saved.jpg` | `after-guest-saved-with-pose-accounts-off.jpg` (có pose đã lưu), `after-guest-saved-empty.jpg` (chưa lưu gì) |
+| Chi tiết pose sau khi bấm Save | `before-2-pose-detail-after-save.jpg` | chưa có ảnh after cùng màn (flow 017/018 kiểm "Remove from saved" bằng assert, không chụp) |
+| Chip Saved trong camera picker | `before-3-picker-saved.jpg` | `after-camera-picker-guest-all-scope.jpg` chỉ là màn camera, không thấy picker (review MINOR 11): chụp lại khi có slot |
+
+Còn thiếu: after của chi tiết pose, after của picker, ảnh sau khi đăng nhập và gộp (SAV-019, CHỜ credential rotation).
