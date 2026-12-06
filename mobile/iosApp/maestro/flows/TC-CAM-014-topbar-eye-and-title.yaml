@@ -39,13 +39,16 @@ tags: [TC-CAM-014, p0]
     timeout: 15000
 - assertVisible:
     id: "camera.guideAdjust.showGuide"
+# The row is the whole Toggle: tapping its centre lands on the label, so tap the switch at its trailing end.
 # Switching visibility off hides the guide on the preview; switching it back on restores it.
 - tapOn:
     id: "camera.guideAdjust.showGuide"
+    point: "90%,50%"
 - assertNotVisible:
     id: "camera.poseGuide"
 - tapOn:
     id: "camera.guideAdjust.showGuide"
+    point: "90%,50%"
 - assertVisible:
     id: "camera.poseGuide"
 - tapOn:
