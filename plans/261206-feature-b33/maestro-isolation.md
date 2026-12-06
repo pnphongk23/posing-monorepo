@@ -12,8 +12,8 @@ No failure in this run is explained by state leaking from the previous flow. All
 | CAM-015 | CAM-014 (fail) | `camera.tools.poseGuide` visible | stale: id is in `CameraToolsPopover.retiredIdentifiers`; guide controls moved to the guide-adjust sheet | no |
 | CAM-016 | CAM-015 (fail) | `camera.zoom.1x` visible; screenshot shows the pills still render as 1x / 2x labels, ids are `camera.zoom.lens.*` | stale: `1x`/`2x` ids are in `CameraZoomScale.retiredIdentifiers` | no |
 | CAM-032 | CAM-027 (pass) | `camera.tools.mirror` visible | stale: id retired the same way as CAM-015 | no |
-| PAY-001 | PAY-002 not yet run; before it OFF-002 (pass) | `paywall.cta` "Continue" visible | paywall shows "Couldn't load plans" (screenshot): the build under test has no working RevenueCat key; PAY-002/022 pass because they never need plans | no (environment) |
-| PAY-024 | PAY-022 (pass) | "Test valid purchase" sheet (command 1) | same: no plans, so no purchase sheet (screenshot identical to PAY-001) | no (environment) |
+| PAY-001 | OFF-002 (pass) | `paywall.cta` "Continue" visible | paywall shows "Couldn't load plans" (screenshot): the build under test has no working RevenueCat key; PAY-002/022 pass because they never need plans | no (environment) |
+| PAY-024 | PAY-022 (pass) | "Test valid purchase" sheet (first command) | same: no plans, so no purchase sheet (screenshot identical to PAY-001) | no (environment) |
 | PAY-026 | PAY-024 (fail) | `paywall.cta` visible | same; passed 2/2 on a quiet host with a keyed build (triage) | no (environment) |
 | SAV-001 | PAY-026 (fail) | `poses.header.saved` not found | stale: id no longer exists; flow is rewritten in AP-014 | no |
 | SAV-002 | SAV-001 | first command, `assertTrue` on `E2E_EMAIL`/`E2E_PASSWORD` | flow needs the QA account but is tagged `[TC-SAV-002, p1]` without `e2e`, so `run.sh` does not filter it out when credentials are unset | no (tag bug) |
