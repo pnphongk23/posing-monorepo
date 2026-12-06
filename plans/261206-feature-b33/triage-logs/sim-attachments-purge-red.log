@@ -1,0 +1,14 @@
+ok    PAY-017 at AX5 but light is refused
+ok    SAV-013 at AX3
+ok    SAV-013 at AX5 is refused
+ok    PAY-017 + SAV-013 together need two sizes
+ok    whole folder needs two sizes
+WRONG attachment older than 10 min is purged before the run: exists=yes (want no)
+WRONG nested old attachment is purged: exists=yes (want no)
+WRONG attachment written during the run is purged after it: exists=yes (want no)
+ok    recent attachment is kept
+ok    Media is never touched
+ok    app data is never touched
+ok    another simulator's attachments are never touched
+ok    the Attachments directory itself stays
+3 case(s) wrong
