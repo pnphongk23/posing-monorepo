@@ -5,7 +5,7 @@
 - Detail `toggleBookmark()` (PosesFeature:1808): `return` nếu `account_enabled` tắt; không session → `.signIn` (mở sign-in), không lưu gì. Nút Save ẩn khi cờ tắt (`PoseDetailSaveVisibility`).
 - `PosesViewModel.toggleSaved` chỉ lưu sau khi server xác nhận (`savedOverrides`); reset theo `SessionScope` khi đổi phiên.
 - Saved: `SavedPosesScreen` trả `EmptyView` khi cờ tắt; khách thấy `saved.signIn`. `LibrarySegment.visible` ẩn Saved khi cờ tắt. Adapter: khách đọc `.saved` → rơi về community.
-- Không có chỗ lưu pose của khách. Pose không free/Premium-gate ở Save (không có gate để gỡ; TC-SAV-026 giữ nguyên).
+- Không có chỗ lưu pose của khách. Save hiện không đi qua Premium gate nào (TC-SAV-026 chỉ khoá hồi quy).
 
 ## Thiết kế
 1. **Lưu local của khách**: `GuestSavedStore` (actor, file JSON `Application Support/guest-saved.json`, ghi atomic). Mỗi mục = snapshot NativePose (id, name, category, imageURL, guideURL, instructions) + savedAt. Hiển thị không cần mạng. File hỏng/không đọc được → danh sách rỗng. Không đổi schema SQLite (tránh va AP-013).
