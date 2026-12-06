@@ -5,6 +5,10 @@
 #   xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large     # AX5
 #   … run … then: appearance light, content_size large
 #
+# Manual setup: `run.sh` never applies or restores these settings, so in a full-suite run this flow executes at
+# whatever appearance and text size the simulator has and proves the AX layout only when the setup above was done
+# by hand first. Whoever sets it owns the reset: leaving dark/AX on changes every flow that runs afterwards.
+#
 # Without an account on purpose. The subject of this case is the layout at AX5, and every assertion below is a layout
 # fact: the purchase CTA and the X stay pinned, while the steps, the plan cards, the
 # auto-renew sentence, the "Already Premium? Sign in" link, and the legal row all leave the dock and must stay reachable by scrolling.
