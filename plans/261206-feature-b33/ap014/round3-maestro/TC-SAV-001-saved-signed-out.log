@@ -1,0 +1,17 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-001-saved-signed-out
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED

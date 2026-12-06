@@ -1,0 +1,35 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-001-community-opened-offline
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.originalPhoto is visible... COMPLETED
+Tap on id: camera.originalPhoto... COMPLETED
+Assert that id: camera.reference.viewer is visible... COMPLETED
+Tap on id: camera.reference.close... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that id: poseDetail.title is visible... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that id: poseDetail.offlineNote is not visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.guide.offline is not visible... COMPLETED
+Assert that id: camera.originalPhoto is visible... COMPLETED
+Tap on id: camera.originalPhoto... COMPLETED
+Assert that id: camera.reference.viewer is visible... COMPLETED
+Assert that id: camera.reference.offline is not visible... COMPLETED
+Assert that "Couldn't load the original photo" is not visible... COMPLETED
+Tap on id: camera.reference.skeleton... COMPLETED
+Assert that id: camera.reference.offline is not visible... COMPLETED

@@ -612,6 +612,7 @@ teardown() { # <status>
   fi
   kill_children
   release_slot
+  [[ -n "$SIM_ID" ]] && "$ROOT/scripts/purge-sim-attachments.sh" "$SIM_ID"
   cleanup_dead_containers "$SIM_ID" "$status"
   return 0
 }
@@ -697,6 +698,10 @@ run_guarded() {
   CHILD_PID=""
   return "$status"
 }
+
+# XCTest attachments of the simulator in use, before the run (and again in teardown): only its
+# Attachments folders, files older than 10 minutes.
+"$ROOT/scripts/purge-sim-attachments.sh" "$SIM_ID"
 
 echo "build-for-testing: scheme $SCHEME → $DERIVED_DATA (timeout ${TIMEOUT_SECONDS}s)"
 if ! run_guarded "$BUILD_LOG" xcodebuild build-for-testing \

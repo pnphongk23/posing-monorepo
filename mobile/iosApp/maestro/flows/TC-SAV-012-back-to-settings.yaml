@@ -21,8 +21,11 @@ tags: [TC-SAV-012, p1]
     visible:
       id: "saved.back"
     timeout: 20000
-# Signed out, so the gate is the surface; Back must still be there and must still pop.
+# Signed out, Saved is the guest's local list (empty here), not a sign-in wall; Back must still be there and must
+# still pop.
 - assertVisible:
+    id: "saved.browseCommunity"
+- assertNotVisible:
     id: "saved.signIn"
 - tapOn:
     id: "saved.back"

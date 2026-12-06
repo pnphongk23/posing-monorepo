@@ -295,6 +295,27 @@ final class GuestSavedMergeTests: XCTestCase {
         XCTAssertEqual(server.account, ["a"])
     }
 
+    func testReadDoesNotWaitOnAnEarlierSessionsPutPastTheWait() async {
+        let store = await makeStore(["a"])
+        let server = FakeSavedServer()
+        server.holdAll = true
+        let generation = GuestMergeCounter(start: 1)
+        let merger = makeMerger(store, server: server, generation: { generation.value }, readWait: 0.05)
+        let earlier = Task { await merger.run() }
+        await server.waitUntilHeld(count: 1)
+        generation.bump()
+
+        let returned = expectation(description: "read returned while the earlier session's put is still out")
+        Task {
+            await merger.settleBeforeRead()
+            returned.fulfill()
+        }
+        await fulfillment(of: [returned], timeout: 2)
+
+        server.releaseAll()
+        _ = await earlier.value
+    }
+
     func testFirstNetworkErrorLetsTheReadGoAtOnce() async {
         let store = await makeStore(["a", "b"])
         let server = FakeSavedServer()
