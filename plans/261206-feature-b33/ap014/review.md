@@ -134,3 +134,30 @@ và flow nên sửa theo MINOR 9.
 
 Known issue ngoài phạm vi (APSavedFilterRestore, back từ detail ra catalogue): AP-014 không đụng code đó. Có điều giờ khách cũng vào
 được Saved nên nhiều người gặp lỗi này hơn. Không làm logic tệ hơn.
+
+## Phản hồi review (Dev)
+
+Test trước: `62908063` (test:), code sau: `db32d2d7` (fix:). **Chưa build, chưa chạy test** (chưa có slot): mới `swiftc -parse` các file đổi. RED/GREEN chạy khi có slot 1.
+
+| Mục | Xử lý | Test |
+|---|---|---|
+| M1 | `GuestSavedMerger.isPoseGone`: chỉ drop khi code `NOT_FOUND` và message đúng `Pose not found`; "Route not found", 404 HTML, body lạ đều giữ pose | `GuestSavedMergeTests`: 3 ca qua `APIClient` thật + URLProtocol stub |
+| M2 | Bỏ guard `.loading` ở observer `guestSavedMerged` (`load()` tự thay read cũ) | `testMergeThatLandsWhileTheListIsStillLoadingReadsAgain` |
+| M3 | `CameraSavedScopeTaskKey`: key `saved-list-<isSignedIn>` | `testPickerSavedChipReloadsWhenTheSessionChangesWithTheSheetOpen` |
+| 1 | `start()` nhớ generation; caller của session mới chờ run cũ xong rồi chạy lại | `testSecondSessionMergesWhatTheFirstOneLeftBehind` |
+| 2 | `remove(id:savedAt:)`: chỉ xoá khi bản lưu vẫn là bản đã PUT | `testAPoseSavedAgainWhileItsPutWasOutStaysOnTheDevice` |
+| 3 | Save/unsave khi đã đăng nhập gỡ bản khách của pose đó | `testSignedInSaveOrUnsaveRetiresTheGuestCopyOfThatPose` |
+| 4 | `add` throw và rollback danh sách; `toggleSaved` báo lỗi như account save (unsave/`remove` vẫn nuốt lỗi ghi, ngoài phạm vi review) | `testAWriteThatFailsIsReportedAndLeavesTheListAsItWas`, `testGuestSaveThatCannotBeWrittenIsReportedByTheModel` |
+| 5 | Chỉ thêm test | `testSignedInReaderDoesNotSeeTheGuestCopyAsSaved`, `testCommunityReadDoesNotWaitForTheMerge` |
+| 6 | Chỉ thêm test | `SessionScopeCoordinatorTests.testSignInStartsTheGuestMergeAndSignOutDoesNot` (launch + sign-in gọi, sign-out không) |
+| 7 | Thay test cũ bằng test tầng model + `SessionBoundary` thật | `testSignOutShowsTheGuestListNotTheAccountOne` |
+| 8 | Assert `puts == ["a","b"]` thay cho đếm tập của fake | `testPoseAlreadyOnTheAccountIsNotDuplicated` |
+| 9 | Flow 019 mở đầu: đăng nhập, bỏ lưu pose đầu catalogue trên tài khoản, đăng xuất, rồi mới lưu như khách | chờ credential rotation |
+| 10 | Không sửa (đúng design); TL báo PM | - |
+| 11 | Gỡ 4 `maestro/*.png` khỏi git, `.gitignore` thêm `mobile/iosApp/maestro/*.png`; ảnh camera picker chụp lại khi có slot | - |
+
+## Maestro chờ (CHỜ — credential rotation)
+
+TC-SAV-002, TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SAV-019, TC-SAV-023, TC-SAV-030.
+
+TC-SAV-019 (merge khi đăng nhập) **phải PASS trước khi cắt `release/…`**; unit test của merger chỉ đủ cho review/merge.
