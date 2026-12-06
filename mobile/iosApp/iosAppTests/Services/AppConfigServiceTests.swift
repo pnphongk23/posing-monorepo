@@ -435,6 +435,44 @@ final class AppConfigServiceTests: XCTestCase {
         XCTAssertFalse(failing.payload.isAccountEnabled)
     }
 
+    // MARK: - Offline cold launch keeps the last good switches
+
+    /// Offline at launch the fetch fails, but the payload persisted by the last successful fetch is what
+    /// the first frame resolves, so Created and Saved stay reachable and the account stays signed in.
+    func testOfflineLaunchKeepsTheLastSuccessfulSwitchesAtFirstPaint() async {
+        let (_, store) = makeStore()
+        let lastGood = AppConfigPayload(
+            endpointUrl: "https://cached.example.com",
+            isAccountEnabled: true,
+            isExtractPoseEnabled: true
+        )
+        store.save(lastGood)
+
+        let offline = await AppConfigService.fetchAndResolve(
+            source: StubConfigSource(result: .failure(URLError(.notConnectedToInternet)))
+        )
+
+        XCTAssertEqual(offline.outcome, .error)
+        XCTAssertFalse(AppConfigService.persistIfSuccessful(offline.payload, outcome: offline.outcome, store: store))
+        let firstPaint = AppConfigService.resolveInitialPayload(store: store)
+        XCTAssertEqual(firstPaint, lastGood)
+        XCTAssertTrue(firstPaint.isAccountEnabled)
+        XCTAssertTrue(JobsEntryPolicy.canOpen(extractPoseEnabled: firstPaint.isExtractPoseEnabled))
+    }
+
+    #if DEBUG
+    func testOfflineFixtureFlagIsReadInDebugAndIgnoredInRelease() {
+        let flag = DebugLaunchArgumentOverride.offlineFixtureFlag
+        XCTAssertEqual(flag, "-AIPoseOfflineFixture")
+        XCTAssertEqual(DebugLaunchArgumentOverride.booleanValue(for: flag, in: [flag, "YES"], isDebugBuild: true), true)
+        XCTAssertNil(DebugLaunchArgumentOverride.booleanValue(for: flag, in: ["-Other", "YES"], isDebugBuild: true))
+        XCTAssertNil(
+            DebugLaunchArgumentOverride.booleanValue(for: flag, in: [flag, "YES"], isDebugBuild: false),
+            "a Release build must never answer from argv"
+        )
+    }
+    #endif
+
     // MARK: - Extraction fails closed (D6 = A)
 
     /// Offline, a throwing source, an empty document and a timeout all keep extraction off, and the

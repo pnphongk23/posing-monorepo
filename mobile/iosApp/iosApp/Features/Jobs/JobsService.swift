@@ -81,6 +81,16 @@ enum JobsCopy {
     /// The second half of a queued row's status line while the list cannot reach the server.
     static let waitingForConnection = "waiting for connection"
     static let offlineBanner = "You're offline. Progress resumes when you reconnect."
+    /// The finished tab's empty state while offline with no created pose kept on this device.
+    static let finishedEmptyOfflineMessage = "Poses you create will be kept here once they load online."
+    static let finishedEmptyOffline = "You're offline. " + finishedEmptyOfflineMessage
+
+    /// The banner on Created: poses kept on this device are shown, so it says that instead of promising progress.
+    static func offlineBanner(showingKeptPoses: Bool) -> String {
+        showingKeptPoses ? offlineBannerKeptPoses : offlineBanner
+    }
+
+    static let offlineBannerKeptPoses = "You're offline. Showing poses saved on this device."
 
     /// Board separator between the stage and its detail.
     static let statusSeparator = " · "
@@ -241,6 +251,8 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
 
     private let api: PoseAPIService
     private let boundary: SessionBoundary
+    /// Where finished poses are kept so Created still lists them offline.
+    private let cache: PoseCatalogCacheStore?
     /// One fan-out per boundary: this service is one of its adopted models, so a session change clears
     /// the rows and a request that crossed it can no longer write.
     private let scope: SessionScope
@@ -253,11 +265,13 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     init(
         api: PoseAPIService = ServiceLocator.makePoseAPIService(),
         boundary: SessionBoundary = ServiceLocator.sessionBoundary,
+        cache: PoseCatalogCacheStore? = .shared,
         now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) {
         self.api = api
         self.boundary = boundary
+        self.cache = cache
         self.now = now
         self.sleep = sleep
         self.scope = SessionScope.of(boundary)
@@ -280,6 +294,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             isOffline = false
             loadState = .idle
             lastRefreshAt = nil
+            if let cache { Task { await cache.clearSavedState() } }
         case .signedIn:
             Task { @MainActor [weak self] in
                 await self?.refresh()
@@ -288,6 +303,19 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     }
 
     func refresh() async {
+        // The catalogue write comes after the refresh has settled its state and its in-flight count: a
+        // write that waits on the database must not leave `.loading` on screen behind it.
+        if let pending = await performRefresh(), let cache {
+            await keepFinishedPoses(pending.items, in: cache, epoch: pending.epoch)
+        }
+    }
+
+    private struct PendingKeep {
+        let items: [ExtractionJobListItem]
+        let epoch: UInt64
+    }
+
+    private func performRefresh() async -> PendingKeep? {
         // The extraction kill switch owns the whole surface: while it is off this service is a
         // no-op that never puts a request on the wire, and it cannot paint rows the flag says the
         // build may not show. Without this guard a flag-off install still called
@@ -298,27 +326,29 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             finished = []
             isOffline = false
             loadState = .idle
-            return
+            return nil
         }
         // A refresh that was on the wire during a session change must not write the previous
         // Account's rows over the cleared state (the hand-written observer had no such check).
         let ticket = await scope.beginRequest()
+        let cacheEpoch = cache?.beginAccountScopedOperation()
         guard await boundary.hasStoredSession() else {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             activeCount = 0
             inProgress = []
             finished = []
             loadState = .idle
-            return
+            return nil
         }
-        guard await scope.isValid(ticket) else { return }
+        guard await scope.isValid(ticket) else { return nil }
 
         refreshesInFlight += 1
         defer { refreshesInFlight -= 1 }
         loadState = .loading
+        var pending: PendingKeep?
         do {
             let response = try await listJobsRetryingTransientFailure(ticket: ticket)
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             lastRefreshAt = now()
             isOffline = false
             let allRows = response.data.map(JobRow.init(item:))
@@ -336,8 +366,9 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             finished = nextFinished
             activeCount = inProgress.count
             loadState = .loaded
+            if cache != nil, let cacheEpoch { pending = PendingKeep(items: response.data, epoch: cacheEpoch) }
         } catch let error as PoseAPIError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             if error.isUnauthorized {
                 activeCount = 0
                 inProgress = []
@@ -347,22 +378,63 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
                 loadState = .failed(error.message)
             }
         } catch let error as URLError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             // A refresh that SwiftUI or the poll loop cancelled never reached the network, so it says
             // nothing about connectivity: leave the banner, the rows and the load state as they were.
             if error.code == .cancelled || Task.isCancelled {
                 restoreLoadState()
-                return
+                return nil
             }
             isOffline = true
-            // Preserve cached inProgress and finished rows
+            // Preserve the rows on screen; a cold start has none, so what an earlier online run kept
+            // on the device stands in for them.
+            if finished.isEmpty { await restoreKeptPoses(ticket: ticket) }
             loadState = .loaded
         } catch is CancellationError {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             restoreLoadState()
         } catch {
-            guard await scope.isValid(ticket) else { return }
+            guard await scope.isValid(ticket) else { return nil }
             loadState = .failed(error.localizedDescription)
+        }
+        return pending
+    }
+
+    /// Keeps the succeeded jobs' poses so Created still lists them offline. A pose whose detail was
+    /// opened before keeps the richer fields that open stored; the list only knows the name and thumbnail.
+    private func keepFinishedPoses(_ items: [ExtractionJobListItem], in cache: PoseCatalogCacheStore, epoch: UInt64) async {
+        let known = Dictionary(
+            (await cache.cachedCreatedGuides()).map { ($0.poseId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let guides: [GuidePose] = items.compactMap { item in
+            guard item.status.lowercased() == "succeeded", let poseId = item.poseId else { return nil }
+            let row = JobRow(item: item)
+            let before = known[poseId]
+            return GuidePose(
+                poseId: poseId, ownerAccountId: nil, name: row.name,
+                description: before?.description ?? item.poseDraft?.description,
+                tags: before?.tags ?? item.poseDraft?.tags ?? [],
+                difficulty: before?.difficulty, bodyParts: before?.bodyParts,
+                status: "", originalUrl: before?.originalUrl,
+                skeletonUrl: before?.skeletonUrl ?? "",
+                thumbnailUrl: item.thumbnailUrl ?? before?.thumbnailUrl ?? "",
+                currentJobId: item.jobId, createdAt: item.createdAt, updatedAt: item.updatedAt
+            )
+        }
+        _ = await cache.cacheCreatedGuides(guides, replacingAll: true, epoch: epoch)
+    }
+
+    private func restoreKeptPoses(ticket: SessionTicket) async {
+        guard let cache else { return }
+        let kept = await cache.cachedCreatedGuides()
+        guard await scope.isValid(ticket), finished.isEmpty else { return }
+        finished = kept.map {
+            JobRow(
+                jobId: $0.currentJobId ?? $0.poseId, name: $0.name, status: .succeeded,
+                thumbnailUrl: $0.thumbnailUrl.isEmpty ? nil : $0.thumbnailUrl,
+                poseId: $0.poseId, createdAt: $0.createdAt ?? ""
+            )
         }
     }
 

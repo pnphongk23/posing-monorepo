@@ -1,0 +1,56 @@
+traceability OK (82 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-004-created-detail-offline
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Tap on id: jobRow.viewPose\..*... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Tap on id: jobRow.viewPose\..*... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that "Couldn't load this pose" is not visible... COMPLETED
+Assert that id: poseDetail.offlineNote is not visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.guide.offline is not visible... COMPLETED

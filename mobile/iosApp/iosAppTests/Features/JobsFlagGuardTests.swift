@@ -165,7 +165,7 @@ final class JobsFlagGuardTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeService() -> JobsService {
-        JobsService(api: apiService, boundary: sessionBoundary)
+        JobsService.isolated(api: apiService, boundary: sessionBoundary)
     }
 
     private func waitUntil(

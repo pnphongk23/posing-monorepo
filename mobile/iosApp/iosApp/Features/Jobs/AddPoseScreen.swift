@@ -1032,8 +1032,9 @@ struct AddPoseScreen: View {
             isLoadingGuide = true
             defer { isLoadingGuide = false }
             do {
-                let guide = try await ServiceLocator.jobsService.getGuide(id: poseId)
-                self.detailedPose = GuidePoseMapper.map(guide, baseURL: AppConfig.shared.SERVER_BASE_URL)
+                self.detailedPose = try await CreatedGuideLoader.loadAndKeep(poseId: poseId) {
+                    try await ServiceLocator.jobsService.getGuide(id: $0)
+                }
             } catch {
                 // The processing card already reports the job's own failure; a guide that will not load
                 // leaves the user on this screen with View jobs and Done.

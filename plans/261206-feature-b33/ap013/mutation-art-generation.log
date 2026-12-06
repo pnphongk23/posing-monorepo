@@ -1,0 +1,136 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/PoseCreatedArtStoreTests" "-only-testing:iosAppTests/PoseOfflinePrefetchTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+
+2026-12-06 16:48:50.222263+0700 posing[9680:46500132] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 16:48:50.268798+0700 posing[9680:46500132] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 16:48:50.371528+0700 posing[9680:46500132] AIPOSE_PERF launch_first_paint ms=68 endpoint_source=cache-or-default
+2026-12-06 16:48:50.947124+0700 posing[9680:46500466] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-06 16:48:51.064669+0700 posing[9680:46500447] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-06 16:48:51.213868+0700 posing[9680:46500462] [connection] nw_connection_get_connected_socket_block_invoke [C2] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 16:48:51.212201+0700 posing[9680:46500459] [connection] nw_endpoint_flow_failed_with_error [C2 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 16:48:51.218622+0700 posing[9680:46500462] [Default] TCP Conn 0x600003310d20 Failed : error 0:50 [50]
+2026-12-06 16:48:51.758973+0700 posing[9680:46500132] AIPOSE_PERF endpoint_finalized source=default ms=1456
+Test Suite 'Selected tests' started at 2026-12-06 16:48:51.792.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 16:48:51.792.
+Test Suite 'PoseCreatedArtStoreTests' started at 2026-12-06 16:48:51.793.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganAfterTheWipeIsKept]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganAfterTheWipeIsKept]' passed (0.012 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind]' started.
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/PoseCreatedArtStoreTests.swift:65: error: -[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind] : XCTAssertEqual failed: ("1") is not equal to ("0") - a copy of the previous Account's pose must not land after the session changed
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/PoseCreatedArtStoreTests.swift:66: error: -[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind] : XCTAssertNil failed: "10 bytes"
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind]' failed (0.699 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testByteCeilingEvictsOldestFirstUntilItFits]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testByteCeilingEvictsOldestFirstUntilItFits]' passed (0.011 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testCountCeilingEvictsTheLeastRecentlyViewedPose]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testCountCeilingEvictsTheLeastRecentlyViewedPose]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDefaultCeilingIsFiftyMegabytesOrThirtyPoses]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDefaultCeilingIsFiftyMegabytesOrThirtyPoses]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsampledCopyKeepsTheAspectAndFitsTheLongEdge]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsampledCopyKeepsTheAspectAndFitsTheLongEdge]' passed (0.094 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingGarbageReturnsNilInsteadOfStoringIt]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingGarbageReturnsNilInsteadOfStoringIt]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingNeverUpscalesASmallImage]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingNeverUpscalesASmallImage]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testOnePoseLargerThanTheCeilingStillKeepsItself]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testOnePoseLargerThanTheCeilingStillKeepsItself]' passed (0.005 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllClearsTheStore]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllClearsTheStore]' passed (0.005 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllForSessionChangeWipesEveryAccountFolder]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllForSessionChangeWipesEveryAccountFolder]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheAccountIdIsNotWrittenToThePath]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheAccountIdIsNotWrittenToThePath]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheCopyIsExcludedFromBackup]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheCopyIsExcludedFromBackup]' passed (0.005 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheGenerationOnlyMovesOnAWipe]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheGenerationOnlyMovesOnAWipe]' passed (0.004 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheSessionChangeWipeAlsoDropsAWriteStillInFlightInTheAppStore]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheSessionChangeWipeAlsoDropsAWriteStillInFlightInTheAppStore]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testWrittenArtReadsBackPerKindAndPose]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testWrittenArtReadsBackPerKindAndPose]' passed (0.007 seconds).
+Test Suite 'PoseCreatedArtStoreTests' failed at 2026-12-06 16:48:52.673.
+	 Executed 16 tests, with 2 failures (0 unexpected) in 0.872 (0.880) seconds
+Test Suite 'PoseOfflinePrefetchTests' started at 2026-12-06 16:48:52.673.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' started.
+2026-12-06 16:48:52.754823+0700 posing[9680:46500132] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/PoseOfflinePrefetchTests.swift:200: error: -[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing] : XCTAssertEqual failed: ("1") is not equal to ("0") - the previous Account's art does not come back after a session change
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' failed (0.329 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' passed (0.107 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' started.
+2026-12-06 16:48:52.422885+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' passed (0.304 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' passed (0.061 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' passed (0.008 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' passed (0.014 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' passed (0.001 seconds).
+Test Suite 'PoseOfflinePrefetchTests' failed at 2026-12-06 16:48:53.522.
+	 Executed 17 tests, with 1 failure (0 unexpected) in 0.842 (0.849) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 16:48:53.523.
+	 Executed 33 tests, with 3 failures (0 unexpected) in 1.714 (1.730) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 16:48:53.523.
+	 Executed 33 tests, with 3 failures (0 unexpected) in 1.714 (1.731) seconds
+2026-12-06 16:48:53.389066+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 16:48:53.596176+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 16:48:53.729740+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 16:48:53.804596+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 16:48:53.877789+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 16:48:53.894088+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 16:48:53.958651+0700 posing[9680:46500443] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 16:48:53.978029+0700 posing[9680:46500443] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796550535.534378 46500132 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 16:49:26.821 xcodebuild[9400:46497406] [MT] IDETestOperationsObserverDebug: 63.971 elapsed -- Testing started completed.
+2026-12-06 16:49:26.821 xcodebuild[9400:46497406] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 16:49:26.821 xcodebuild[9400:46497406] [MT] IDETestOperationsObserverDebug: 63.971 sec, +63.971 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_16-48-21-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

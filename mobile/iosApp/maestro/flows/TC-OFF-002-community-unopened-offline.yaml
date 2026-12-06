@@ -1,0 +1,46 @@
+# TC-OFF-002 a community pose never opened online says it is offline instead of a blank figure or a generic error
+appId: ${APP_ID}
+tags: [TC-OFF-002, p0]
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      photos: allow
+    arguments:
+      AIPoseExtractPoseEnabled: "true"
+      AIPoseAccountsEnabled: "YES"
+- tapOn:
+    id: "dock.explore"
+# Online: the grid loads (thumbnails are cached) but no pose is opened.
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 40000
+- runFlow: ../subflows/offline-relaunch.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.offlineNote"
+    timeout: 20000
+- assertVisible: "Available when you're back online."
+- tapOn:
+    id: "poseDetail.use"
+- extendedWaitUntil:
+    visible:
+      id: "camera.guide.offline"
+    timeout: 20000
+- assertVisible: "Available when you're back online."
+- tapOn:
+    id: "camera.originalPhoto"
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.offline"
+    timeout: 20000
+- assertNotVisible: "Check your connection"

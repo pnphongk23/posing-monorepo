@@ -65,13 +65,13 @@ shared:
 
 always: [SessionMutationArchitectureTests, SessionScopedArchitectureTests]
 
-full_only: [APIClientTests, AppConfigServiceTests, AppConfigTests, APDesignTokensTests, EndpointPolicyTests, PerformanceBaselineTests, SessionBoundaryTests, SessionScopeCoordinatorTests, SessionScopeTests, TokenStorageTests]
+full_only: [APIClientTests, AppConfigServiceTests, AppImageDownsampleSizeTests, AppConfigTests, APDesignTokensTests, EndpointPolicyTests, PerformanceBaselineTests, SessionBoundaryTests, SessionScopeCoordinatorTests, SessionScopeTests, TokenStorageTests]
 
 areas:
   camera:
     source: [mobile/iosApp/iosApp/Features/Camera/**, mobile/iosApp/iosApp/CameraViewController.swift]
     tests: [Camera*, CaptureImageStorageTests]
-    flows: [TC-CAM-*]
+    flows: [TC-CAM-*, TC-OFF-*]
   create:
     source: [mobile/iosApp/iosApp/Features/Create/**]
     tests: [CreateHomeStateTests, CreatePoseDecisionTests, CreatePaywallTests]
@@ -83,15 +83,15 @@ areas:
   jobs:
     source: [mobile/iosApp/iosApp/Features/Jobs/**]
     tests: [AddPose*, Job*, Jobs*]
-    flows: [TC-EXT-*]
+    flows: [TC-EXT-*, TC-OFF-*]
   library:
     source: [mobile/iosApp/iosApp/Features/Library/**]
     tests: [LibrarySegmentTests]
-    flows: [TC-GAL-*, TC-SAV-*]
+    flows: [TC-GAL-*, TC-SAV-*, TC-OFF-*]
   poses:
     source: [mobile/iosApp/iosApp/Features/Poses/**]
     tests: [APAddPoseRequestTests, APCatalogLogicTests, APCatalogViewTests, APDetailSavedTests, APSavedListTests, APShellTests, APStateViewsTests, AppTabRoutingTests, LegacyDatabaseCompatibilityTests, Pose*]
-    flows: [TC-BRW-*, TC-DET-*, TC-SAV-*]
+    flows: [TC-BRW-*, TC-DET-*, TC-SAV-*, TC-OFF-*]
   account:
     source: [mobile/iosApp/iosApp/Features/Support/AccountScreen.swift, mobile/iosApp/iosApp/Features/Support/AccountSessionModel.swift, mobile/iosApp/iosApp/Features/Support/AppleSignIn.swift, mobile/iosApp/iosApp/Features/Support/SessionPresenceModel.swift, mobile/iosApp/iosApp/Features/Support/SignIn.swift, mobile/iosApp/iosApp/OAuthHandoff.swift]
     tests: [AccountSessionTests, AppleSignInTests, DeleteAccountTests, OAuthCallbackParserTests, PaywallAppleSignInTests, SignInTests]

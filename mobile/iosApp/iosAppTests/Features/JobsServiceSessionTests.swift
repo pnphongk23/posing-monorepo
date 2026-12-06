@@ -95,7 +95,7 @@ final class JobsServiceSessionTests: XCTestCase {
         config.protocolClasses = [HoldingJobsURLProtocol.self]
         session = URLSession(configuration: config)
         let client = APIClient(baseURL: "https://test.local", session: session, boundary: boundary)
-        service = JobsService(api: PoseAPIService(client: client), boundary: boundary)
+        service = JobsService.isolated(api: PoseAPIService(client: client), boundary: boundary)
     }
 
     override func tearDown() {

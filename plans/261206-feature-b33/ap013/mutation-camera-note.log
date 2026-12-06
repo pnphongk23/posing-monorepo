@@ -1,0 +1,105 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/JobDetailOfflineTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+
+2026-12-06 17:02:47.889525+0700 posing[30414:46580725] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 17:02:47.904399+0700 posing[30414:46580906] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 17:02:47.904515+0700 posing[30414:46580906] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 17:02:47.907339+0700 posing[30414:46580869] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 17:02:47.927905+0700 posing[30414:46580725] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 17:02:47.930918+0700 posing[30414:46580869] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 17:02:47.933332+0700 posing[30414:46580911] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 17:02:47.956499+0700 posing[30414:46580900] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 17:02:47.958471+0700 posing[30414:46580906] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 17:02:47.958563+0700 posing[30414:46580906] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 17:02:47.996741+0700 posing[30414:46580725] AIPOSE_PERF launch_first_paint ms=43 endpoint_source=cache-or-default
+2026-12-06 17:02:48.727036+0700 posing[30414:46580901] [connection] nw_endpoint_flow_failed_with_error [C1 2404:6800:4005:81a::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 17:02:48.727401+0700 posing[30414:46580903] [connection] nw_connection_get_connected_socket_block_invoke [C1] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 17:02:48.729883+0700 posing[30414:46580903] [Default] TCP Conn 0x60000331e300 Failed : error 0:50 [50]
+2026-12-06 17:02:48.982501+0700 posing[30414:46580903] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+2026-12-06 17:02:48.982895+0700 posing[30414:46580903] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+Test Suite 'Selected tests' started at 2026-12-06 17:02:49.173.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 17:02:49.173.
+Test Suite 'JobDetailOfflineTests' started at 2026-12-06 17:02:49.173.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAConnectivityFailureFallsBackToTheKeptGuide]' started.
+2026-12-06 17:02:49.216491+0700 posing[30414:46580725] AIPOSE_PERF endpoint_finalized source=default ms=1263
+Test Case '-[iosAppTests.JobDetailOfflineTests testAConnectivityFailureFallsBackToTheKeptGuide]' passed (0.089 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testAKeptGuideWithoutASkeletonIsNotShownOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAKeptGuideWithoutASkeletonIsNotShownOffline]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testAServerRefusalIsNotMaskedByTheKeptGuide]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAServerRefusalIsNotMaskedByTheKeptGuide]' passed (0.018 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testASuccessfulGuideIsKeptForOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testASuccessfulGuideIsKeptForOffline]' passed (0.013 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testATlsOrBadReplyFailureIsAnErrorNotOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testATlsOrBadReplyFailureIsAnErrorNotOffline]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testEveryConnectivityFailureCountsAsOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testEveryConnectivityFailureCountsAsOffline]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testOfflineWithNothingKeptSaysSoInsteadOfTheTransportError]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testOfflineWithNothingKeptSaysSoInsteadOfTheTransportError]' passed (0.010 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testOnlyAMissingConnectionCountsAsOfflineForImages]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testOnlyAMissingConnectionCountsAsOfflineForImages]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testRetryAfterReconnectingLoadsTheLiveGuide]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testRetryAfterReconnectingLoadsTheLiveGuide]' passed (0.012 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteClearsOnceTheOutlineLoads]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteClearsOnceTheOutlineLoads]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection]' started.
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/JobDetailOfflineTests.swift:293: error: -[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection] : XCTAssertTrue failed - Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/JobDetailOfflineTests.swift:293: error: -[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection] : XCTAssertTrue failed - responseError(reason: Kingfisher.KingfisherError.ResponseErrorReason.URLSessionError(error: Error Domain=NSURLErrorDomain Code=-1005 "(null)"))
+/Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosAppTests/Features/JobDetailOfflineTests.swift:293: error: -[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection] : XCTAssertTrue failed - cacheError(reason: Kingfisher.KingfisherError.CacheErrorReason.imageNotExisting(key: "k"))
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection]' failed (1.245 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteStaysHiddenForAnyOtherFailure]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteStaysHiddenForAnyOtherFailure]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading]' started.
+2026-12-06 17:02:50.632612+0700 posing[30414:46580906] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading]' passed (0.026 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheKeptGuideIsGoneAfterASessionChange]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheKeptGuideIsGoneAfterASessionChange]' passed (0.017 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderKeepsTheGuideAndMapsItAgainstTheEndpoint]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderKeepsTheGuideAndMapsItAgainstTheEndpoint]' passed (0.021 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderPassesTheServersRefusalThrough]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderPassesTheServersRefusalThrough]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderTakesTheEpochBeforeTheRequest]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderTakesTheEpochBeforeTheRequest]' passed (0.013 seconds).
+Test Suite 'JobDetailOfflineTests' failed at 2026-12-06 17:02:50.715.
+	 Executed 19 tests, with 3 failures (0 unexpected) in 1.532 (1.541) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 17:02:50.715.
+	 Executed 19 tests, with 3 failures (0 unexpected) in 1.532 (1.542) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 17:02:50.715.
+	 Executed 19 tests, with 3 failures (0 unexpected) in 1.532 (1.543) seconds
+2026-12-06 17:02:50.839139+0700 posing[30414:46580903] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796551372.727860 46580725 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 17:03:24.575 xcodebuild[30156:46578050] [MT] IDETestOperationsObserverDebug: 68.194 elapsed -- Testing started completed.
+2026-12-06 17:03:24.575 xcodebuild[30156:46578050] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 17:03:24.575 xcodebuild[30156:46578050] [MT] IDETestOperationsObserverDebug: 68.194 sec, +68.194 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_17-02-14-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
