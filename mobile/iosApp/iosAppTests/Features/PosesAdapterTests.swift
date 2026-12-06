@@ -919,6 +919,179 @@ final class PosesAdapterTests: XCTestCase {
     }
 }
 
+/// The account's saved ids behind the Explore detail's Save / Remove state (`PoseSavedIDsServing`).
+final class PoseSavedIDsAdapterTests: XCTestCase {
+    private static let baseURL = "https://api.example.com"
+
+    func testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity() async throws {
+        let remote = StubPoseRemote()
+        remote.savedItems = [
+            try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z"),
+            try stubPose("b", name: "B", uploadedAt: "2024-03-01T00:00:00Z"),
+        ]
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(ids, ["a", "b"])
+        XCTAssertEqual(remote.savedCallCount, 1)
+        XCTAssertEqual(remote.communityCallCount, 0)
+    }
+
+    func testSignedOutReadAsksNoAccountRoute() async throws {
+        let remote = StubPoseRemote()
+        remote.savedItems = [try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z")]
+        let adapter = PoseAPIServiceAdapter(
+            remote: remote,
+            baseURL: Self.baseURL,
+            filterState: PoseFilterState(),
+            hasSession: { false }
+        )
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertTrue(ids.isEmpty, "a guest's saves come from the device overlay, not the account")
+        XCTAssertEqual(remote.savedCallCount, 0, "no /api/me/saved without a session (it would be a 401)")
+    }
+
+    func testOfflineReadFallsBackToTheCachedSavedList() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let online = StubPoseRemote()
+        online.savedItems = [
+            try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z"),
+            try stubPose("b", name: "B", uploadedAt: "2024-03-01T00:00:00Z"),
+        ]
+        let savedFilter = PoseFilterState()
+        savedFilter.filter = .saved
+        let seeded = PoseAPIServiceAdapter(
+            remote: online,
+            baseURL: Self.baseURL,
+            filterState: savedFilter,
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+        _ = try await seeded.poses(query: nil)
+
+        let offline = StubPoseRemote()
+        offline.savedError = URLError(.notConnectedToInternet)
+        let adapter = PoseAPIServiceAdapter(
+            remote: offline,
+            baseURL: Self.baseURL,
+            filterState: PoseFilterState(),
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(ids, ["a", "b"], "the offline catalog still knows which poses the account saved")
+    }
+
+    func testReadStopsAtThePageCapAndKeepsWhatItRead() async throws {
+        let remote = PagedSavedRemote(total: 100_000) { page in
+            [try stubPose("p\(page)", name: "P\(page)", uploadedAt: "2024-03-02T00:00:00Z")]
+        }
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(remote.pagesRequested, PoseAPIServiceAdapter.savedIDsMaxPages, "a wrong total must not loop")
+        XCTAssertEqual(ids.count, PoseAPIServiceAdapter.savedIDsMaxPages, "the ids read before the cap are kept")
+    }
+
+    func testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore() async throws {
+        let remote = PagedSavedRemote(total: 5_000) { page in
+            page <= 2 ? [try stubPose("p\(page)", name: "P\(page)", uploadedAt: "2024-03-02T00:00:00Z")] : []
+        }
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let ids = try await adapter.savedPoseIDs()
+
+        XCTAssertEqual(ids, ["p1", "p2"])
+        XCTAssertEqual(remote.pagesRequested, 3, "the 0-row page is the last request")
+    }
+
+    func testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty() async throws {
+        let offline = StubPoseRemote()
+        offline.savedError = URLError(.notConnectedToInternet)
+        let adapter = PoseAPIServiceAdapter(remote: offline, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        do {
+            let ids = try await adapter.savedPoseIDs()
+            XCTFail("an unknown answer must not read as an empty list, got \(ids)")
+        } catch {
+            XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet)
+        }
+    }
+}
+
+/// Where the saved ids came from, so a cache answer is never taken for the server's.
+final class PoseSavedIDsSourceTests: XCTestCase {
+    private static let baseURL = "https://api.example.com"
+
+    func testServerAnswerIsNotMarkedAsCache() async throws {
+        let remote = StubPoseRemote()
+        remote.savedItems = [try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z")]
+        let adapter = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState())
+
+        let read = try await adapter.savedPoseIDsRead()
+
+        XCTAssertEqual(read, PoseSavedIDsRead(ids: ["a"], isFromCache: false))
+    }
+
+    func testOfflineCatalogAnswerIsMarkedAsCache() async throws {
+        let temp = try TempPoseDatabase()
+        defer { temp.cleanUp() }
+        let online = StubPoseRemote()
+        online.savedItems = [try stubPose("a", name: "A", uploadedAt: "2024-03-02T00:00:00Z")]
+        let savedFilter = PoseFilterState()
+        savedFilter.filter = .saved
+        let seeded = PoseAPIServiceAdapter(
+            remote: online,
+            baseURL: Self.baseURL,
+            filterState: savedFilter,
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+        _ = try await seeded.poses(query: nil)
+
+        let offline = StubPoseRemote()
+        offline.savedError = URLError(.notConnectedToInternet)
+        let adapter = PoseAPIServiceAdapter(
+            remote: offline,
+            baseURL: Self.baseURL,
+            filterState: PoseFilterState(),
+            cache: PoseCatalogCacheStore(repository: temp.repository, scheduler: ManualPoseRefreshScheduler())
+        )
+
+        let read = try await adapter.savedPoseIDsRead()
+
+        XCTAssertEqual(read, PoseSavedIDsRead(ids: ["a"], isFromCache: true))
+    }
+}
+
+/// Answers `/api/me/saved` page by page from a closure, so a test can shape the pages and a wrong `total`.
+private final class PagedSavedRemote: PoseRemoteFetching, @unchecked Sendable {
+    private let lock = NSLock()
+    private var requested = 0
+    private let total: Int
+    private let rows: @Sendable (Int) throws -> [CommunityPose]
+
+    init(total: Int, rows: @escaping @Sendable (Int) throws -> [CommunityPose]) {
+        self.total = total
+        self.rows = rows
+    }
+
+    var pagesRequested: Int { lock.withLock { requested } }
+
+    func fetchCommunity(page: Int, limit: Int, query: String?) async throws -> PoseRemotePage {
+        PoseRemotePage(poses: [], total: 0)
+    }
+
+    func fetchSaved(page: Int, limit: Int) async throws -> PoseRemotePage {
+        lock.withLock { requested += 1 }
+        return PoseRemotePage(poses: try rows(page), total: total)
+    }
+}
+
 private func stubPose(
     _ id: String,
     name: String,

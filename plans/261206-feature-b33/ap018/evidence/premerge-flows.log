@@ -1,0 +1,2381 @@
+traceability OK (92 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-ACC-021-email-signin-validation
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.account.row... COMPLETED
+Tap on id: signin.emailEntry... COMPLETED
+Assert that id: signin.password is visible... COMPLETED
+Tap on id: signin.submit... COMPLETED
+Assert that "Enter a valid email address, like name@example.com" is visible... COMPLETED
+Assert that "Enter your password" is visible... COMPLETED
+Assert that id: signin.error is not visible... COMPLETED
+Assert that id: signin.submit is visible... COMPLETED
+Assert that id: signin.email is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-ACC-022-email-signin-invalid-address
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.account.row... COMPLETED
+Tap on id: signin.emailEntry... COMPLETED
+Assert that id: signin.password is visible... COMPLETED
+Tap on id: signin.email... COMPLETED
+Input text maya@... COMPLETED
+Tap on id: signin.password... COMPLETED
+Input text correct horse battery... COMPLETED
+Tap on id: signin.submit... COMPLETED
+Assert that "Enter a valid email address, like name@example.com" is visible... COMPLETED
+Assert that "Enter your password" is not visible... COMPLETED
+Tap on id: signin.email... COMPLETED
+Erase text... COMPLETED
+Input text maya@example.com... COMPLETED
+Assert that "Enter a valid email address, like name@example.com" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-BRW-001-launch-catalogue
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: dock.library is visible... COMPLETED
+Assert that id: dock.explore is visible... COMPLETED
+Scroll vertically... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-BRW-004-search-empty
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Tap on id: poses.open-search... COMPLETED
+Tap on id: search.field... COMPLETED
+Input text zzqqxx... COMPLETED
+Assert that id: search-empty-banner is visible... COMPLETED
+Tap on id: search.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-001-use-pose-opens-camera
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Assert that id: camera.choosePose is visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-004-grid-and-picker
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Tap on id: camera.tools.grid... COMPLETED
+Tap on point (20%,45%)... COMPLETED
+Assert that id: camera.tools.flash is not visible... COMPLETED
+Assert that id: camera.choosePose is visible... COMPLETED
+Tap on id: camera.choosePose... COMPLETED
+Assert that id: posePicker.search is visible... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Tap on id: posePicker.close... COMPLETED
+Assert that id: posePicker.grid is not visible... COMPLETED
+Assert that id: camera.tools is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-009-camera-from-home-closes-to-home
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: camera.shutter is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-014-topbar-eye-and-title
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.close is visible... COMPLETED
+Assert that id: camera.tools is visible... COMPLETED
+Assert that id: camera.guideToggle, disabled is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Assert that id: camera.guideToggle, enabled is visible... COMPLETED
+Tap on id: camera.guideToggle... COMPLETED
+Assert that id: camera.guideAdjust is visible... COMPLETED
+Assert that id: camera.guideAdjust.showGuide is visible... COMPLETED
+Tap on id: camera.guideAdjust.showGuide at 90%,50%... COMPLETED
+Assert that id: camera.poseGuide is not visible... COMPLETED
+Tap on id: camera.guideAdjust.showGuide at 90%,50%... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Tap on id: camera.guideAdjust.done... COMPLETED
+Assert that id: camera.guideAdjust is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.choosePose is visible... COMPLETED
+Take screenshot topbar-pose-applied... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-022-picker-scope-chips
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.scope is visible... COMPLETED
+Assert that id: posePicker.scope.saved is visible... COMPLETED
+Assert that id: posePicker.scope.all is visible... COMPLETED
+Assert that ".*Saved poses.*" is visible... COMPLETED
+Assert that ".*All poses.*" is visible... COMPLETED
+Tap on id: posePicker.scope.saved... COMPLETED
+Assert that id: posePicker.search is visible... COMPLETED
+Assert that id: posePicker.close is visible... COMPLETED
+Take screenshot sheet-scopes... COMPLETED
+Tap on id: posePicker.scope.all... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Tap on id: posePicker.close... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-027-timer-and-ratio
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.timer is visible... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Tap on id: camera.tools.timer.3s... COMPLETED
+Assert that id: camera.tools.timer is visible... COMPLETED
+Tap on id: camera.tools.ratio.1x1... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Tap on id: camera.tools.ratio.9x16... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Tap on point (20%,45%)... COMPLETED
+Assert that id: camera.tools.timer is not visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/relaunch-keep-state.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/relaunch-keep-state.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.timer is visible... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-036-picker-sheet-opens-from-poses
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.sheet is visible... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Take screenshot sheet-cold-launch... COMPLETED
+Tap on id: posePicker.close... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that ".*Change pose.*" is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.sheet is visible... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Take screenshot sheet-with-pose-applied... COMPLETED
+Tap on id: posePicker.close... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-037-picker-pick-applies-and-closes
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.poseGuide is not visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.sheet is visible... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Assert that ".*Change pose.*" is visible... COMPLETED
+Take screenshot sheet-pose-applied... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-039-ratio-preview-frame
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio is visible... COMPLETED
+Assert that id: camera.tools.ratio.3x4 is visible... COMPLETED
+Assert that id: camera.tools.ratio.1x1 is visible... COMPLETED
+Assert that id: camera.tools.ratio.9x16 is visible... COMPLETED
+Take screenshot tools-popover-ratio-chips... COMPLETED
+Tap on id: camera.tools.ratio.1x1... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio is not visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Take screenshot camera-1x1... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio.9x16 is visible... COMPLETED
+Tap on id: camera.tools.ratio.9x16... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio is not visible... COMPLETED
+Take screenshot camera-9x16... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio.3x4 is visible... COMPLETED
+Tap on id: camera.tools.ratio.3x4... COMPLETED
+Tap on id: camera.tools... COMPLETED
+Assert that id: camera.tools.ratio is not visible... COMPLETED
+Take screenshot camera-3x4... COMPLETED
+Assert that id: camera.choosePose is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-DET-001-open-detail
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-DET-007-camera-back-returns-to-detail
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Assert that "${maestro.copiedText}", id: camera.poseGuide is visible... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that "${maestro.copiedText}", id: poseDetail.title is visible... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that id: poses.open-search is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-DET-008-try-pose-visible-without-scroll
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.back is visible... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-001-consent-cancel
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Run ../subflows/ext-add-pose-form.yaml...
+  Run ext-open-add-pose.yaml...
+    Tap on id: dock.create... COMPLETED
+    Assert that id: create.choosePhoto is visible... COMPLETED
+    Tap on id: create.choosePhoto... COMPLETED
+    Assert that "Photo,.*" is visible... COMPLETED
+    Tap on "Photo,.*"... COMPLETED
+    Assert that (Optional) "Change photo" is visible... WARNED
+    Run flow when "Change photo" is not visible...
+      Assert that id: addPose.photoPicker is visible... COMPLETED
+      Tap on id: addPose.photoPicker... COMPLETED
+      Assert that "Photo,.*" is visible... COMPLETED
+      Tap on "Photo,.*"... COMPLETED
+      Assert that "Change photo" is visible... COMPLETED
+    Run flow when "Change photo" is not visible... COMPLETED
+  Run ext-open-add-pose.yaml... COMPLETED
+  Tap on id: addPose.tagsField... COMPLETED
+  Input text standing... COMPLETED
+  Assert that id: addPose.nameField is visible... COMPLETED
+  Tap on id: addPose.nameField... COMPLETED
+  Assert that id: addPose.tag.standing is visible... COMPLETED
+  Input text ${POSE_NAME}... COMPLETED
+  Scroll vertically... COMPLETED
+  Scroll vertically... COMPLETED
+Run ../subflows/ext-add-pose-form.yaml... COMPLETED
+Run flow when id: addPose.consent.message is not visible...
+  Tap on id: addPose.submitButton... COMPLETED
+Run flow when id: addPose.consent.message is not visible... COMPLETED
+Assert that id: addPose.consent.message is visible... COMPLETED
+Assert that ".*saved privately to your account until you delete your account.*", id: addPose.consent.message is visible... COMPLETED
+Assert that id: addPose.consent.allowButton is visible... COMPLETED
+Assert that id: addPose.consent.cancelButton is visible... COMPLETED
+Tap on id: addPose.consent.cancelButton... COMPLETED
+Assert that id: addPose.consent.message is not visible... COMPLETED
+Assert that "QA consent cancel", id: addPose.nameField is visible... COMPLETED
+Assert that "Change photo" is visible... COMPLETED
+Assert that "Add pose", id: addPose.title is visible... COMPLETED
+Run flow when id: addPose.consent.message is not visible...
+  Tap on id: addPose.submitButton... COMPLETED
+Run flow when id: addPose.consent.message is not visible... COMPLETED
+Assert that id: addPose.consent.message is visible... COMPLETED
+Tap on id: addPose.consent.cancelButton... COMPLETED
+Assert that id: addPose.title is visible... COMPLETED
+Tap on id: addPose.cancelButton... COMPLETED
+Assert that id: dock.library is visible... COMPLETED
+Tap on id: dock.library... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobs.tab.processing is visible... COMPLETED
+Assert that ".*QA consent cancel.*" is not visible... COMPLETED
+Tap on id: jobs.tab.finish... COMPLETED
+Assert that ".*QA consent cancel.*" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-003-extract-flag-off
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses.add-pose is not visible... COMPLETED
+Assert that id: poses.more is visible... COMPLETED
+Tap on id: poses.more... COMPLETED
+Assert that id: poses.menu.settings is visible... COMPLETED
+Run flow when id: poses.jobs is visible...
+Run flow when id: poses.jobs is visible... SKIPPED
+Assert that id: jobs.tab.processing is not visible... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: dock.create is not visible... COMPLETED
+Tap on id: dock.library... COMPLETED
+Assert that id: library.segment.shots is visible... COMPLETED
+Assert that id: library.segment.saved is visible... COMPLETED
+Assert that id: library.segment.created is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-005-add-pose-form-validation
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Run ../subflows/ext-open-add-pose.yaml...
+  Tap on id: dock.create... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: create.choosePhoto... COMPLETED
+  Assert that "Photo,.*" is visible... COMPLETED
+  Tap on "Photo,.*"... COMPLETED
+  Assert that (Optional) "Change photo" is visible... COMPLETED
+  Run flow when "Change photo" is not visible...
+  Run flow when "Change photo" is not visible... SKIPPED
+Run ../subflows/ext-open-add-pose.yaml... COMPLETED
+Assert that id: addPose.submitHint is not visible... COMPLETED
+Assert that id: addPose.tagsField is visible... COMPLETED
+Tap on id: addPose.tagsField... COMPLETED
+Input text standing,... COMPLETED
+Assert that id: addPose.tag.standing is visible... COMPLETED
+Input text indoor... COMPLETED
+Assert that id: addPose.nameField is visible... COMPLETED
+Tap on id: addPose.nameField... COMPLETED
+Assert that id: addPose.tag.indoor is visible... COMPLETED
+Input text QA tag chips pose... COMPLETED
+Assert that id: addPose.descriptionCounter is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-008-incomplete-submit
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Tap on id: dock.create... COMPLETED
+Assert that id: create.choosePhoto is visible... COMPLETED
+Tap on id: create.choosePhoto... COMPLETED
+Assert that "Cancel" is visible... COMPLETED
+Tap on "Cancel"... COMPLETED
+Assert that id: addPose.submitButton is visible... COMPLETED
+Assert that id: addPose.submitHint is visible... COMPLETED
+Assert that "Choose a photo to continue." is visible... COMPLETED
+Tap on id: addPose.submitButton... COMPLETED
+Assert that "Cancel" is visible... COMPLETED
+Assert that id: addPose.consent.message is not visible... COMPLETED
+Tap on "Cancel"... COMPLETED
+Assert that id: addPose.submitButton is visible... COMPLETED
+Assert that id: addPose.submitHint is visible... COMPLETED
+Assert that id: addPose.consent.message is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-010-create-no-offline-banner
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: create.choosePhoto is visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.more is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: create.choosePhoto is visible... COMPLETED
+Assert that (Optional) id: create.offlineBanner is visible... WARNED
+
+
+ Warning: Assertion is false: id: create.offlineBanner is visible
+Assert that id: create.offlineBanner is not visible... COMPLETED
+Take screenshot TC-EXT-010-create-online... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-GAL-001-empty-gallery
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Tap on id: dock.library... COMPLETED
+Tap on id: library.segment.shots... COMPLETED
+Assert that id: gallery.empty.openCamera is visible... COMPLETED
+Tap on id: gallery.empty.openCameraButton... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-GAL-010-filter-empty-state
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Tap on id: dock.library... COMPLETED
+Tap on id: library.segment.shots... COMPLETED
+Assert that id: gallery.filter.all is visible... COMPLETED
+Assert that id: gallery.empty.openCamera is visible... COMPLETED
+Assert that id: gallery.empty.openCameraButton is visible... COMPLETED
+Tap on id: gallery.filter.starred... COMPLETED
+Assert that id: gallery.empty.filter is visible... COMPLETED
+Assert that id: gallery.empty.openCamera is not visible... COMPLETED
+Tap on id: gallery.filter.all... COMPLETED
+Assert that id: gallery.empty.openCamera is visible... COMPLETED
+Assert that id: gallery.empty.openCameraButton is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-001-community-opened-offline
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.originalPhoto is visible... COMPLETED
+Tap on id: camera.originalPhoto... COMPLETED
+Assert that id: camera.reference.viewer is visible... COMPLETED
+Tap on id: camera.reference.close... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that id: poseDetail.title is visible... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that id: poseDetail.offlineNote is not visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.guide.offline is not visible... COMPLETED
+Assert that id: camera.originalPhoto is visible... COMPLETED
+Tap on id: camera.originalPhoto... COMPLETED
+Assert that id: camera.reference.viewer is visible... COMPLETED
+Assert that id: camera.reference.offline is not visible... COMPLETED
+Assert that "Couldn't load the original photo" is not visible... COMPLETED
+Tap on id: camera.reference.skeleton... COMPLETED
+Assert that id: camera.reference.offline is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-002-community-unopened-offline
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES})... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.offlineNote is visible... COMPLETED
+Assert that "Available when you're back online." is visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.guide.offline is visible... COMPLETED
+Assert that "Available when you're back online." is visible... COMPLETED
+Tap on id: camera.originalPhoto... COMPLETED
+Assert that id: camera.reference.offline is visible... COMPLETED
+Assert that "Check your connection" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-003-created-list-offline
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobs.offline.banner is visible... COMPLETED
+Assert that "You're offline. Showing poses saved on this device." is visible... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Assert that "Nothing finished yet" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-004-created-detail-offline
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Tap on id: jobRow.viewPose\..*... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Tap on id: jobRow.viewPose\..*... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that "Couldn't load this pose" is not visible... COMPLETED
+Assert that id: poseDetail.offlineNote is not visible... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.guide.offline is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-OFF-010-created-never-opened-offline
+Run ../subflows/ext-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=NO})... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-launch.yaml... COMPLETED
+Run ../subflows/ext-sign-in.yaml...
+  Assert that id: poses.more is visible... COMPLETED
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Assert that id: signin.submit is visible... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Assert that "Delete account" is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/ext-sign-in.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Run ../subflows/offline-relaunch.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPoseOfflineFixture=YES})... COMPLETED
+  Tap on id: dock.explore... COMPLETED
+Run ../subflows/offline-relaunch.yaml... COMPLETED
+Tap on "Library"... COMPLETED
+Assert that id: library.segment.created is visible... COMPLETED
+Tap on id: library.segment.created... COMPLETED
+Assert that id: jobRow.viewPose\..* is visible... COMPLETED
+Tap on id: jobRow.viewPose\..*... COMPLETED
+Assert that id: jobPoseDetail.retry is visible... COMPLETED
+Assert that "You're offline" is visible... COMPLETED
+Assert that "Available when you're back online." is visible... COMPLETED
+Assert that "Try again" is visible... COMPLETED
+Assert that "Couldn't load this pose" is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-001-capture-gated
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.close is visible... COMPLETED
+Assert that "Turn any photo into a pose skeleton" is visible... COMPLETED
+Assert that "20 new poses every month" is visible... COMPLETED
+Assert that "Camera stays free" is visible... COMPLETED
+Assert that id: paywall.plan.annual is visible... COMPLETED
+Assert that id: paywall.plan.monthly is visible... COMPLETED
+Assert that ".*Renews automatically until you cancel in Apple ID settings.*", id: paywall.disclosure.autoRenew is visible... COMPLETED
+Assert that ".*Already Premium\? Sign in.*", id: paywall.account.signin is visible... COMPLETED
+Assert that ".*Sign in to (subscribe|purchase).*" is not visible... COMPLETED
+Assert that ".*Sign in first.*" is not visible... COMPLETED
+Assert that id: paywall.restore is visible... COMPLETED
+Assert that id: paywall.terms is visible... COMPLETED
+Assert that id: paywall.privacy is visible... COMPLETED
+Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-002-capture-ungated
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Tap on id: camera.shutter... COMPLETED
+Assert that id: paywall.close is not visible... COMPLETED
+Assert that id: paywall.cta is not visible... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/launch-paywall.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=${PAYWALL}, AIPoseAccountsEnabled=YES, AIPosePurchasesConfigured=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-paywall.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Assert that id: settings.premium.row is not visible... COMPLETED
+Assert that id: paywall.cta is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-022-clean-launch-opens-poses
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: dock.camera is visible... COMPLETED
+Assert that id: gate.root is not visible... COMPLETED
+Assert that id: signin.apple is not visible... COMPLETED
+Assert that id: signin.emailEntry is not visible... COMPLETED
+Assert that "Sign in to continue\." is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-023-signout-stays-in-app
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: gate.root is not visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.account.signin is visible... COMPLETED
+Assert that id: paywall.restore is visible... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml...
+  Assert that id: paywall.cta is visible... COMPLETED
+  Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED
+  Assert that id: paywall.plan.annual is visible... COMPLETED
+  Scrolling DOWN until id: paywall.plan.monthly is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible...
+    Assert that ".*not selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Tap on id: paywall.plan.monthly... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible...
+    Assert that ".*not selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Tap on id: paywall.cta... COMPLETED
+  Assert that "Test valid purchase" is visible... COMPLETED
+  Tap on "Test valid purchase"... COMPLETED
+  Assert that "Test valid purchase" is not visible... COMPLETED
+  Run flow when id: postpurchase.invite is visible...
+    Tap on id: postpurchase.invite.notnow... COMPLETED
+  Run flow when id: postpurchase.invite is visible... COMPLETED
+  Run flow when id: paywall.close is visible...
+  Run flow when id: paywall.close is visible... SKIPPED
+  Assert that id: paywall.close is not visible... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml... COMPLETED
+Assert that "Active", id: settings.premium.status is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-024-guest-purchase-invite-once
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.cta is visible... COMPLETED
+Assert that id: paywall.account.signin is visible... COMPLETED
+Tap on id: paywall.cta... COMPLETED
+Assert that "Test valid purchase" is visible... COMPLETED
+Tap on "Test valid purchase"... COMPLETED
+Assert that id: postpurchase.invite is visible... COMPLETED
+Assert that "Create an account to use Premium on your other devices." is visible... COMPLETED
+Assert that "Create account or sign in", id: postpurchase.invite.create is visible... COMPLETED
+Assert that "Not now", id: postpurchase.invite.notnow is visible... COMPLETED
+Tap on id: postpurchase.invite.notnow... COMPLETED
+Assert that id: settings.premium.row is visible... COMPLETED
+Assert that id: postpurchase.invite is not visible... COMPLETED
+Tap on id: settings.premium.row... COMPLETED
+Assert that id: paywall.restore is visible... COMPLETED
+Tap on id: paywall.restore... COMPLETED
+Assert that id: postpurchase.invite is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-025-already-premium-sign-in
+E2E_EMAIL / E2E_PASSWORD missing - this flow needs account A... COMPLETED
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/pay-ensure-premium.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that (Optional) "Active", id: settings.premium.status is visible... WARNED
+  Run flow when "Active", id: settings.premium.status is not visible...
+    Tap on id: settings.premium.row... COMPLETED
+    Run pay-buy-monthly.yaml...
+      Assert that id: paywall.cta is visible... COMPLETED
+      Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED
+      Assert that id: paywall.plan.annual is visible... COMPLETED
+      Scrolling DOWN until id: paywall.plan.monthly is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+      Run flow when ".*selected.*", id: paywall.plan.annual is visible...
+        Assert that ".*not selected.*", id: paywall.plan.monthly is visible... COMPLETED
+      Run flow when ".*selected.*", id: paywall.plan.annual is visible... COMPLETED
+      Tap on id: paywall.plan.monthly... COMPLETED
+      Run flow when ".*selected.*", id: paywall.plan.monthly is visible...
+        Assert that ".*not selected.*", id: paywall.plan.annual is visible... COMPLETED
+      Run flow when ".*selected.*", id: paywall.plan.monthly is visible... COMPLETED
+      Tap on id: paywall.cta... COMPLETED
+      Assert that "Test valid purchase" is visible... COMPLETED
+      Tap on "Test valid purchase"... COMPLETED
+      Assert that "Test valid purchase" is not visible... COMPLETED
+      Run flow when id: postpurchase.invite is visible...
+      Run flow when id: postpurchase.invite is visible... SKIPPED
+      Run flow when id: paywall.close is visible...
+        Tap on id: paywall.close... COMPLETED
+      Run flow when id: paywall.close is visible... COMPLETED
+      Assert that id: paywall.close is not visible... COMPLETED
+    Run pay-buy-monthly.yaml... COMPLETED
+  Run flow when "Active", id: settings.premium.status is not visible... COMPLETED
+  Assert that "Active", id: settings.premium.status is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-ensure-premium.yaml... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Assert that id: paywall.account.signin is visible... COMPLETED
+Tap on id: paywall.account.signin... COMPLETED
+Assert that id: signin.emailEntry is visible... COMPLETED
+Tap on id: signin.emailEntry... COMPLETED
+Assert that id: signin.email is visible... COMPLETED
+Tap on id: signin.email... COMPLETED
+Input text ${E2E_EMAIL}... COMPLETED
+Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Tap on id: signin.password... COMPLETED
+Input text ${E2E_PASSWORD}... COMPLETED
+Tap on id: signin.submit... COMPLETED
+Assert that id: paywall.status is visible... COMPLETED
+Assert that ".*Premium access confirmed.*" is visible... COMPLETED
+Tap on id: paywall.close... COMPLETED
+Assert that "Active", id: settings.premium.status is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-026-guest-purchase-settings-active
+Run ../subflows/pay-launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPosePaywallEnabled=YES, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-launch.yaml... COMPLETED
+Run ../subflows/open-paywall-settings.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.premium.row is visible... COMPLETED
+  Tap on id: settings.premium.row... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/open-paywall-settings.yaml... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml...
+  Assert that id: paywall.cta is visible... COMPLETED
+  Assert that ".*Continue.*", id: paywall.cta is visible... COMPLETED
+  Assert that id: paywall.plan.annual is visible... COMPLETED
+  Scrolling DOWN until id: paywall.plan.monthly is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible...
+    Assert that ".*not selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Tap on id: paywall.plan.monthly... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible...
+    Assert that ".*not selected.*", id: paywall.plan.annual is visible... COMPLETED
+  Run flow when ".*selected.*", id: paywall.plan.monthly is visible... COMPLETED
+  Tap on id: paywall.cta... COMPLETED
+  Assert that "Test valid purchase" is visible... COMPLETED
+  Tap on "Test valid purchase"... COMPLETED
+  Assert that "Test valid purchase" is not visible... COMPLETED
+  Run flow when id: postpurchase.invite is visible...
+    Tap on id: postpurchase.invite.notnow... COMPLETED
+  Run flow when id: postpurchase.invite is visible... COMPLETED
+  Run flow when id: paywall.close is visible...
+  Run flow when id: paywall.close is visible... SKIPPED
+  Assert that id: paywall.close is not visible... COMPLETED
+Run ../subflows/pay-buy-monthly.yaml... COMPLETED
+Assert that "Active", id: settings.premium.status is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-PAY-030-create-pose-paywall
+E2E_EMAIL_B / E2E_PASSWORD_B missing - this flow needs the never-entitled account... COMPLETED
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=true, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=YES})... COMPLETED
+Assert that id: create.choosePhoto is visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.more is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/pay-create-pose-paywall.yaml...
+  Tap on id: dock.create... COMPLETED
+  Assert that id: create.choosePhoto is visible... COMPLETED
+  Tap on id: create.choosePhoto... COMPLETED
+  Assert that "Photo,.*" is visible... COMPLETED
+  Tap on "Photo,.*"... COMPLETED
+  Assert that (Optional) "Change photo" is visible... COMPLETED
+  Run flow when "Change photo" is not visible...
+  Run flow when "Change photo" is not visible... SKIPPED
+  Tap on id: addPose.nameField... COMPLETED
+  Input text Draft kept... COMPLETED
+  Tap on id: addPose.title... COMPLETED
+  Assert that id: premium.tag is visible... COMPLETED
+  Tap on id: addPose.submitButton... COMPLETED
+  Assert that id: paywall.close is visible... COMPLETED
+  Assert that id: paywall.cta is visible... COMPLETED
+Run ../subflows/pay-create-pose-paywall.yaml... COMPLETED
+Take screenshot TC-PAY-030-paywall... COMPLETED
+Tap on id: paywall.close... COMPLETED
+Assert that id: addPose.submitButton is visible... COMPLETED
+Assert that "Draft kept" is visible... COMPLETED
+Assert that "Change photo" is visible... COMPLETED
+Assert that id: addPose.stageStatus is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-001-saved-signed-out
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-002-saved-list-loaded
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-003-unsave-removes
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)...
+  Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+  Wait for animation to end... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-004-empty-browse
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Repeat 10 times...
+  Tap on (Optional) "Remove from saved"... WARNED
+Repeat 10 times... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that "No saved poses yet" is visible... COMPLETED
+Assert that id: saved.retry is not visible... COMPLETED
+Tap on id: saved.browseCommunity... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-010-unsave-undo
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Copy text from element with id: poses.first-card... COMPLETED
+Run ${output.unsaveT0 = Date.now()}... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.snackbar is visible... COMPLETED
+Run ${console.log("SNACKBAR_LATENCY_MS=" + (Date.now() - output.unsaveT0))}... COMPLETED
+Assert that "${maestro.copiedText}", Below id: saved.back is not visible... COMPLETED
+Tap on id: saved.snackbar.undo... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that "${maestro.copiedText}", id: poses.first-card is visible... COMPLETED
+Assert that id: saved.snackbar.undo is not visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved.retry is not visible... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.snackbar is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that "${maestro.copiedText}", Below id: saved.back is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-012-back-to-settings
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved.back is visible... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: saved.signIn is not visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Assert that id: saved.back is not visible... COMPLETED
+run.sh: skipping flows/TC-SAV-013-ax3-dark.yaml (manual-ax, set RUN_MANUAL_AX=1 after the manual simulator setup)
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-017-guest-save-unsave
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Assert that id: paywall\..* is not visible... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Take screenshot guest-saved-list... COMPLETED
+Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-018-guest-save-accounts-off
+Run ../subflows/launch-accounts-off.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=NO})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-off.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Take screenshot guest-saved-accounts-off... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-019-signin-merges-guest
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Repeat 10 times...
+  Tap on (Optional) "Remove from saved"... COMPLETED
+Repeat 10 times... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.browseCommunity... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameB = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses\.card\..*, Index: 0... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameC = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses\.card\..*, Index: 1... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Run ${output.nameA = maestro.copiedText}... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is not visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Tap on id: poses\.card\..*, Index: 1... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Run flow when "Save pose" is visible...
+  Tap on id: poseDetail.saveButton... COMPLETED
+Run flow when "Save pose" is visible... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC} is visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA}, Index: 1 is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB}, Index: 1 is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameC}, Index: 1 is not visible... COMPLETED
+Take screenshot merged-account-saved... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameA} is not visible... COMPLETED
+Assert that id: saved.unsave.${output.nameB} is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-023-signout-hides-account-saved
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: dock.explore... COMPLETED
+Run ../subflows/sign-out.yaml...
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Assert that id: settings.account.row is visible... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Assert that id: account.signout is visible... COMPLETED
+  Tap on id: account.signout... COMPLETED
+  Assert that id: signin.emailEntry is visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/sign-out.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: poses.first-card is not visible... COMPLETED
+Take screenshot signed-out-saved-empty... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-030-guest-camera-picker-saved
+Run ../subflows/launch-accounts-off.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=NO})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-off.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.poseGuide is not visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.scope.saved is visible... COMPLETED
+Tap on id: posePicker.scope.saved... COMPLETED
+Assert that id: posePicker\.row\..* is visible... COMPLETED
+Assert that id: posePicker.saved.signIn is not visible... COMPLETED
+Take screenshot guest-picker-saved... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: posePicker.sheet is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-031-saved-detail-back-keeps-list
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Assert that id: poses\.card\..* is not visible... COMPLETED
+Take screenshot saved-after-detail-back... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-033-saved-detail-back-then-leave
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/saved-seed.yaml...
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses\.card\..* is visible... COMPLETED
+  Tap on id: poses\.card\..*, Index: 0... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+    Assert that "Remove from saved" is visible... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/saved-seed.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses\.card\..* is visible... COMPLETED
+Assert that id: poses.filter.community is visible... COMPLETED
+Assert that id: poses.filter.saved is not visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Take screenshot explore-after-saved-detour... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-034-unsave-from-detail-then-back
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-library-saved.yaml...
+  Assert that id: dock.library is visible... COMPLETED
+  Tap on id: dock.library... COMPLETED
+  Assert that id: library.segment.saved is visible... COMPLETED
+  Tap on id: library.segment.saved... COMPLETED
+Run ../subflows/open-library-saved.yaml... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Assert that id: library.segment.saved, selected is visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Assert that id: poses\.card\..* is not visible... COMPLETED
+Take screenshot saved-empty-after-unsave-in-detail... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-035-explore-detail-saved
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: poses.first-card is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that id: poseDetail.saveButton is visible... COMPLETED
+Assert that "Remove from saved" is visible... FAILED
+
+Assertion is false: "Remove from saved" is visible
+
+Assertion '"Remove from saved" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/Users/phamnhuphong/.maestro/tests/2026-12-07_023337
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                │
+│   Debug tests faster by easy access to test recordings, maestro logs, screenshots, and more.   │
+│                                                                                                │
+│   Run your flows on Maestro Cloud:                                                             │
+│   maestro cloud app_file flows_folder/                                                         │
+│                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SAV-042-saved-last-unsave-then-leave
+E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved.back is visible... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)...
+  Tap on id: saved\.unsave\..*, Index: 0... COMPLETED
+  Wait for animation to end... COMPLETED
+Repeat while id: saved.browseCommunity is not visible (up to 8 times)... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Tap on id: settings.saved.row... COMPLETED
+Assert that id: saved\.unsave\..* is visible... COMPLETED
+Tap on id: poses.first-card... COMPLETED
+Assert that "Remove from saved" is visible... COMPLETED
+Assert that (Optional) "dwell-on-detail-never-shown" is visible... WARNED
+
+
+ Warning: Assertion is false: "dwell-on-detail-never-shown" is visible
+Tap on id: poseDetail.saveButton... COMPLETED
+Assert that "Save pose" is visible... COMPLETED
+Tap on id: poseDetail.back... COMPLETED
+Assert that id: saved.browseCommunity is visible... COMPLETED
+Tap on id: saved.back... COMPLETED
+Assert that id: settings.back is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses\.card\..* is visible... COMPLETED
+Assert that id: poses.filter.community is visible... COMPLETED
+Assert that id: poses.filter.saved is not visible... COMPLETED
+Assert that id: saved.browseCommunity is not visible... COMPLETED
+Assert that id: saved\.unsave\..* is not visible... COMPLETED
+Take screenshot explore-after-last-unsave... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Assert that id: poseDetail.saveButton is visible... COMPLETED
+  Run flow when "Save pose" is visible...
+    Tap on id: poseDetail.saveButton... COMPLETED
+  Run flow when "Save pose" is visible... COMPLETED
+  Assert that "Remove from saved" is visible... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on id: poseDetail.back... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/guest-save-first-pose.yaml... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-001-settings-about
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that id: settings.title is visible... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Assert that id: settings.appearance.system is visible... COMPLETED
+Scrolling DOWN until id: settings.about is visible with speed 40, visibility percentage 60%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that id: settings.about is visible... COMPLETED
+Tap on id: settings.about... COMPLETED
+Assert that id: about.title is visible... COMPLETED
+Tap on id: about.close... COMPLETED
+Assert that id: about.title is not visible... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Tap on id: settings.back... COMPLETED
+Assert that id: poses.more is visible... COMPLETED
+Assert that id: settings.saved.row is not visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-005-settings-hub-signed-in
+Run ../subflows/launch-accounts-on.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch-accounts-on.yaml... COMPLETED
+Run ../subflows/pay-sign-in.yaml...
+  E2E_EMAIL is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  E2E_PASSWORD is unset — run with -e E2E_EMAIL=... -e E2E_PASSWORD=...... COMPLETED
+  Run open-settings.yaml...
+    Tap on id: poses.more... COMPLETED
+    Assert that id: poses.menu.settings is visible... COMPLETED
+    Tap on id: poses.menu.settings... COMPLETED
+  Run open-settings.yaml... COMPLETED
+  Tap on id: settings.account.row... COMPLETED
+  Scrolling DOWN until id: signin.emailEntry is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.emailEntry... COMPLETED
+  Assert that id: signin.email is visible... COMPLETED
+  Tap on id: signin.email... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Scrolling DOWN until id: signin.password is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+  Tap on id: signin.password... COMPLETED
+  Assert that id: signin.password is visible... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Tap on id: signin.submit... COMPLETED
+  Run flow when id: signin.password.error is visible...
+  Run flow when id: signin.password.error is visible... SKIPPED
+  Scrolling DOWN until "Delete account" is visible with speed 40, visibility percentage 100%, timeout 60000 ms, with centering disabled... COMPLETED
+  Assert that id: signin.emailEntry is not visible... COMPLETED
+  Tap on "Back"... COMPLETED
+  Tap on "Back"... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/pay-sign-in.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that id: settings.accountCard is visible... COMPLETED
+Assert that id: settings.account.row is visible... COMPLETED
+Assert that id: settings.signIn.card is not visible... COMPLETED
+Assert that id: settings.saved.row, Below id: settings.accountCard is visible... COMPLETED
+Assert that id: settings.appearance.system, Below id: settings.saved.row is visible... COMPLETED
+Scrolling DOWN until id: settings.about is visible with speed 40, visibility percentage 60%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that id: settings.replayOnboarding is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-006-settings-hub-signed-out
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=YES})... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Assert that id: settings.signIn.card is visible... COMPLETED
+Assert that id: settings.accountCard is not visible... COMPLETED
+Assert that id: settings.account.row is visible... COMPLETED
+Assert that id: settings.saved.row is visible... COMPLETED
+Assert that id: settings.premium.row is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-007-appearance-persists
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Scrolling DOWN until id: settings.appearance.system is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "Selected", id: settings.appearance.system is visible... COMPLETED
+Tap on id: settings.appearance.dark... COMPLETED
+Assert that "Selected", id: settings.appearance.dark is visible... COMPLETED
+Assert that "Not selected", id: settings.appearance.system is visible... COMPLETED
+Run ../subflows/relaunch-keep-state.yaml...
+  Launch app "${APP_ID}" (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/relaunch-keep-state.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Assert that "Selected", id: settings.appearance.dark is visible... COMPLETED
+Assert that "Not selected", id: settings.appearance.light is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-008-appearance-caption
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Scrolling DOWN until id: settings.appearance.system is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on id: settings.appearance.system... COMPLETED
+Assert that "System follows your iPhone setting." is visible... COMPLETED
+Tap on id: settings.appearance.dark... COMPLETED
+Assert that "System follows your iPhone setting." is not visible... COMPLETED
+Tap on id: settings.appearance.system... COMPLETED
+Assert that "System follows your iPhone setting." is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-012-premium-status-paywall
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES, AIPosePaywallEnabled=YES})... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Tap on id: poses.more... COMPLETED
+Tap on id: poses.menu.settings... COMPLETED
+Assert that "Not subscribed", id: settings.premium.status is visible... COMPLETED
+Tap on id: settings.premium.row... COMPLETED
+Assert that id: paywall.close is visible... COMPLETED
+Tap on id: paywall.close... COMPLETED
+Assert that id: settings.premium.row is visible... COMPLETED
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-SET-013-about-sheet
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-settings.yaml...
+  Tap on id: poses.more... COMPLETED
+  Assert that id: poses.menu.settings is visible... COMPLETED
+  Tap on id: poses.menu.settings... COMPLETED
+Run ../subflows/open-settings.yaml... COMPLETED
+Scrolling DOWN until id: settings.about is visible with speed 40, visibility percentage 60%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on id: settings.about... COMPLETED
+Assert that id: about.version is visible... COMPLETED
+Assert that id: about.terms is visible... COMPLETED
+Assert that id: about.privacy is visible... COMPLETED
+Assert that id: about.licences is visible... COMPLETED
+Assert that id: about.contact is not visible... COMPLETED
+Tap on id: about.close... COMPLETED
+Assert that id: about.version is not visible... COMPLETED
+Assert that id: settings.about is visible... COMPLETED

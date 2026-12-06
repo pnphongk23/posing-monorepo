@@ -674,6 +674,11 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
 
     // MARK: memory
 
+    /// The offline Saved catalog's rows, straight from the database; `nil` when none are stored.
+    func cachedSavedPoses(baseURL: String) async -> [NativePose]? {
+        await databasePoses(for: PoseCacheKey(route: .saved, query: nil), baseURL: baseURL)
+    }
+
     private func memoryEntry(for key: PoseCacheKey) -> Entry? {
         lock.withLocked { memory[key] }
     }
@@ -937,6 +942,38 @@ private final class PosePageLimitProbe: @unchecked Sendable {
 
     func record(consumed: Int) {
         lock.withLocked { storedConsumed = consumed }
+    }
+}
+
+extension PoseAPIServiceAdapter: PoseSavedIDsServing {
+    static let savedIDsPageLimit = 100
+    static let savedIDsMaxPages = 10
+
+    /// Pages `/api/me/saved` until `total` is covered, at most `savedIDsMaxPages` pages. A page with no
+    /// rows ends the read too, so a wrong `total` cannot loop. Past the cap the ids read so far are kept.
+    /// A failed read answers from the offline Saved catalog when it holds rows; with none the error
+    /// propagates, because an unknown answer must never read as "nothing saved".
+    func savedPoseIDs() async throws -> Set<String> {
+        try await savedPoseIDsRead().ids
+    }
+
+    /// `isFromCache` marks ids taken from the offline Saved catalog, which may be incomplete.
+    func savedPoseIDsRead() async throws -> PoseSavedIDsRead {
+        guard await hasSession() else { return PoseSavedIDsRead(ids: [], isFromCache: false) }
+        var ids = Set<String>()
+        do {
+            for page in 1...Self.savedIDsMaxPages {
+                let data = try await remote.fetchSaved(page: page, limit: Self.savedIDsPageLimit)
+                ids.formUnion(data.poses.map(\.id))
+                if data.poses.isEmpty || page * Self.savedIDsPageLimit >= data.total { break }
+            }
+            return PoseSavedIDsRead(ids: ids, isFromCache: false)
+        } catch {
+            if let cached = await cache?.cachedSavedPoses(baseURL: baseURL) {
+                return PoseSavedIDsRead(ids: Set(cached.map(\.id)), isFromCache: true)
+            }
+            throw error
+        }
     }
 }
 
