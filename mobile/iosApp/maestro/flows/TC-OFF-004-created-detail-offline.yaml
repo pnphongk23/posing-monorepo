@@ -43,6 +43,8 @@ tags: [TC-OFF-004, p0, e2e]
       id: "poseDetail.use"
     timeout: 20000
 - assertNotVisible: "Couldn't load this pose"
+- assertNotVisible:
+    id: "poseDetail.offlineNote"
 - tapOn:
     id: "poseDetail.use"
 - extendedWaitUntil:

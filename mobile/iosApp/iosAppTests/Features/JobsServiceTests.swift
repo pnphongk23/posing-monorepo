@@ -1101,6 +1101,54 @@ final class JobsServiceTests: XCTestCase {
         XCTAssertEqual(kept.first?.thumbnailUrl, "https://example.com/thumb.jpg")
     }
 
+    func testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = createdBucket(temp)
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        let writing = expectation(description: "the first refresh reached its catalogue write")
+        store.setBeforeAccountScopedWriteForTesting {
+            writing.fulfill()
+            for await _ in gate { break }
+        }
+        answerWithJobList()
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
+
+        let first = Task { await service.refresh() }
+        await fulfillment(of: [writing], timeout: 5)
+        XCTAssertEqual(service.loadState, .loaded, "the list is on screen before the catalogue write finishes")
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        await service.refresh()
+        let stateWhileTheWriteIsStillHeld = service.loadState
+        release.yield()
+        await first.value
+
+        XCTAssertEqual(stateWhileTheWriteIsStillHeld, .loaded, "a cancelled refresh must hand back the settled state, not stay loading")
+        XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    func testColdStartThatTheServerRefusesDoesNotRestoreKeptRows() async throws {
+        for status in [403, 500] {
+            let temp = try OfflineTempDatabase()
+            defer { temp.cleanUp() }
+            let store = createdBucket(temp)
+            await seedCreated(store, [makeCreatedGuide("p1", name: "Tree", job: "job-p1")])
+            MockURLProtocol.requestHandler = { request in
+                (
+                    HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!,
+                    Data("{\"success\":false,\"error\":{\"code\":\"X\",\"message\":\"no\"}}".utf8)
+                )
+            }
+
+            let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
+            await service.refresh()
+
+            XCTAssertTrue(service.finished.isEmpty, "\(status) is the server answering, so a stale kept list is not shown over it")
+            XCTAssertFalse(service.isOffline, "\(status)")
+        }
+    }
+
     func testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows() {
         XCTAssertEqual(
             JobsCopy.offlineBanner(showingKeptPoses: true),

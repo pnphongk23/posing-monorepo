@@ -176,4 +176,39 @@ final class PoseCatalogCreatedBucketTests: XCTestCase {
         let restored = await makeStore(temp).cachedCreatedGuide(id: "missing")
         XCTAssertNil(restored)
     }
+
+    private func catalogueRecord(_ id: String) -> PoseRecord {
+        PoseRecord(
+            poseId: id, ownerAccountId: PoseCatalogBucket.community.rawValue, name: "Community", description: nil,
+            tags: "[]", difficulty: nil, bodyParts: "[]", status: "published", originalPath: "", skeletonPath: "",
+            thumbnailPath: "", currentJobId: nil, createdAt: "1700000000000", updatedAt: "1700000000000"
+        )
+    }
+
+    func testTheCatalogueCountDoesNotIncludeKeptCreatedPoses() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        _ = await store.cacheCreatedGuides([makeCreatedGuide("mine")], replacingAll: true, epoch: store.beginAccountScopedOperation())
+
+        let onlyCreated = try await temp.repository.count()
+        XCTAssertEqual(onlyCreated, 0, "0 means nothing to compare against; a private pose is not a catalogue pose")
+
+        try await temp.repository.save(catalogueRecord("c1"))
+        let withCommunity = try await temp.repository.count()
+        XCTAssertEqual(withCommunity, 1)
+    }
+
+    func testAPoseLookupDoesNotAnswerWithAKeptCreatedPose() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        _ = await store.cacheCreatedGuides([makeCreatedGuide("mine")], replacingAll: true, epoch: store.beginAccountScopedOperation())
+        try await temp.repository.save(catalogueRecord("c1"))
+
+        let created = try await temp.repository.pose(id: "mine")
+        let community = try await temp.repository.pose(id: "c1")
+        XCTAssertNil(created)
+        XCTAssertEqual(community?.poseId, "c1")
+    }
 }

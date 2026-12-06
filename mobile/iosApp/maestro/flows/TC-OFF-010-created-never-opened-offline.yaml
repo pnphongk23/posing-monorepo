@@ -1,0 +1,40 @@
+# TC-OFF-010 a created pose whose detail was never opened online says the device is offline, not that the pose failed
+appId: ${APP_ID}
+tags: [TC-OFF-010, p0, e2e]
+---
+- runFlow: ../subflows/ext-launch.yaml
+- runFlow: ../subflows/ext-sign-in.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 15000
+- tapOn:
+    id: "library.segment.created"
+# Online: the list is kept, but no detail is opened.
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 40000
+- runFlow: ../subflows/offline-relaunch.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 20000
+- tapOn:
+    id: "library.segment.created"
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 20000
+- tapOn:
+    id: "jobRow.viewPose\\..*"
+- extendedWaitUntil:
+    visible:
+      id: "jobPoseDetail.retry"
+    timeout: 20000
+- assertVisible: "You're offline"
+- assertVisible: "Available when you're back online."
+- assertVisible: "Try again"
+- assertNotVisible: "Couldn't load this pose"

@@ -85,6 +85,115 @@ final class JobDetailOfflineTests: XCTestCase {
         }
     }
 
+    func testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy() {
+        XCTAssertEqual(JobDetailCopy.failureTitle(for: OfflineCopy.availableWhenOnline), "You're offline")
+        XCTAssertEqual(JobDetailCopy.failureTitle(for: "Pose not found"), "Couldn't load this pose")
+        XCTAssertEqual(JobDetailCopy.failureTitle(for: URLError(.secureConnectionFailed).localizedDescription), "Couldn't load this pose")
+    }
+
+    func testATlsOrBadReplyFailureIsAnErrorNotOffline() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        _ = await store.cacheCreatedGuide(makeCreatedGuide("p1"), epoch: store.beginAccountScopedOperation())
+
+        for code in [URLError.Code.secureConnectionFailed, .serverCertificateUntrusted, .badServerResponse, .badURL, .cannotParseResponse] {
+            XCTAssertFalse(OfflineFailure.isConnectivity(URLError(code)), "\(code)")
+            let presenter = makePresenter(temp, store: store) { _ in throw URLError(code) }
+            presenter.open(row)
+            await presenter.loadTask?.value
+            guard case .failed? = presenter.route?.state else { return XCTFail("\(code) must not be served from the kept copy") }
+        }
+    }
+
+    func testAKeptGuideWithoutASkeletonIsNotShownOffline() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        let listOnly = makeCreatedGuide("p1", name: "Tree")
+        let withoutSkeleton = GuidePose(
+            poseId: listOnly.poseId, ownerAccountId: nil, name: listOnly.name, description: nil, tags: [],
+            difficulty: nil, bodyParts: nil, status: "", originalUrl: nil, skeletonUrl: "",
+            thumbnailUrl: listOnly.thumbnailUrl, currentJobId: listOnly.currentJobId,
+            createdAt: listOnly.createdAt, updatedAt: listOnly.updatedAt
+        )
+        _ = await store.cacheCreatedGuide(withoutSkeleton, epoch: store.beginAccountScopedOperation())
+        let presenter = makePresenter(temp, store: store) { _ in throw URLError(.notConnectedToInternet) }
+
+        presenter.open(row)
+        await presenter.loadTask?.value
+
+        guard case .failed(let message)? = presenter.route?.state else { return XCTFail("a list-only pose has no art to show") }
+        XCTAssertEqual(message, OfflineCopy.availableWhenOnline)
+    }
+
+    func testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        var stateWhenKept: JobDetailRoute.State?
+        var presenter: JobDetailPresenter!
+        presenter = JobDetailPresenter(
+            baseURL: baseURL,
+            boundary: SessionBoundary(tokenStorage: AccountTokenStorage()),
+            cache: store,
+            didLoad: { _ in
+                await Task.yield()
+                stateWhenKept = presenter.route?.state
+            },
+            loadGuide: { _ in makeCreatedGuide("p1", name: "Tree") }
+        )
+
+        presenter.open(row)
+        await presenter.loadTask?.value
+
+        XCTAssertEqual(stateWhenKept, .loading, "restored art must be in the cache before the first draw")
+        guard case .loaded? = presenter.route?.state else { return XCTFail("the guide should load") }
+    }
+
+    func testTheSharedLoaderTakesTheEpochBeforeTheRequest() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+
+        let pose = try await CreatedGuideLoader.load(poseId: "p1", baseURL: baseURL, cache: store) { _ in
+            // The Account changes while the guide is on the wire.
+            await store.clearSavedState()
+            return makeCreatedGuide("p1", name: "Tree")
+        }
+
+        XCTAssertEqual(pose.name, "Tree", "the screen still shows what was fetched")
+        let kept = await store.cachedCreatedGuide(id: "p1")
+        XCTAssertNil(kept, "a guide fetched for the previous Account must not be kept for the next one")
+    }
+
+    func testTheSharedLoaderKeepsTheGuideAndMapsItAgainstTheEndpoint() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+
+        let pose = try await CreatedGuideLoader.load(poseId: "p1", baseURL: baseURL, cache: store) { _ in
+            makeCreatedGuide("p1", name: "Tree")
+        }
+
+        XCTAssertEqual(pose.guideURL?.absoluteString, "https://api.test/poses/p1/skeleton.png")
+        let kept = await store.cachedCreatedGuide(id: "p1")
+        XCTAssertEqual(kept?.name, "Tree", "a pose opened from the result screen is as available offline as one opened from the list")
+    }
+
+    func testTheSharedLoaderPassesTheServersRefusalThrough() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+
+        do {
+            _ = try await CreatedGuideLoader.load(poseId: "p1", baseURL: baseURL, cache: store) { _ in throw ServerRefusal() }
+            XCTFail("a refusal must reach the caller")
+        } catch is ServerRefusal {}
+        let kept = await store.cachedCreatedGuide(id: "p1")
+        XCTAssertNil(kept)
+    }
+
     func testOfflineWithNothingKeptSaysSoInsteadOfTheTransportError() async throws {
         let temp = try OfflineTempDatabase()
         defer { temp.cleanUp() }
@@ -166,5 +275,7 @@ final class JobDetailOfflineTests: XCTestCase {
         XCTAssertFalse(OfflineFailure.isConnectivity(URLError(.cancelled)))
         XCTAssertFalse(OfflineFailure.isConnectivity(refused), "a 404 keeps the viewer's own copy")
         XCTAssertFalse(OfflineFailure.isConnectivity(broken), "a broken file is not a connection problem")
+        XCTAssertFalse(OfflineFailure.isConnectivity(KingfisherError.responseError(reason: .URLSessionError(error: URLError(.secureConnectionFailed)))),
+                       "a TLS failure underneath is a real error")
     }
 }

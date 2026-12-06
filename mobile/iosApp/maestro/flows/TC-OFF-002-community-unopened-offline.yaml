@@ -39,5 +39,8 @@ tags: [TC-OFF-002, p0]
 - assertVisible: "Available when you're back online."
 - tapOn:
     id: "camera.originalPhoto"
-    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "camera.reference.offline"
+    timeout: 20000
 - assertNotVisible: "Check your connection"

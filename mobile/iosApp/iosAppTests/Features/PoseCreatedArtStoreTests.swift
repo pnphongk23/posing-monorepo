@@ -41,7 +41,6 @@ final class PoseCreatedArtStoreTests: XCTestCase {
 
         XCTAssertEqual(store.read(kind: .hero, poseId: "p1")?.count, 10)
         XCTAssertEqual(store.read(kind: .overlay, poseId: "p1")?.count, 20)
-        XCTAssertNil(store.read(kind: .thumbnail, poseId: "p1"))
         XCTAssertNil(store.read(kind: .hero, poseId: "p2"))
         XCTAssertEqual(store.totalBytes, 30)
         XCTAssertEqual(store.poseCount, 1)
@@ -56,17 +55,42 @@ final class PoseCreatedArtStoreTests: XCTestCase {
         XCTAssertEqual(values.isExcludedFromBackup, true, "created art is re-creatable from the server, so it must not fill the user's iCloud backup")
     }
 
-    func testEachAccountHasItsOwnFolderAndNeverReadsAnothers() throws {
-        let a = makeStore(account: "account-a")
-        let b = makeStore(account: "account-b")
-        try a.write(bytes(10), kind: .hero, poseId: "p1")
+    func testAWriteThatBeganBeforeAWipeLeavesNothingBehind() throws {
+        let store = makeStore()
+        let began = store.generation
 
-        XCTAssertNotEqual(
-            CreatedPoseArtStore.rootDirectory(accountId: "account-a", base: base),
-            CreatedPoseArtStore.rootDirectory(accountId: "account-b", base: base)
-        )
-        XCTAssertNil(b.read(kind: .hero, poseId: "p1"))
-        XCTAssertEqual(b.poseCount, 0)
+        store.removeAll()
+        try store.write(bytes(10), kind: .hero, poseId: "p1", generation: began)
+
+        XCTAssertEqual(store.poseCount, 0, "a copy of the previous Account's pose must not land after the session changed")
+        XCTAssertNil(store.read(kind: .hero, poseId: "p1"))
+    }
+
+    func testAWriteThatBeganAfterTheWipeIsKept() throws {
+        let store = makeStore()
+        store.removeAll()
+
+        try store.write(bytes(10), kind: .hero, poseId: "p1", generation: store.generation)
+
+        XCTAssertNotNil(store.read(kind: .hero, poseId: "p1"))
+    }
+
+    func testTheGenerationOnlyMovesOnAWipe() throws {
+        let store = makeStore()
+        let first = store.generation
+        try store.write(bytes(10), kind: .hero, poseId: "p1")
+        XCTAssertEqual(store.generation, first)
+
+        store.removeAll()
+        XCTAssertEqual(store.generation, first + 1)
+    }
+
+    func testTheSessionChangeWipeAlsoDropsAWriteStillInFlightInTheAppStore() throws {
+        let began = CreatedPoseOffline.store.generation
+
+        CreatedPoseOffline.removeEverything()
+
+        XCTAssertNotEqual(CreatedPoseOffline.store.generation, began, "the app's own store must see the wipe the coordinator runs")
     }
 
     func testTheAccountIdIsNotWrittenToThePath() {
