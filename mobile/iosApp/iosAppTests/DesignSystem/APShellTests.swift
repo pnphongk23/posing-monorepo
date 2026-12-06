@@ -223,11 +223,11 @@ final class APShellTests: XCTestCase {
         )
     }
 
-    func testSignedOutSaveAsksToSignInInsteadOfDoingNothing() {
-        // NEW-21: the signed-out tap is a sign-in request, not a silent no-op.
+    func testSignedOutSaveKeepsThePoseOnTheDeviceInsteadOfAskingToSignIn() {
+        // Build 33: Save is free and works for a guest; the tap toggles, it never opens sign-in.
         XCTAssertEqual(
             PoseDetailSaveGate.intent(hasStoredSession: false, hasBookmarkService: true, canSave: true, isSaving: false),
-            .signIn
+            .toggle
         )
         XCTAssertEqual(
             PoseDetailSaveGate.intent(hasStoredSession: true, hasBookmarkService: true, canSave: true, isSaving: false),
@@ -254,7 +254,10 @@ final class APShellTests: XCTestCase {
         // NEW-13: a private (Jobs / Add-pose) detail has no bookmark semantics, so no Save control.
         XCTAssertTrue(PoseDetailSaveVisibility.showsSaveControl(isAccountEnabled: true, isPrivate: false))
         XCTAssertFalse(PoseDetailSaveVisibility.showsSaveControl(isAccountEnabled: true, isPrivate: true))
-        XCTAssertFalse(PoseDetailSaveVisibility.showsSaveControl(isAccountEnabled: false, isPrivate: false))
+        XCTAssertTrue(
+            PoseDetailSaveVisibility.showsSaveControl(isAccountEnabled: false, isPrivate: false),
+            "a guest saves on the device, so the remote account flag does not hide Save"
+        )
     }
 
     @MainActor func testPrivateDetailPaintsOnlyThePrimaryAction() {

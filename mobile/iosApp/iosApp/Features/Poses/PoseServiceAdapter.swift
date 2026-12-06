@@ -826,7 +826,9 @@ struct PoseAPIServiceAdapter: PoseServing {
         filterState: PoseFilterState,
         pageSize: Int = 20,
         cache: PoseCatalogCacheStore? = nil,
-        hasSession: @escaping @Sendable () async -> Bool = { true }
+        hasSession: @escaping @Sendable () async -> Bool = { true },
+        guestStore: GuestSavedStore? = nil,
+        merger: GuestSavedMerger? = nil
     ) {
         self.remote = api
         self.baseURL = baseURL
@@ -842,7 +844,9 @@ struct PoseAPIServiceAdapter: PoseServing {
         filterState: PoseFilterState,
         pageSize: Int = 20,
         cache: PoseCatalogCacheStore? = nil,
-        hasSession: @escaping @Sendable () async -> Bool = { true }
+        hasSession: @escaping @Sendable () async -> Bool = { true },
+        guestStore: GuestSavedStore? = nil,
+        merger: GuestSavedMerger? = nil
     ) {
         self.remote = remote
         self.baseURL = baseURL

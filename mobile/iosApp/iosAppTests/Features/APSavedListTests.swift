@@ -151,59 +151,12 @@ final class APSavedListTests: XCTestCase {
         )
     }
 
-    // MARK: - The signed-out gate
+    // MARK: - The guest list
 
-    @MainActor func testSignedOutShowsSignInGate() async {
-        let previous = AppConfig.shared.isAccountFeatureEnabled
-        AppConfig.shared.applyAccountFeatureEnabled(true)
-        defer { AppConfig.shared.applyAccountFeatureEnabled(previous) }
-
-        // The signed-out branch comes from a store that never held a session, not from signing the
-        // shared keychain out: the simulator's real session is not this test's to throw away.
-        let storage = SignedOutTokenStorage()
-        let boundary = SessionBoundary(tokenStorage: storage)
-
-        XCTAssertTrue(AppConfig.shared.isAccountFeatureEnabled, "the Saved surface is flag-gated")
-        let hasSession = await boundary.hasStoredSession()
-        XCTAssertFalse(hasSession, "the gate is the signed-out branch")
-
-        // Rows in the model on purpose: if the screen fell through to the list, the gate's panel is
-        // what would be missing from the render.
-        let rows = (1...2).map { savedPose("g\($0)") }
-        let model = PosesViewModel(service: SavedListPoseService(rows: rows))
-        model.state = .loaded(rows)
-
-        let probe = APViewProbe(
-            SavedPosesScreen(model: model, boundary: boundary),
-            size: CGSize(width: 393, height: 700)
-        )
-        defer { probe.tearDown() }
-        var painted = probe.capture()
-        // `SessionPresenceModel` starts on the screen's `.task`, so wait for the gate instead of
-        // assuming one settle is enough.
-        var circles = bands(of: 0xFAE0E7, in: painted)
-        for _ in 0..<60 where circles.isEmpty {
-            try? await Task.sleep(nanoseconds: 20_000_000)
-            probe.settle()
-            painted = probe.capture()
-            circles = bands(of: 0xFAE0E7, in: painted)
-        }
-
-        XCTAssertEqual(circles.count, 1, "the signed-out Saved screen shows the one shared state panel")
-        guard let circle = circles.first else { return }
-        XCTAssertEqual(Double(circle.height), 72, accuracy: 5, "the sign-in gate uses the F4 circle")
-
-        // The gate's action is the panel's wide secondary control under the copy.
-        let actions = bands(of: 0xECE5D8, in: painted)
-            .filter { $0.minY > circle.maxY && $0.widestRun >= 200 }
-        guard let action = actions.first else {
-            return XCTFail("the sign-in gate must offer its Sign in action")
-        }
-        XCTAssertLessThanOrEqual(action.height, 60, "the gate's action is one control, not a second panel")
-        XCTAssertEqual(
-            storage.clearCount, 0,
-            "the gate is drawn from an empty store, so nothing had to be signed out for it"
-        )
+    /// A guest has a Saved list of their own (build 33), so the sign-in gate is no longer drawn and the
+    /// remote account flag does not hide the surface from a guest.
+    func testGuestIsNeverShownTheSignInGate() {
+        XCTAssertEqual(SavedSurfaceStage.resolve(isSessionResolved: true, isSignedIn: false), .list)
     }
 
     // MARK: - Undo (06-board04)

@@ -119,7 +119,14 @@ enum SearchMotion {
 
 protocol PoseBookmarkServing: Sendable {
     func savePose(poseId: String) async throws
+    /// The save with the pose itself, for a store that has to keep a copy (the guest's). A requirement,
+    /// not only an extension method, so a call through `any PoseBookmarkServing` reaches an override.
+    func savePose(pose: NativePose) async throws
     func unsavePose(poseId: String) async throws
+}
+
+extension PoseBookmarkServing {
+    func savePose(pose: NativePose) async throws { try await savePose(poseId: pose.id) }
 }
 
 struct PoseAPIBookmarkService: PoseBookmarkServing {
