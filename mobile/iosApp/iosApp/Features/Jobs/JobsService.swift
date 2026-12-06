@@ -232,7 +232,12 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
     @Published private(set) var finished: [JobRow] = []
     @Published private(set) var activeCount: Int = 0
     @Published private(set) var isOffline: Bool = false
-    @Published private(set) var loadState: JobsLoadState = .idle
+    @Published private(set) var loadState: JobsLoadState = .idle {
+        didSet { if loadState != .loading { lastSettledLoadState = loadState } }
+    }
+    /// The last state a refresh (or a reset) left behind that was not `.loading`: what a cancelled
+    /// refresh falls back to when nothing else is running.
+    private var lastSettledLoadState: JobsLoadState = .idle
 
     private let api: PoseAPIService
     private let boundary: SessionBoundary
@@ -308,7 +313,6 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
         }
         guard await scope.isValid(ticket) else { return }
 
-        let stateBeforeRequest = loadState
         refreshesInFlight += 1
         defer { refreshesInFlight -= 1 }
         loadState = .loading
@@ -347,7 +351,7 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             // A refresh that SwiftUI or the poll loop cancelled never reached the network, so it says
             // nothing about connectivity: leave the banner, the rows and the load state as they were.
             if error.code == .cancelled || Task.isCancelled {
-                restoreLoadState(stateBeforeRequest)
+                restoreLoadState()
                 return
             }
             isOffline = true
@@ -355,19 +359,19 @@ final class JobsService: ObservableObject, JobsServing, SessionScoped {
             loadState = .loaded
         } catch is CancellationError {
             guard await scope.isValid(ticket) else { return }
-            restoreLoadState(stateBeforeRequest)
+            restoreLoadState()
         } catch {
             guard await scope.isValid(ticket) else { return }
             loadState = .failed(error.localizedDescription)
         }
     }
 
-    /// Puts back the state a cancelled refresh found, but only while this refresh's own `.loading` is
-    /// still on screen and no other refresh is running: a newer refresh that already wrote `.loaded`
-    /// or `.failed` owns the state, and a restore would bring its spinner back.
-    private func restoreLoadState(_ previous: JobsLoadState) {
+    /// A cancelled refresh leaves `.loading` only when it was the last one running and its spinner is
+    /// still on screen: a newer refresh that already wrote `.loaded` or `.failed` owns the state, and a
+    /// refresh still on the wire keeps the list loading.
+    private func restoreLoadState() {
         guard refreshesInFlight == 1, loadState == .loading else { return }
-        loadState = previous
+        loadState = lastSettledLoadState
     }
 
     /// A request fired as the app comes back often rides a keep-alive connection iOS has already
