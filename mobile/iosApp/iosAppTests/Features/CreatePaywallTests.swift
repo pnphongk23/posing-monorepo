@@ -209,7 +209,7 @@ final class CreatePaywallTests: XCTestCase {
         config.protocolClasses = [FixedStatusURLProtocol.self]
         FixedStatusURLProtocol.response = (status, Data(body.utf8))
         let client = APIClient(baseURL: "https://test.local", session: URLSession(configuration: config), boundary: boundary)
-        return JobsService(api: PoseAPIService(client: client), boundary: boundary)
+        return JobsService.isolated(api: PoseAPIService(client: client), boundary: boundary)
     }
 
     private func submitError(status: Int, body: String) async -> JobsError? {

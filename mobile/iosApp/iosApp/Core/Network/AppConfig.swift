@@ -1,8 +1,17 @@
 import Foundation
+#if DEBUG
+import Kingfisher
+#endif
 
 /// Runtime API base URL and feature configuration holder. Startup resolution writes here before any API call.
 final class AppConfig: @unchecked Sendable {
     static let shared = AppConfig()
+
+    init() {
+        #if DEBUG
+        _ = Self.debugOfflineFixtureOverride
+        #endif
+    }
 
     private let lock = NSLock()
     private var _serverBaseURL = "https://pose-extract-server-production.up.railway.app"
@@ -15,6 +24,22 @@ final class AppConfig: @unchecked Sendable {
     private var _isPaywallEnabled = false
 
     #if DEBUG
+    /// Evidence runs only: `-AIPoseOfflineFixture YES` makes every request on the shared session fail as
+    /// "not connected" and the image pipeline answer from the device cache only, so a cold relaunch
+    /// shows exactly what an earlier online run left on disk. Compiled out of Release.
+    static let debugOfflineFixtureOverride: Bool = {
+        let enabled = DebugLaunchArgumentOverride.booleanValue(
+            for: DebugLaunchArgumentOverride.offlineFixtureFlag,
+            in: ProcessInfo.processInfo.arguments,
+            isDebugBuild: true
+        ) == true
+        if enabled {
+            URLProtocol.registerClass(OfflineFixtureURLProtocol.self)
+            KingfisherManager.shared.defaultOptions += [.onlyFromCache]
+        }
+        return enabled
+    }()
+
     /// Debug-only endpoint override for instrumented Simulator runs: `-AIPoseAPIBaseURL <url>` on
     /// the launch arguments points the app at a local stub so the whole sign-in flow can be
     /// observed and re-run without touching the production deployment or a real account.
@@ -177,6 +202,21 @@ final class AppConfig: @unchecked Sendable {
 }
 
 #if DEBUG
+/// Fails every http(s) request on `URLSession.shared` as a missing network (`-AIPoseOfflineFixture`).
+final class OfflineFixtureURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.scheme == "https" || request.url?.scheme == "http"
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+    }
+
+    override func stopLoading() {}
+}
+
 /// QA-only launch-argument overrides for the Firestore switches (`paywall_enabled`,
 /// `account_enabled`) plus the purchase-context precondition (`-AIPosePurchasesConfigured`), so a
 /// Simulator run can exercise every surface without editing the production documents.
@@ -195,6 +235,8 @@ enum DebugLaunchArgumentOverride {
     /// (`-AIPosePagingFixture loading|failed|end`). Compiled out of Release with the rest.
     static let pagingFixtureFlag = "-AIPosePagingFixture"
     static let accountsEnabledFlag = "-AIPoseAccountsEnabled"
+    /// Evidence runs only: every API call fails as offline and images load from the device cache.
+    static let offlineFixtureFlag = "-AIPoseOfflineFixture"
     static let purchasesConfiguredFlag = "-AIPosePurchasesConfigured"
 
     static func stringValue(

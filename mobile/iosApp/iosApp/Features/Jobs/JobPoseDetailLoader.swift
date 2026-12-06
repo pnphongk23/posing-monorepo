@@ -24,7 +24,7 @@ struct JobPoseDetailLoader: View {
             case .failed(let message):
                 placeholder(route) {
                     APErrorStateView(
-                        title: "Couldn't load this pose",
+                        title: JobDetailCopy.failureTitle(for: message),
                         message: message,
                         retryTitle: "Try again",
                         retry: { presenter.retry() },

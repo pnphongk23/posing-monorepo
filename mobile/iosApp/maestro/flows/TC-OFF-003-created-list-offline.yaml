@@ -1,0 +1,36 @@
+# TC-OFF-003 the Created list shows finished jobs after an offline cold start, with the offline banner and no empty state
+appId: ${APP_ID}
+tags: [TC-OFF-003, p0, e2e]
+---
+- runFlow: ../subflows/ext-launch.yaml
+- runFlow: ../subflows/ext-sign-in.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 15000
+- tapOn:
+    id: "library.segment.created"
+# Online: the account's finished jobs load once.
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 40000
+- runFlow: ../subflows/offline-relaunch.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.created"
+    timeout: 20000
+- tapOn:
+    id: "library.segment.created"
+- extendedWaitUntil:
+    visible:
+      id: "jobs.offline.banner"
+    timeout: 20000
+- assertVisible: "You're offline. Showing poses saved on this device."
+- extendedWaitUntil:
+    visible:
+      id: "jobRow.viewPose\\..*"
+    timeout: 20000
+- assertNotVisible: "Nothing finished yet"

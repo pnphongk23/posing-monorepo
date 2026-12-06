@@ -1,0 +1,28 @@
+AP-013 pre-merge log
+HEAD: bb8bb304 (merge of main b31bcd60 into feat/ap013-offline-poses)
+E2E env: không nạp (lần chạy đầu, trước khi chủ quyết định chạy flow e2e)
+
+Order: focus -> mutation (edit, run, revert, git diff empty) -> affected -> full -> Maestro
+  focus      170/0   fix2-focus.log
+  mutation   generation-after-fetch => R-a test red   mutation-art-generation-before-fetch.log
+  affected   1349/0  fix2-affected.log
+  full       1349/0
+  RED R-a/R-c/presenter: 3 assertion failures  red-ra-rc.log
+
+Maestro, one run before merge (47 non-e2e flows): 37 PASS, 10 FAIL
+  CAM-014 CAM-015 CAM-016 CAM-032 PAY-001 PAY-024 PAY-026 SAV-001 SAV-002 SAV-003
+Solo reruns (HEAD 7f5bd0ea = main aec5c509 merged; sim restarted by TL; E2E env nạp qua file cho các flow OFF)
+  TC-OFF-003 PASS  maestro-logs/TC-OFF-003-created-list-offline.log
+  TC-OFF-004 PASS  maestro-logs/TC-OFF-004-created-detail-offline.log
+  TC-OFF-010 PASS  maestro-logs/TC-OFF-010-created-never-opened-offline.log
+  TC-PAY-001 PASS  maestro-logs/TC-PAY-001-capture-gated.log
+  TC-PAY-024 PASS  maestro-logs/TC-PAY-024-guest-purchase-invite-once.log
+  TC-PAY-026 PASS  maestro-logs/TC-PAY-026-guest-purchase-settings-active.log
+  (6 PASS in first solo pass)
+  TC-SAV-001 FAIL  maestro-logs/TC-SAV-001-saved-signed-out.log, .rerun.log  (poses.header.saved not found)
+  TC-CAM-014 FAIL  maestro-logs/TC-CAM-014-topbar-eye-and-title.log, .rerun.log (camera.poseGuide still visible; toggle did not switch)
+  TC-CAM-015 FAIL then PASS after merging main  (.log then .rerun.log)
+  TC-CAM-016 FAIL then PASS after merging main
+  TC-CAM-032 FAIL then PASS after merging main
+Final: 9 PASS, 2 FAIL (SAV-001, CAM-014) of 11.
+PAY-001/024/026 earlier failure cause: build lacked RevenueCat key (now copied, gitignored).

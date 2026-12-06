@@ -49,6 +49,26 @@ else
   e2e_args=(--exclude-tags=e2e,stale)
   echo "run.sh: E2E_EMAIL is not set - e2e-tagged flows excluded"
 fi
+# Purchase flows load their plans from RevenueCat with the key baked into the build from the gitignored
+# Secrets.local.xcconfig. A build without it shows "Couldn't load plans" and every PAY flow fails on the CTA,
+# which reads as three app bugs; stop here with the cause instead. Presence only, the value is never printed.
+secrets_file=${SECRETS_FILE:-../Config/Secrets.local.xcconfig}
+selects_pay_flow() {
+  local f files=()
+  [ $# -gt 0 ] || set -- flows
+  for f in "$@"; do
+    if [ -d "$f" ]; then files+=("$f"/*.yaml); else files+=("$f"); fi
+  done
+  for f in "${files[@]}"; do
+    case "$(basename "$f")" in TC-PAY-*) return 0 ;; esac
+  done
+  return 1
+}
+if selects_pay_flow "$@" && ! grep -qE '^[[:space:]]*REVENUECAT_PUBLIC_SDK_KEY[[:space:]]*=[[:space:]]*[^[:space:]/]' "$secrets_file" 2>/dev/null; then
+  echo "run.sh: TC-PAY-* flows selected but REVENUECAT_PUBLIC_SDK_KEY is missing or empty in $secrets_file -" \
+       "build the app with the key first (see REVENUECAT_SETUP.md), or run the other flows."
+  exit 4
+fi
 # Reinstalls leave dead app containers behind; drop them after every run (this simulator only, disk is tight).
 cleanup_dead_containers() {
   purge_attachments

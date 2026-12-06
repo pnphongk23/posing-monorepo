@@ -72,19 +72,30 @@ struct PhotoRepository: Sendable {
 enum PoseCatalogBucket: String, CaseIterable, Sendable {
     case community = "cache:community"
     case saved = "cache:saved"
+    case created = "cache:created"
 }
 
 struct PoseRepository: Sendable {
     let database: AppDatabase
 
+    /// The created bucket is the private-pose cache, not part of the catalogue a camera or a pose route
+    /// resolves against, so it is never answered from here.
     func pose(id: String) async throws -> PoseRecord? {
-        try await database.pool.read { db in try PoseRecord.fetchOne(db, key: id) }
+        try await database.pool.read { db in
+            try PoseRecord
+                .filter(Column("poseId") == id && Column("ownerAccountId") != PoseCatalogBucket.created.rawValue)
+                .fetchOne(db)
+        }
     }
 
     /// How much the offline catalogue knows. `0` means "nothing to compare against", which is not the
     /// same answer as "this pose is gone" (see `CatalogueCameraLastPoseResolver`).
     func count() async throws -> Int {
-        try await database.pool.read { db in try PoseRecord.fetchCount(db) }
+        try await database.pool.read { db in
+            try PoseRecord
+                .filter(Column("ownerAccountId") != PoseCatalogBucket.created.rawValue)
+                .fetchCount(db)
+        }
     }
 
     func save(_ pose: PoseRecord) async throws {

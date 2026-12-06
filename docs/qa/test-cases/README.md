@@ -8,7 +8,7 @@ Remote-config switches change what a run sees: `account_feature` (Saved/Account 
 
 Purchase E2E blockers: [purchase-e2e-blockers](../purchase-e2e-blockers.md).
 
-Files: [browse-search](browse-search.md) · [pose-detail](pose-detail.md) · [camera-guide](camera-guide.md) · [capture-gallery](capture-gallery.md) · [saved-bookmarks](saved-bookmarks.md) · [account](account.md) · [paywall-purchase](paywall-purchase.md) · [settings](settings.md). Run instructions: [maestro README](../../../mobile/iosApp/maestro/README.md).
+Files: [browse-search](browse-search.md) · [pose-detail](pose-detail.md) · [camera-guide](camera-guide.md) · [capture-gallery](capture-gallery.md) · [saved-bookmarks](saved-bookmarks.md) · [account](account.md) · [paywall-purchase](paywall-purchase.md) · [settings](settings.md) · [offline-poses](offline-poses.md). Run instructions: [maestro README](../../../mobile/iosApp/maestro/README.md).
 
 ## Choosing tests from a diff
 
