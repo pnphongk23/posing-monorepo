@@ -1,0 +1,53 @@
+disk ok: 7231 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/PoseDetailSavedStateCacheSourceTests -only-testing:iosAppTests/PoseSavedIDsSourceTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=4 · failures=4 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+Test Suite 'Selected tests' started at 2026-12-07 00:11:06.862.
+Test Suite 'iosAppTests.xctest' started at 2026-12-07 00:11:06.862.
+Test Suite 'PoseDetailSavedStateCacheSourceTests' started at 2026-12-07 00:11:06.862.
+Test Case '-[iosAppTests.PoseDetailSavedStateCacheSourceTests testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers]' started.
+2026-12-07 00:11:06.938661+0700 posing[51646:48966524] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+2026-12-07 00:11:06.938860+0700 posing[51646:48966524] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PoseDetailSavedStateTests.swift:350: error: -[iosAppTests.PoseDetailSavedStateCacheSourceTests testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers] : XCTAssertEqual failed: ("1") is not equal to ("2") - a cache-sourced set never counts as the session's read
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PoseDetailSavedStateTests.swift:351: error: -[iosAppTests.PoseDetailSavedStateCacheSourceTests testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers] : XCTAssertEqual failed: ("Optional(Set(["explore-1"]))") is not equal to ("Optional(Set(["explore-2"]))") - the server's answer replaces the cached ids
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PoseDetailSavedStateTests.swift:354: error: -[iosAppTests.PoseDetailSavedStateCacheSourceTests testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers] : XCTAssertEqual failed: ("1") is not equal to ("2") - once the server answered, the read is done for the session
+Test Case '-[iosAppTests.PoseDetailSavedStateCacheSourceTests testIdsTakenFromTheCacheAreReadAgainOnceTheServerAnswers]' failed (0.500 seconds).
+Test Case '-[iosAppTests.PoseDetailSavedStateCacheSourceTests testSetFromTheOfflineCatalogOnlyAnswersSavedForItsMembers]' started.
+2026-12-07 00:11:07.367615+0700 posing[51646:48966472] AIPOSE_PERF endpoint_finalized source=default ms=978
+Test Case '-[iosAppTests.PoseDetailSavedStateCacheSourceTests testSetFromTheOfflineCatalogOnlyAnswersSavedForItsMembers]' passed (0.005 seconds).
+Test Suite 'PoseDetailSavedStateCacheSourceTests' failed at 2026-12-07 00:11:07.369.
+	 Executed 2 tests, with 3 failures (0 unexpected) in 0.505 (0.507) seconds
+Test Suite 'PoseSavedIDsSourceTests' started at 2026-12-07 00:11:07.369.
+Test Case '-[iosAppTests.PoseSavedIDsSourceTests testOfflineCatalogAnswerIsMarkedAsCache]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:1067: error: -[iosAppTests.PoseSavedIDsSourceTests testOfflineCatalogAnswerIsMarkedAsCache] : XCTAssertEqual failed: ("PoseSavedIDsRead(ids: Set(["a"]), isFromCache: false)") is not equal to ("PoseSavedIDsRead(ids: Set(["a"]), isFromCache: true)")
+Test Case '-[iosAppTests.PoseSavedIDsSourceTests testOfflineCatalogAnswerIsMarkedAsCache]' failed (0.048 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsSourceTests testServerAnswerIsNotMarkedAsCache]' started.
+Test Case '-[iosAppTests.PoseSavedIDsSourceTests testServerAnswerIsNotMarkedAsCache]' passed (0.001 seconds).
+Test Suite 'PoseSavedIDsSourceTests' failed at 2026-12-07 00:11:07.418.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.048 (0.049) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-07 00:11:07.419.
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.554 (0.556) seconds
+Test Suite 'Selected tests' failed at 2026-12-07 00:11:07.419.
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.554 (0.557) seconds
+2026-12-07 00:11:09.104197+0700 posing[51646:48966524] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796577069.428330 48966472 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-07 00:11:41.046 xcodebuild[51591:48965969] [MT] IDETestOperationsObserverDebug: 39.110 elapsed -- Testing started completed.
+2026-12-07 00:11:41.047 xcodebuild[51591:48965969] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 00:11:41.048 xcodebuild[51591:48965969] [MT] IDETestOperationsObserverDebug: 39.110 sec, +39.110 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.07_00-11-00-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 130056192 bytes freed
+exit 65

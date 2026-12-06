@@ -1,0 +1,2 @@
+RED @ f5938a70 (seam stubs): 17 tests, 14 failed on assertions, 3 passed by design of the stub.
+Passed on the stub: testFailingSavedIDsReadDoesNotBlockTheDetail, testSignedOutReadAsksNoAccountRoute, testUnsaveConfirmedElsewhereWinsOverTheLoadedIds.

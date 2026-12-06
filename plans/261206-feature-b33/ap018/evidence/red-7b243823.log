@@ -1,0 +1,53 @@
+disk ok: 7003 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/AccountSupportSurfaceTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=15 · failures=4 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testPremiumRowLabelCarriesTheSameStatusAsTheBadge]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/AccountSessionTests.swift:598: error: -[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists] : XCTAssertNil failed: "Sign in to view"
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/AccountSessionTests.swift:601: error: -[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists] : XCTAssertEqual failed: ("Saved poses. Sign in to view") is not equal to ("Open Saved poses")
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/AccountSessionTests.swift:603: error: -[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists] : XCTAssertFalse failed
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/AccountSessionTests.swift:604: error: -[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists] : XCTAssertFalse failed
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSignedOutHubCopyPromisesOnlyWhatExists]' failed (0.615 seconds).
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSignOutDropsTheCachedIdentityAndTheClaims]' started.
+2026-12-07 00:01:08.457410+0700 posing[46763:48948853] AIPOSE_PERF endpoint_finalized source=default ms=1406
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSignOutDropsTheCachedIdentityAndTheClaims]' passed (0.014 seconds).
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSubscriptionManagementOpensTheAppStorePage]' started.
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSubscriptionManagementOpensTheAppStorePage]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSystemCaptionOnlyExplainsSystem]' started.
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testSystemCaptionOnlyExplainsSystem]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testUnprovableIdentityIsEmptyInsteadOfInvented]' started.
+Test Case '-[iosAppTests.AccountSupportSurfaceTests testUnprovableIdentityIsEmptyInsteadOfInvented]' passed (0.001 seconds).
+Test Suite 'AccountSupportSurfaceTests' failed at 2026-12-07 00:01:08.469.
+	 Executed 15 tests, with 4 failures (0 unexpected) in 0.683 (0.691) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-07 00:01:08.469.
+	 Executed 15 tests, with 4 failures (0 unexpected) in 0.683 (0.692) seconds
+Test Suite 'Selected tests' failed at 2026-12-07 00:01:08.469.
+	 Executed 15 tests, with 4 failures (0 unexpected) in 0.683 (0.693) seconds
+2026-12-07 00:01:08.532626+0700 posing[46763:48948927] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+2026-12-07 00:01:08.532810+0700 posing[46763:48948927] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+2026-12-07 00:01:09.270664+0700 posing[46763:48948928] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: 94f0a56c-e6d9-4814-91b0-f7a74206320e:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: notDetermined setTime: 2026-12-06 17:01:07 +0000]
+2026-12-07 00:01:09.272045+0700 posing[46763:48948928] [identity] INFO: ℹ️ Log out called for user
+2026-12-07 00:01:09.276222+0700 posing[46763:48948928] [identity] INFO: ℹ️ Log out successful
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796576470.477773 48948853 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-07 00:01:42.605 xcodebuild[46707:48948308] [MT] IDETestOperationsObserverDebug: 41.285 elapsed -- Testing started completed.
+2026-12-07 00:01:42.605 xcodebuild[46707:48948308] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 00:01:42.605 xcodebuild[46707:48948308] [MT] IDETestOperationsObserverDebug: 41.285 sec, +41.285 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.07_00-00-59-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 129748992 bytes freed
+exit 65

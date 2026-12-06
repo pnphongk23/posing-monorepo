@@ -1,0 +1,53 @@
+disk ok: 7187 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/PoseDetailSavedStateTests -only-testing:iosAppTests/PoseSavedIDsAdapterTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=17 · failures=2 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+Test Case '-[iosAppTests.PoseDetailSavedStateTests testTheAccountIsReadOncePerSessionNotPerDetail]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseDetailSavedStateTests testUnsaveConfirmedElsewhereWinsOverTheLoadedIds]' started.
+Test Case '-[iosAppTests.PoseDetailSavedStateTests testUnsaveConfirmedElsewhereWinsOverTheLoadedIds]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseDetailSavedStateTests testUnsaveThenReopenFromExploreReadsSaveAndSavingAgainReadsRemove]' started.
+Test Case '-[iosAppTests.PoseDetailSavedStateTests testUnsaveThenReopenFromExploreReadsSaveAndSavingAgainReadsRemove]' passed (0.001 seconds).
+Test Suite 'PoseDetailSavedStateTests' passed at 2026-12-07 00:26:30.792.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.110 (0.115) seconds
+Test Suite 'PoseSavedIDsAdapterTests' started at 2026-12-07 00:26:30.792.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadFallsBackToTheCachedSavedList]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadFallsBackToTheCachedSavedList]' passed (0.034 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:953: error: -[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute] : XCTAssertTrue failed - a guest's saves come from the device overlay, not the account
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:954: error: -[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute] : XCTAssertEqual failed: ("1") is not equal to ("0") - no /api/me/saved without a session (it would be a 401)
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute]' failed (0.222 seconds).
+Test Suite 'PoseSavedIDsAdapterTests' failed at 2026-12-07 00:26:31.058.
+	 Executed 6 tests, with 2 failures (0 unexpected) in 0.264 (0.266) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-07 00:26:31.059.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 0.374 (0.382) seconds
+Test Suite 'Selected tests' failed at 2026-12-07 00:26:31.059.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 0.374 (0.382) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796577993.072201 49002177 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-07 00:27:03.966 xcodebuild[61228:49001668] [MT] IDETestOperationsObserverDebug: 38.129 elapsed -- Testing started completed.
+2026-12-07 00:27:03.967 xcodebuild[61228:49001668] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 00:27:03.968 xcodebuild[61228:49001668] [MT] IDETestOperationsObserverDebug: 38.129 sec, +38.129 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.07_00-26-24-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 130125824 bytes freed
+exit 65

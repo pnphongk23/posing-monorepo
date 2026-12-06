@@ -1,0 +1,53 @@
+disk ok: 6922 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/PoseDetailSavedStateTests -only-testing:iosAppTests/PoseSavedIDsAdapterTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=17 · failures=24 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+	 Executed 11 tests, with 16 failures (0 unexpected) in 15.728 (15.735) seconds
+Test Suite 'PoseSavedIDsAdapterTests' started at 2026-12-06 23:52:45.881.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:646: error: -[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore] : XCTAssertEqual failed: ("[]") is not equal to ("["p2", "p1"]")
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:647: error: -[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore] : XCTAssertEqual failed: ("0") is not equal to ("3") - the 0-row page is the last request
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testAnEmptyPageEndsTheReadEvenWhenTotalPromisesMore]' failed (0.009 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadFallsBackToTheCachedSavedList]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:623: error: -[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadFallsBackToTheCachedSavedList] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b"]") - the offline catalog still knows which poses the account saved
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadFallsBackToTheCachedSavedList]' failed (0.026 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:657: error: -[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty] : failed - an unknown answer must not read as an empty list, got []
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testOfflineReadWithNothingCachedThrowsInsteadOfAnsweringEmpty]' failed (0.001 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:634: error: -[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead] : XCTAssertEqual failed: ("0") is not equal to ("10") - a wrong total must not loop
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:635: error: -[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead] : XCTAssertEqual failed: ("0") is not equal to ("10") - the ids read before the cap are kept
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testReadStopsAtThePageCapAndKeepsWhatItRead]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity]' started.
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:573: error: -[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity] : XCTAssertEqual failed: ("[]") is not equal to ("["b", "a"]")
+/Users/phamnhuphong/Git/ai-pose-ap018/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:574: error: -[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSavedIDsComeFromTheAccountRouteAndNeverTouchCommunity]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute]' started.
+Test Case '-[iosAppTests.PoseSavedIDsAdapterTests testSignedOutReadAsksNoAccountRoute]' passed (0.001 seconds).
+Test Suite 'PoseSavedIDsAdapterTests' failed at 2026-12-06 23:52:45.924.
+	 Executed 6 tests, with 8 failures (0 unexpected) in 0.040 (0.042) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 23:52:45.924.
+	 Executed 17 tests, with 24 failures (0 unexpected) in 15.768 (15.778) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 23:52:45.924.
+	 Executed 17 tests, with 24 failures (0 unexpected) in 15.768 (15.779) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796575967.935479 48931216 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 23:53:20.976 xcodebuild[41317:48930432] [MT] IDETestOperationsObserverDebug: 59.612 elapsed -- Testing started completed.
+2026-12-06 23:53:20.976 xcodebuild[41317:48930432] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 23:53:20.976 xcodebuild[41317:48930432] [MT] IDETestOperationsObserverDebug: 59.612 sec, +59.612 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_23-52-19-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 129921024 bytes freed
+exit 65
