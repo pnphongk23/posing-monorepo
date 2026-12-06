@@ -5,6 +5,10 @@
 #   xcrun simctl ui <UDID> content_size accessibility-extra-large
 #   … run … then: appearance light, content_size large
 #
+# Manual setup: `run.sh` never applies or restores these settings, so in a full-suite run this flow executes at
+# whatever appearance and text size the simulator has and proves the AX layout only when the setup above was done
+# by hand first. Whoever sets it owns the reset: leaving dark/AX on changes every flow that runs afterwards.
+#
 # What the case is about: at the largest text size a state panel and its action must still be reachable —
 # the failure mode F4 fixes (a stacked, offset illustration swallowing the copy) is only visible here.
 appId: ${APP_ID}
