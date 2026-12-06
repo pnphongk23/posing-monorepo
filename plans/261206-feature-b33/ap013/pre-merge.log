@@ -1,0 +1,17 @@
+AP-013 pre-merge log
+HEAD: bb8bb304 (merge of main b31bcd60 into feat/ap013-offline-poses)
+E2E env: không nạp (lần chạy đầu, trước khi chủ quyết định chạy flow e2e)
+
+Order: focus -> mutation (edit, run, revert, git diff empty) -> affected -> full -> Maestro
+  focus      170/0   fix2-focus.log
+  mutation   generation-after-fetch => R-a test red   mutation-art-generation-before-fetch.log
+  affected   1349/0  fix2-affected.log
+  full       1349/0
+  RED R-a/R-c/presenter: 3 assertion failures  red-ra-rc.log
+
+Maestro, one run before merge (47 non-e2e flows): 37 PASS, 10 FAIL
+  CAM-014 CAM-015 CAM-016 CAM-032 PAY-001 PAY-024 PAY-026 SAV-001 SAV-002 SAV-003
+Solo reruns after merge: NOT RUN. Simulator 7CC9393C stuck "Shutting Down" (boot timeout), 0 of 11 flows run:
+  CAM-014/015/016/032, PAY-001/024/026, SAV-001, OFF-003/004/010 (SAV-002/003 also pending)
+PAY-001/024/026 earlier failure cause: build lacked RevenueCat key (now copied, gitignored).
+Flows needing the QA account (13 e2e-tagged + SAV-002/003) were not run in the pre-merge pass.

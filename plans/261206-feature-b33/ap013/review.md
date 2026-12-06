@@ -74,7 +74,7 @@ Không có BLOCKER. Có 4 MAJOR, mục nào cũng sửa được ít dòng. Ph�
 
 ## Maestro chờ
 
-CHỜ (credential rotation): TC-OFF-003, TC-OFF-004, TC-OFF-010 — các flow đăng nhập bằng tài khoản QA, tạm dừng theo PM; chạy bù khi có mật khẩu mới. Đường màn kết quả: chỉ unit test + checklist trên máy của chủ (docs/qa/test-cases/offline-poses.md).
+CHỜ (credential rotation) — các flow đăng nhập bằng tài khoản QA, tạm dừng theo PM; chạy bù khi có mật khẩu mới. E2E env: không nạp. ID chính xác: TC-OFF-003, TC-OFF-004, TC-OFF-010, TC-EXT-001, TC-EXT-005, TC-EXT-008, TC-EXT-010, TC-PAY-023, TC-PAY-025, TC-PAY-030, TC-SAV-002, TC-SAV-003, TC-SAV-004, TC-SAV-010, TC-SET-005. Đường màn kết quả: chỉ unit test + checklist trên máy của chủ (docs/qa/test-cases/offline-poses.md).
 
 ## Re-review (HEAD d32f42ee)
 

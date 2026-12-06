@@ -1,0 +1,469 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap013/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/JobsServiceTests" "-only-testing:iosAppTests/JobsServiceSessionTests" "-only-testing:iosAppTests/JobDetailOfflineTests" "-only-testing:iosAppTests/PoseCatalogCreatedBucketTests" "-only-testing:iosAppTests/PoseCreatedArtStoreTests" "-only-testing:iosAppTests/PoseOfflinePrefetchTests" "-only-testing:iosAppTests/CameraOutlineCacheTests" "-only-testing:iosAppTests/AppImageDownsampleSizeTests" "-only-testing:iosAppTests/AppConfigServiceTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+
+2026-12-06 17:27:42.577130+0700 posing[76287:46709212] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 17:27:42.589838+0700 posing[76287:46709383] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 17:27:42.590034+0700 posing[76287:46709383] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 17:27:42.591398+0700 posing[76287:46709331] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 17:27:42.605759+0700 posing[76287:46709212] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 17:27:42.612745+0700 posing[76287:46709383] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 17:27:42.635342+0700 posing[76287:46709331] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 17:27:42.638439+0700 posing[76287:46709331] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 17:27:42.639119+0700 posing[76287:46709367] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 17:27:42.639212+0700 posing[76287:46709367] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 17:27:42.665186+0700 posing[76287:46709212] AIPOSE_PERF launch_first_paint ms=38 endpoint_source=cache-or-default
+2026-12-06 17:27:43.083916+0700 posing[76287:46709331] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-06 17:27:43.241554+0700 posing[76287:46709386] [connection] nw_endpoint_flow_failed_with_error [C1 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 17:27:43.241679+0700 posing[76287:46709333] [connection] nw_connection_get_connected_socket_block_invoke [C1] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 17:27:43.241853+0700 posing[76287:46709333] [Default] TCP Conn 0x60000331ed00 Failed : error 0:50 [50]
+2026-12-06 17:27:43.258652+0700 posing[76287:46709333] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-06 17:27:43.452837+0700 posing[76287:46709397] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+2026-12-06 17:27:43.453290+0700 posing[76287:46709397] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+2026-12-06 17:27:43.668354+0700 posing[76287:46709212] AIPOSE_PERF endpoint_finalized source=default ms=1041
+Test Suite 'Selected tests' started at 2026-12-06 17:27:43.671.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 17:27:43.671.
+Test Suite 'AppConfigServiceTests' started at 2026-12-06 17:27:43.671.
+Test Case '-[iosAppTests.AppConfigServiceTests testAcceptsRealRevenueCatKeyShape]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testAcceptsRealRevenueCatKeyShape]' passed (0.002 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testAccountEnabledResolutionOrder]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testAccountEnabledResolutionOrder]' passed (0.003 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testAccountSwitchIsReadFromTheSharedDocumentKey]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testAccountSwitchIsReadFromTheSharedDocumentKey]' passed (0.002 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testApplyUpdatesSharedAppConfig]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testApplyUpdatesSharedAppConfig]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testBridgedNumericNSNumberCannotTurnThePaywallOn]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testBridgedNumericNSNumberCannotTurnThePaywallOn]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testCachedExtractionOnIsTurnedOffByALateFetch]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testCachedExtractionOnIsTurnedOffByALateFetch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigCacheRoundTripAndFirstPaintUsesCachedFalse]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigCacheRoundTripAndFirstPaintUsesCachedFalse]' passed (0.006 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigCacheWithoutSuccessfulFetchUsesCompileTimeDefaults]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigCacheWithoutSuccessfulFetchUsesCompileTimeDefaults]' passed (0.002 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchErrorFallsBackToDefaults]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchErrorFallsBackToDefaults]' passed (0.109 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchNilDataEmptyOrInvalid]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchNilDataEmptyOrInvalid]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchSuccessApplied]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceFetchSuccessApplied]' passed (0.039 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceTimeoutFallsBackToDefaults]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testConfigSourceTimeoutFallsBackToDefaults]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testEntitlementIDPlaceholdersAreRejectedLikeTheSDKKey]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testEntitlementIDPlaceholdersAreRejectedLikeTheSDKKey]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testEveryFailedLaunchPathResolvesAccountsOff]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testEveryFailedLaunchPathResolvesAccountsOff]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testEveryFailedLaunchPathResolvesExtractionOff]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testEveryFailedLaunchPathResolvesExtractionOff]' passed (0.002 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testExtractPoseEnabledResolutionOrder]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testExtractPoseEnabledResolutionOrder]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testFailedFetchDoesNotOverwriteLastSuccessfulConfig]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testFailedFetchDoesNotOverwriteLastSuccessfulConfig]' passed (0.005 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testFetchedPaywallOffTurnsACachedPaywallOffInSession]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testFetchedPaywallOffTurnsACachedPaywallOffInSession]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testFetchedPaywallOnAppliesThroughTheSamePath]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testFetchedPaywallOnAppliesThroughTheSamePath]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testFirebasePlistInvalidWhenMissing]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testFirebasePlistInvalidWhenMissing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testFirstPaintStartsWithExtractionOff]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testFirstPaintStartsWithExtractionOff]' passed (0.003 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testLateFetchUpdatesThePaywallSwitch]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testLateFetchUpdatesThePaywallSwitch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testLegacyCacheWithoutThePaywallKeyDecodesWithTheSwitchOff]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testLegacyCacheWithoutThePaywallKeyDecodesWithTheSwitchOff]' passed (0.005 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testMissingEndpointUsesDefaultWhileOtherFieldsResolve]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testMissingEndpointUsesDefaultWhileOtherFieldsResolve]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testNumericNSNumberIsNotASwitch]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testNumericNSNumberIsNotASwitch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testOfflineFixtureFlagIsReadInDebugAndIgnoredInRelease]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testOfflineFixtureFlagIsReadInDebugAndIgnoredInRelease]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testOfflineLaunchKeepsTheLastSuccessfulSwitchesAtFirstPaint]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testOfflineLaunchKeepsTheLastSuccessfulSwitchesAtFirstPaint]' passed (0.007 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testParseBooleanRecognizesVariousTypesAndValues]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testParseBooleanRecognizesVariousTypesAndValues]' passed (0.004 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledDefaultsToOffWhenTheKeyIsMissing]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledDefaultsToOffWhenTheKeyIsMissing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledReadsBooleansAndRejectsWrongTypes]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledReadsBooleansAndRejectsWrongTypes]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledSurvivesTheCacheAndIsRestoredOffline]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testPaywallEnabledSurvivesTheCacheAndIsRestoredOffline]' passed (0.005 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testRejectsPlaceholderRevenueCatKey]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testRejectsPlaceholderRevenueCatKey]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithInvalidEndpointFallsBackToDefault]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithInvalidEndpointFallsBackToDefault]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithNilDataUsesDefaults]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithNilDataUsesDefaults]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithValidFirestoreData]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testResolveWithValidFirestoreData]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testSealedFetchKeepsEndpointAndAppliesKillSwitches]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testSealedFetchKeepsEndpointAndAppliesKillSwitches]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testSealedFetchStillUpdatesThePaywallSwitch]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testSealedFetchStillUpdatesThePaywallSwitch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testUnsealedFetchUpdatesAllConfigAndMayRebuildRoot]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testUnsealedFetchUpdatesAllConfigAndMayRebuildRoot]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testV1CacheDoesNotCarryItsDefaultExtractionOnIntoThisBuild]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testV1CacheDoesNotCarryItsDefaultExtractionOnIntoThisBuild]' passed (0.005 seconds).
+Test Case '-[iosAppTests.AppConfigServiceTests testV2CacheKeepsAnExplicitExtractionOn]' started.
+Test Case '-[iosAppTests.AppConfigServiceTests testV2CacheKeepsAnExplicitExtractionOn]' passed (0.005 seconds).
+Test Suite 'AppConfigServiceTests' passed at 2026-12-06 17:27:43.943.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.227 (0.271) seconds
+Test Suite 'AppImageDownsampleSizeTests' started at 2026-12-06 17:27:43.943.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testAFilledCellKeepsTheLongEdgeOfANonSquareBox]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testAFilledCellKeepsTheLongEdgeOfANonSquareBox]' passed (0.011 seconds).
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testCreatedRowsDecodeThroughTheSmallThumbnailProcessor]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testCreatedRowsDecodeThroughTheSmallThumbnailProcessor]' passed (0.006 seconds).
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testFullScreenSizesAreBoundedByTheScreenNotTheSource]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testFullScreenSizesAreBoundedByTheScreenNotTheSource]' passed (0.004 seconds).
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testGridCardsStayWithinTwiceTheirDrawnBox]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testGridCardsStayWithinTwiceTheirDrawnBox]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testListThumbnailsStayWithinTwiceTheirDrawnPoints]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testListThumbnailsStayWithinTwiceTheirDrawnPoints]' passed (0.001 seconds).
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testTheOverlayAndTheViewerShareOneCacheEntry]' started.
+Test Case '-[iosAppTests.AppImageDownsampleSizeTests testTheOverlayAndTheViewerShareOneCacheEntry]' passed (0.001 seconds).
+Test Suite 'AppImageDownsampleSizeTests' passed at 2026-12-06 17:27:43.970.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.024 (0.027) seconds
+Test Suite 'CameraOutlineCacheTests' started at 2026-12-06 17:27:43.970.
+Test Case '-[iosAppTests.CameraOutlineCacheTests testALocalOutlineFileIsFoundOnlyWhileItExists]' started.
+Test Case '-[iosAppTests.CameraOutlineCacheTests testALocalOutlineFileIsFoundOnlyWhileItExists]' passed (0.149 seconds).
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAnOutlineCachedUnderTheCameraProcessorIsFound]' started.
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAnOutlineCachedUnderTheCameraProcessorIsFound]' passed (0.024 seconds).
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAnOutlineNeverLoadedIsNotFound]' started.
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAnOutlineNeverLoadedIsNotFound]' passed (0.012 seconds).
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAThumbnailEntryOfTheSameFileIsNotTheOverlay]' started.
+Test Case '-[iosAppTests.CameraOutlineCacheTests testAThumbnailEntryOfTheSameFileIsNotTheOverlay]' passed (0.002 seconds).
+Test Suite 'CameraOutlineCacheTests' passed at 2026-12-06 17:27:44.186.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.188 (0.216) seconds
+Test Suite 'JobDetailOfflineTests' started at 2026-12-06 17:27:44.186.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAConnectivityFailureFallsBackToTheKeptGuide]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAConnectivityFailureFallsBackToTheKeptGuide]' passed (0.053 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testAKeptGuideWithoutASkeletonIsNotShownOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAKeptGuideWithoutASkeletonIsNotShownOffline]' passed (0.018 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testALaterNonConnectivityFailureReplacesAnEarlierOfflineOne]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testAServerRefusalIsNotMaskedByTheKeptGuide]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testAServerRefusalIsNotMaskedByTheKeptGuide]' passed (0.024 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testASuccessfulGuideIsKeptForOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testASuccessfulGuideIsKeptForOffline]' passed (0.014 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testATlsOrBadReplyFailureIsAnErrorNotOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testATlsOrBadReplyFailureIsAnErrorNotOffline]' passed (0.021 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testEveryConnectivityFailureCountsAsOffline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testEveryConnectivityFailureCountsAsOffline]' passed (0.017 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testOfflineWithNothingKeptSaysSoInsteadOfTheTransportError]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testOfflineWithNothingKeptSaysSoInsteadOfTheTransportError]' passed (0.011 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testOnlyAMissingConnectionCountsAsOfflineForImages]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testOnlyAMissingConnectionCountsAsOfflineForImages]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testRetryAfterReconnectingLoadsTheLiveGuide]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testRetryAfterReconnectingLoadsTheLiveGuide]' passed (0.013 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteClearsOnceTheOutlineLoads]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteClearsOnceTheOutlineLoads]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteDoesNotFollowAnotherPoseOutline]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteDoesNotFollowAnotherPoseOutline]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteShowsWhenTheLoadFailedForWantOfAConnection]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteStaysHiddenForAnyOtherFailure]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheCameraOutlineNoteStaysHiddenForAnyOtherFailure]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyGenerationIsTakenBeforeTheGuideFetch]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyGenerationIsTakenBeforeTheGuideFetch]' passed (0.016 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheDeviceCopyIsMadeBeforeTheDetailLeavesLoading]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheFailureTitleSaysOfflineOnlyForTheOfflineCopy]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheKeptGuideIsGoneAfterASessionChange]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheKeptGuideIsGoneAfterASessionChange]' passed (0.014 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderKeepsTheGuideAndMapsItAgainstTheEndpoint]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderKeepsTheGuideAndMapsItAgainstTheEndpoint]' passed (0.045 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderPassesTheServersRefusalThrough]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderPassesTheServersRefusalThrough]' passed (0.013 seconds).
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderTakesTheEpochBeforeTheRequest]' started.
+Test Case '-[iosAppTests.JobDetailOfflineTests testTheSharedLoaderTakesTheEpochBeforeTheRequest]' passed (0.013 seconds).
+Test Suite 'JobDetailOfflineTests' passed at 2026-12-06 17:27:44.493.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.296 (0.307) seconds
+Test Suite 'JobsServiceSessionTests' started at 2026-12-06 17:27:44.494.
+Test Case '-[iosAppTests.JobsServiceSessionTests testRefreshAcrossSignOutDoesNotWriteThePreviousAccountsJobs]' started.
+Test Case '-[iosAppTests.JobsServiceSessionTests testRefreshAcrossSignOutDoesNotWriteThePreviousAccountsJobs]' passed (0.051 seconds).
+Test Case '-[iosAppTests.JobsServiceSessionTests testSignInRefreshesForTheNewAccount]' started.
+Test Case '-[iosAppTests.JobsServiceSessionTests testSignInRefreshesForTheNewAccount]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceSessionTests testSignOutClearsTheAccountRowsAndStopsPolling]' started.
+Test Case '-[iosAppTests.JobsServiceSessionTests testSignOutClearsTheAccountRowsAndStopsPolling]' passed (0.127 seconds).
+Test Suite 'JobsServiceSessionTests' passed at 2026-12-06 17:27:44.679.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.183 (0.185) seconds
+Test Suite 'JobsServiceTests' started at 2026-12-06 17:27:44.679.
+Test Case '-[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading]' started.
+Test Case '-[iosAppTests.JobsServiceTests testASlowCatalogueWriteNeverLeavesALaterCancelledRefreshLoading]' passed (0.032 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testBackwardsClockDoesNotStretchTheResumeWait]' started.
+Test Case '-[iosAppTests.JobsServiceTests testBackwardsClockDoesNotStretchTheResumeWait]' passed (0.016 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshDoesNotRevertAnOverlappingRefreshThatLoaded]' passed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingBothOverlappingRefreshesLeavesNoSpinner]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading]' started.
+Test Case '-[iosAppTests.JobsServiceTests testCancellingOneOfTwoOverlappingRefreshesKeepsTheOtherLoading]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testColdStartOfflineRestoresFinishedRowsFromTheCreatedBucket]' started.
+2026-12-06 17:27:44.767287+0700 posing[76287:46709365] [Default] Task <1D092F7E-28FB-4C2C-B9FB-9CA1C9B077C2>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <1D092F7E-28FB-4C2C-B9FB-9CA1C9B077C2>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <1D092F7E-28FB-4C2C-B9FB-9CA1C9B077C2>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testColdStartOfflineRestoresFinishedRowsFromTheCreatedBucket]' passed (0.018 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testColdStartThatTheServerRefusesDoesNotRestoreKeptRows]' started.
+Test Case '-[iosAppTests.JobsServiceTests testColdStartThatTheServerRefusesDoesNotRestoreKeptRows]' passed (0.039 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline]' started.
+2026-12-06 17:27:44.813086+0700 posing[76287:46709365] [Default] Task <C636185B-8855-4B7F-BB94-47C1DD9831E2>.<1> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <C636185B-8855-4B7F-BB94-47C1DD9831E2>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <C636185B-8855-4B7F-BB94-47C1DD9831E2>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostOnceThenSuccessIsNotOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows]' started.
+2026-12-06 17:27:44.816925+0700 posing[76287:46709365] [Default] Task <881C61CB-7713-4E94-B70D-D43B25E57826>.<2> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <881C61CB-7713-4E94-B70D-D43B25E57826>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <881C61CB-7713-4E94-B70D-D43B25E57826>.<2>}
+2026-12-06 17:27:44.817468+0700 posing[76287:46709385] [Default] Task <00A5237D-EA3C-47E9-B6D7-E6DE8542AD31>.<3> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <00A5237D-EA3C-47E9-B6D7-E6DE8542AD31>.<3>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <00A5237D-EA3C-47E9-B6D7-E6DE8542AD31>.<3>}
+Test Case '-[iosAppTests.JobsServiceTests testConnectionLostTwiceIsOfflineAndKeepsRows]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobList]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobList]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobListItemWithNullPoseDraft]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeExtractionJobListItemWithNullPoseDraft]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeFailedJobStatusWithError]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeFailedJobStatusWithError]' passed (0.006 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeGuidePoseDetail]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeGuidePoseDetail]' passed (0.006 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeProcessingJobStatus]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeProcessingJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeQueuedJobStatus]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeQueuedJobStatus]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobStatusWithPoseId]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobStatusWithPoseId]' passed (0.009 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobWithOmittedProcessingTimeAndImages]' started.
+Test Case '-[iosAppTests.JobsServiceTests testDecodeSucceededJobWithOmittedProcessingTimeAndImages]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testExtractKillSwitchBlocksServiceRetryWithoutRequest]' started.
+Test Case '-[iosAppTests.JobsServiceTests testExtractKillSwitchBlocksServiceRetryWithoutRequest]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testFailedRefreshKeepsRowsAndTheCreatedBucket]' started.
+2026-12-06 17:27:44.864796+0700 posing[76287:46709332] [Default] Task <83ED7DB9-0A08-4A53-9305-134DFBF28F08>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <83ED7DB9-0A08-4A53-9305-134DFBF28F08>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <83ED7DB9-0A08-4A53-9305-134DFBF28F08>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testFailedRefreshKeepsRowsAndTheCreatedBucket]' passed (0.016 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnRefreshIssuesNoNetworkRequests]' started.
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnRefreshIssuesNoNetworkRequests]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnWritePathsThrowsSignInRequired]' started.
+Test Case '-[iosAppTests.JobsServiceTests testGuestGuardOnWritePathsThrowsSignInRequired]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobMovingFromProcessingToSucceededMovesToFinished]' started.
+Test Case '-[iosAppTests.JobsServiceTests testJobMovingFromProcessingToSucceededMovesToFinished]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testJobRowStatusAndActionMapping]' started.
+Test Case '-[iosAppTests.JobsServiceTests testJobRowStatusAndActionMapping]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testNotConnectedIsOfflineAfterASingleRequest]' started.
+2026-12-06 17:27:44.877339+0700 posing[76287:46709386] [Default] Task <81FF51BB-4389-4A8D-82DE-8DEF246E36F9>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <81FF51BB-4389-4A8D-82DE-8DEF246E36F9>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <81FF51BB-4389-4A8D-82DE-8DEF246E36F9>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testNotConnectedIsOfflineAfterASingleRequest]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' started.
+2026-12-06 17:27:44.880711+0700 posing[76287:46709365] [Default] Task <25D0344A-589E-42A8-B268-C0761A7C399F>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <25D0344A-589E-42A8-B268-C0761A7C399F>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <25D0344A-589E-42A8-B268-C0761A7C399F>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' started.
+2026-12-06 17:27:44.883609+0700 posing[76287:46709396] [Default] Task <9F6F998F-14A3-4FE0-A36E-08B2834F8BB4>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <9F6F998F-14A3-4FE0-A36E-08B2834F8BB4>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <9F6F998F-14A3-4FE0-A36E-08B2834F8BB4>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' passed (0.009 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineWithNothingKeptLeadsToTheOfflineEmptyCopy]' started.
+2026-12-06 17:27:44.899712+0700 posing[76287:46709386] [Default] Task <B3F4D454-67F1-43BB-8997-A9C5BE843C28>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <B3F4D454-67F1-43BB-8997-A9C5BE843C28>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <B3F4D454-67F1-43BB-8997-A9C5BE843C28>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testOfflineWithNothingKeptLeadsToTheOfflineEmptyCopy]' passed (0.012 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesAfterTheFreshnessWait]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesAfterTheFreshnessWait]' passed (0.015 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesUntilTheLastScreenStops]' started.
+2026-12-06 17:27:45.102809+0700 posing[76287:46709385] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+2026-12-06 17:27:45.767176+0700 posing[76287:46709385] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C3] Connection has no local endpoint
+Test Case '-[iosAppTests.JobsServiceTests testPollingContinuesUntilTheLastScreenStops]' passed (5.304 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPollingLifecycleAndIdempotency]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPollingLifecycleAndIdempotency]' passed (0.156 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testPoseExtractionJobStatusEnvelopeSymmetry]' started.
+Test Case '-[iosAppTests.JobsServiceTests testPoseExtractionJobStatusEnvelopeSymmetry]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testRefreshSplitsInProgressAndFinished]' started.
+Test Case '-[iosAppTests.JobsServiceTests testRefreshSplitsInProgressAndFinished]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testResumingPollingWithFreshDataDoesNotRefreshAgain]' started.
+Test Case '-[iosAppTests.JobsServiceTests testResumingPollingWithFreshDataDoesNotRefreshAgain]' passed (0.309 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSessionChangeClearsMemoryAndTheCreatedBucket]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSessionChangeClearsMemoryAndTheCreatedBucket]' passed (0.045 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSessionTeardownStopsPollingAndClearsState]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSessionTeardownStopsPollingAndClearsState]' passed (0.054 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionExactMultipartPayloadAndNilDraft]' started.
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionExactMultipartPayloadAndNilDraft]' passed (0.016 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionIncludesDraftFields]' started.
+Test Case '-[iosAppTests.JobsServiceTests testStartPoseExtractionIncludesDraftFields]' passed (0.002 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' started.
+2026-12-06 17:27:50.815575+0700 posing[76287:46709385] [Default] Task <4206EFB8-0123-4089-B25F-D0AF35309164>.<2> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4206EFB8-0123-4089-B25F-D0AF35309164>.<2>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4206EFB8-0123-4089-B25F-D0AF35309164>.<2>}
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshWritesFinishedPosesToTheCreatedBucket]' started.
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshWritesFinishedPosesToTheCreatedBucket]' passed (0.019 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows]' started.
+Test Case '-[iosAppTests.JobsServiceTests testTheOfflineBannerSaysKeptPosesAreShownOnlyWhenThereAreRows]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline]' started.
+2026-12-06 17:27:50.839840+0700 posing[76287:46709385] [Default] Task <96299A20-0B2B-46A7-B44E-342C8B418E1B>.<1> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <96299A20-0B2B-46A7-B44E-342C8B418E1B>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <96299A20-0B2B-46A7-B44E-342C8B418E1B>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testTimedOutOnceThenSuccessIsNotOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testTransientFailureIsNotRetriedAfterTheSessionChanged]' started.
+2026-12-06 17:27:50.843955+0700 posing[76287:46709367] [Default] Task <4D0DB2FC-A575-45AE-9AD9-66C2EF9FB8E6>.<1> finished with error [-1005] Error Domain=NSURLErrorDomain Code=-1005 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4D0DB2FC-A575-45AE-9AD9-66C2EF9FB8E6>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4D0DB2FC-A575-45AE-9AD9-66C2EF9FB8E6>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testTransientFailureIsNotRetriedAfterTheSessionChanged]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobEarlyStreamTerminationCancelsInternalPollingTask]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobEarlyStreamTerminationCancelsInternalPollingTask]' passed (0.102 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobRecoversFromOfflineAndEmitsOnline]' started.
+2026-12-06 17:27:50.949491+0700 posing[76287:46709365] [Default] Task <4A4D9AAA-F0D2-4615-B9B7-E03537DBC2E6>.<1> finished with error [-1009] Error Domain=NSURLErrorDomain Code=-1009 "(null)" UserInfo={_NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4A4D9AAA-F0D2-4615-B9B7-E03537DBC2E6>.<1>"
+), _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4A4D9AAA-F0D2-4615-B9B7-E03537DBC2E6>.<1>}
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobRecoversFromOfflineAndEmitsOnline]' passed (5.042 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnFailed]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnFailed]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnSucceeded]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesOnSucceeded]' passed (0.001 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' started.
+Test Case '-[iosAppTests.JobsServiceTests testWatchJobTerminatesWithGoneOn404]' passed (0.001 seconds).
+Test Suite 'JobsServiceTests' passed at 2026-12-06 17:27:55.995.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 11.294 (11.316) seconds
+Test Suite 'PoseCatalogCreatedBucketTests' started at 2026-12-06 17:27:55.996.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAnUnknownPoseHasNoCachedGuide]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAnUnknownPoseHasNoCachedGuide]' passed (0.022 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAPoseLookupDoesNotAnswerWithAKeptCreatedPose]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAPoseLookupDoesNotAnswerWithAKeptCreatedPose]' passed (0.020 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAServerStatusTheCacheCannotStoreStillKeepsTheGuide]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAServerStatusTheCacheCannotStoreStillKeepsTheGuide]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASessionChangeLandingBetweenFetchAndCommitDoesNotRepopulateTheOldAccount]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASessionChangeLandingBetweenFetchAndCommitDoesNotRepopulateTheOldAccount]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASingleDetailWriteIsAlsoGuardedByTheEpoch]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testASingleDetailWriteIsAlsoGuardedByTheEpoch]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAWriteThatStartedBeforeASessionChangeCommitsNothing]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testAWriteThatStartedBeforeASessionChangeCommitsNothing]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testClearSavedStateRemovesCreatedRowsButNotLegacyLocalPoses]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testClearSavedStateRemovesCreatedRowsButNotLegacyLocalPoses]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedGuidesRoundTripThroughTheCreatedBucket]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedGuidesRoundTripThroughTheCreatedBucket]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedRowsAreInvisibleToTheCommunityAndSavedCatalogue]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testCreatedRowsAreInvisibleToTheCommunityAndSavedCatalogue]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testReplacingAllDropsCreatedPosesTheServerNoLongerListsButKeepsOthersWhenMerging]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testReplacingAllDropsCreatedPosesTheServerNoLongerListsButKeepsOthersWhenMerging]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testTheCatalogueCountDoesNotIncludeKeptCreatedPoses]' started.
+Test Case '-[iosAppTests.PoseCatalogCreatedBucketTests testTheCatalogueCountDoesNotIncludeKeptCreatedPoses]' passed (0.009 seconds).
+Test Suite 'PoseCatalogCreatedBucketTests' passed at 2026-12-06 17:27:56.118.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.119 (0.122) seconds
+Test Suite 'PoseCreatedArtStoreTests' started at 2026-12-06 17:27:56.118.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganAfterTheWipeIsKept]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganAfterTheWipeIsKept]' passed (0.005 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testAWriteThatBeganBeforeAWipeLeavesNothingBehind]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testByteCeilingEvictsOldestFirstUntilItFits]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testByteCeilingEvictsOldestFirstUntilItFits]' passed (0.007 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testCountCeilingEvictsTheLeastRecentlyViewedPose]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testCountCeilingEvictsTheLeastRecentlyViewedPose]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDefaultCeilingIsFiftyMegabytesOrThirtyPoses]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDefaultCeilingIsFiftyMegabytesOrThirtyPoses]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsampledCopyKeepsTheAspectAndFitsTheLongEdge]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsampledCopyKeepsTheAspectAndFitsTheLongEdge]' passed (0.061 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingGarbageReturnsNilInsteadOfStoringIt]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingGarbageReturnsNilInsteadOfStoringIt]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingNeverUpscalesASmallImage]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testDownsamplingNeverUpscalesASmallImage]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testOnePoseLargerThanTheCeilingStillKeepsItself]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testOnePoseLargerThanTheCeilingStillKeepsItself]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllClearsTheStore]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllClearsTheStore]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllForSessionChangeWipesEveryAccountFolder]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testRemoveAllForSessionChangeWipesEveryAccountFolder]' passed (0.004 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheAccountIdIsNotWrittenToThePath]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheAccountIdIsNotWrittenToThePath]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheCopyIsExcludedFromBackup]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheCopyIsExcludedFromBackup]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheGenerationOnlyMovesOnAWipe]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheGenerationOnlyMovesOnAWipe]' passed (0.003 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheSessionChangeWipeAlsoDropsAWriteStillInFlightInTheAppStore]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testTheSessionChangeWipeAlsoDropsAWriteStillInFlightInTheAppStore]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testWrittenArtReadsBackPerKindAndPose]' started.
+Test Case '-[iosAppTests.PoseCreatedArtStoreTests testWrittenArtReadsBackPerKindAndPose]' passed (0.004 seconds).
+Test Suite 'PoseCreatedArtStoreTests' passed at 2026-12-06 17:27:56.228.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.105 (0.110) seconds
+Test Suite 'PoseOfflinePrefetchTests' started at 2026-12-06 17:27:56.228.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPersistThatBeganBeforeAWipeWritesNothing]' passed (0.015 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedBeforeASignOutLeavesNoArtOnTheDevice]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedBeforeASignOutLeavesNoArtOnTheDevice]' passed (0.061 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedWithoutASignOutIsKeptOnTheDevice]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseFetchedWithoutASignOutIsKeptOnTheDevice]' passed (0.057 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutALineDrawingHasNoOverlayTarget]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPoseWithoutArtHasNothingToPrefetch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testAPrivatePoseIsNeitherConfirmedNorPrefetchedHere]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testASecondPrefetchMakesNoRequest]' passed (0.034 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAConfirmedPoseOnlinePrefetchesIt]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testOpeningAnUnavailablePoseDownloadsNothing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingDoesNothingForAnArtThatIsNotInTheCache]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPersistingTheDeviceCopyReadsTheCacheAndMakesNoRequest]' passed (0.015 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchFetchesEachPhotoOnceAndNeverOnAnExpensiveOrConstrainedPath]' passed (0.034 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchLoadsEveryMissingTargetOnceAndLeavesThePoseReady]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchOnlyLoadsTheTargetsStillMissing]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testPrefetchSkipsWhatIsAlreadyCached]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testReadyOnlyOnceEverySizeIsCached]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreLeavesWhatIsStillCachedAlone]' passed (0.006 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testRestoreRefillsEverySizeFromTheDeviceCopyWithoutTheNetwork]' passed (0.009 seconds).
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' started.
+Test Case '-[iosAppTests.PoseOfflinePrefetchTests testTargetsAreTheHeroTheOverlayAndTheViewerPhoto]' passed (0.001 seconds).
+Test Suite 'PoseOfflinePrefetchTests' passed at 2026-12-06 17:27:56.476.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.242 (0.248) seconds
+Test Suite 'iosAppTests.xctest' passed at 2026-12-06 17:27:56.476.
+	 Executed 170 tests, with 0 failures (0 unexpected) in 12.678 (12.805) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 17:27:56.477.
+	 Executed 170 tests, with 0 failures (0 unexpected) in 12.678 (12.806) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796552878.483800 46709212 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 17:27:58.811 xcodebuild[75613:46704458] [MT] IDETestOperationsObserverDebug: 47.439 elapsed -- Testing started completed.
+2026-12-06 17:27:58.811 xcodebuild[75613:46704458] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 17:27:58.811 xcodebuild[75613:46704458] [MT] IDETestOperationsObserverDebug: 47.439 sec, +47.439 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_17-27-09-+0700.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
