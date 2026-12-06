@@ -664,7 +664,9 @@ final class PosesAdapterTests: XCTestCase {
             guard landed.setOnce() else { return }
             await cache.handleBookmarkChange(poseId: "x", isSaved: false)
         }
-        let all = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: PoseFilterState(), cache: cache)
+        let everything = PoseFilterState()
+        everything.filter = .all
+        let all = PoseAPIServiceAdapter(remote: remote, baseURL: Self.baseURL, filterState: everything, cache: cache)
         _ = try await all.poses(query: nil)
         XCTAssertEqual(remote.savedCallCount, 2, "the whole-catalogue read asked for the saved poses too")
 
