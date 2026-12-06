@@ -54,7 +54,7 @@
 | TC-PAY-002-capture-ungated | PASS |
 | TC-PAY-003-paywall-signin-prompt | PASS |
 | TC-PAY-004-purchase-annual-entitles | PASS |
-| TC-PAY-005-signout-regates-capture | SKIP (stale) |
+| TC-PAY-005-signout-guest-asks-sign-in | PASS 54efcd64 (khách bị hỏi đăng nhập ở Choose photo; đột biến đỏ đúng bước) |
 | TC-PAY-006-second-account-no-carryover | PASS |
 | TC-PAY-008-close-paywall | PASS |
 | TC-PAY-009-signin-apple-first | PASS |
