@@ -300,7 +300,9 @@ final class APSavedFilterRestore: ObservableObject {
     /// Schedules the restore unconditionally. `restore` runs only if nothing cancels it first.
     func schedule(_ restore: @escaping @MainActor () -> Void) {
         task?.cancel()
-        task = Task { @MainActor in
+        // Holds the object on purpose: the restore of a torn-down surface runs after the view (and its
+        // `@StateObject`) is gone, and `deinit` would cancel it if nothing kept the object alive until then.
+        task = Task { @MainActor [self] in
             try? await Task.sleep(nanoseconds: UInt64(max(0, grace) * 1_000_000_000))
             guard !Task.isCancelled else { return }
             restore()
