@@ -1,7 +1,7 @@
 | flow | result |
 |---|---|
 | TC-ACC-001-account-signed-out | PASS |
-| TC-ACC-005-delete-account-confirm | FAIL (rerun FAIL; cfa188c6 FAIL identically: relaunch lands on Create, poses.open-search is on Explore -> stale flow, not a regression) |
+| TC-ACC-005-delete-account-confirm | PASS sau sửa flow 141c099a (relaunch giữ tham số chạy; Create sau relaunch là đúng theo AppTabRouting.launchTab) |
 | TC-ACC-007-email-form | PASS |
 | TC-ACC-008-accounts-off | PASS |
 | TC-ACC-009-apple-button-label | PASS |
@@ -54,7 +54,7 @@
 | TC-PAY-002-capture-ungated | PASS |
 | TC-PAY-003-paywall-signin-prompt | PASS |
 | TC-PAY-004-purchase-annual-entitles | PASS |
-| TC-PAY-005-signout-regates-capture | SKIP (stale) |
+| TC-PAY-005-signout-guest-asks-sign-in | PASS 54efcd64 (khách bị hỏi đăng nhập ở Choose photo; đột biến đỏ đúng bước) |
 | TC-PAY-006-second-account-no-carryover | PASS |
 | TC-PAY-008-close-paywall | PASS |
 | TC-PAY-009-signin-apple-first | PASS |

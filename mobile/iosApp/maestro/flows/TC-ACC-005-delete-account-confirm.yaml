@@ -37,9 +37,24 @@ tags: [TC-ACC-005, p1, e2e]
 - extendedWaitUntil:
     visible: "posing.*Delete account request"
     timeout: 40000
-# Back in the app the session is untouched.
-- launchApp
+# Back in the app the session is untouched. Relaunch with the run's own launch arguments (Create is the
+# launch tab while extract is on, Explore only when it is off) and without clearing state or keychain,
+# then prove the session from Settings: the identity card is there and the signed-out card is not.
+- launchApp:
+    stopApp: true
+    arguments:
+      AIPoseExtractPoseEnabled: "false"
+      AIPoseAccountsEnabled: "YES"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
     timeout: 40000
+- runFlow: ../subflows/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings.accountCard"
+    timeout: 20000
+- assertVisible:
+    id: "settings.account.row"
+- assertNotVisible:
+    id: "settings.signIn.card"
