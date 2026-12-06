@@ -1,0 +1,9 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+
+Waiting for flows to complete...
+[Passed] TC-EXT-003-extract-flag-off (22s)
+[Passed] TC-EXT-010-create-no-offline-banner (55s)
+
+2/2 Flows Passed in 1m 17s
+
