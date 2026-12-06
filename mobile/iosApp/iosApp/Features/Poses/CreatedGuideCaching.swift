@@ -7,20 +7,4 @@ protocol CreatedGuideCaching: Sendable {
     func cachedCreatedGuide(id: String) async -> GuidePose?
 }
 
-extension PoseCatalogCacheStore: CreatedGuideCaching {
-    func cacheCreatedGuides(_ guides: [GuidePose], replacingAll: Bool, epoch: UInt64) async -> Bool {
-        false
-    }
-
-    func cacheCreatedGuide(_ guide: GuidePose, epoch: UInt64) async -> Bool {
-        false
-    }
-
-    func cachedCreatedGuide(id: String) async -> GuidePose? {
-        nil
-    }
-
-    func cachedCreatedGuides() async -> [GuidePose] {
-        []
-    }
-}
+extension PoseCatalogCacheStore: CreatedGuideCaching {}

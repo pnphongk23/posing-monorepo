@@ -36,6 +36,29 @@ final class PoseCatalogCreatedBucketTests: XCTestCase {
         PoseCatalogCacheStore(repository: temp.repository, scheduler: DetachedPoseRefreshScheduler())
     }
 
+    func testAServerStatusTheCacheCannotStoreStillKeepsTheGuide() async throws {
+        let temp = try OfflineTempDatabase()
+        defer { temp.cleanUp() }
+        let store = makeStore(temp)
+        for (index, status) in ["private", "draft", "succeeded"].enumerated() {
+            let base = makeCreatedGuide("s\(index)", name: "Pose \(index)")
+            let guide = GuidePose(
+                poseId: base.poseId, ownerAccountId: base.ownerAccountId, name: base.name, description: base.description,
+                tags: base.tags, difficulty: base.difficulty, bodyParts: base.bodyParts, status: status,
+                originalUrl: base.originalUrl, skeletonUrl: base.skeletonUrl, thumbnailUrl: base.thumbnailUrl,
+                currentJobId: base.currentJobId, createdAt: base.createdAt, updatedAt: base.updatedAt
+            )
+
+            let wrote = await store.cacheCreatedGuide(guide, epoch: store.beginAccountScopedOperation())
+
+            XCTAssertTrue(wrote, "a \(status) pose from the server is kept for offline")
+            let restored = await store.cachedCreatedGuide(id: guide.poseId)
+            XCTAssertEqual(restored?.name, "Pose \(index)")
+        }
+        let stored = try await temp.repository.all()
+        XCTAssertTrue(stored.allSatisfy { $0.status == PoseCatalogMapping.unsavedStatus }, "a Created pose is never a saved one")
+    }
+
     func testCreatedGuidesRoundTripThroughTheCreatedBucket() async throws {
         let temp = try OfflineTempDatabase()
         defer { temp.cleanUp() }

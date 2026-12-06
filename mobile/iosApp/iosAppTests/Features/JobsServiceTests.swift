@@ -242,7 +242,7 @@ final class JobsServiceTests: XCTestCase {
             return (HTTPURLResponse(url: URL(string: "https://test.local")!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data())
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertFalse(requestMade)
@@ -259,7 +259,7 @@ final class JobsServiceTests: XCTestCase {
             return (HTTPURLResponse(url: URL(string: "https://test.local")!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data())
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         let draft = PoseDraft(name: "Test", tags: ["tag"])
 
         do {
@@ -302,7 +302,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         AppConfig.shared.applyExtractPoseEnabled(false)
         do {
             try await service.retry(id: "job1")
@@ -325,7 +325,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertEqual(service.inProgress.count, 1)
@@ -388,7 +388,7 @@ final class JobsServiceTests: XCTestCase {
             }
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
         XCTAssertEqual(service.inProgress.count, 1)
         XCTAssertEqual(service.finished.count, 0)
@@ -410,7 +410,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         var events: [JobWatchEvent] = []
         for await event in service.watchJob(id: "550e8400-e29b-41d4-a716-446655440000") {
             events.append(event)
@@ -441,7 +441,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         var events: [JobWatchEvent] = []
         for await event in service.watchJob(id: "non-existent") {
             events.append(event)
@@ -464,7 +464,7 @@ final class JobsServiceTests: XCTestCase {
             }
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         var events: [JobWatchEvent] = []
         for await event in service.watchJob(id: "job1") {
             events.append(event)
@@ -487,7 +487,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         var events: [JobWatchEvent] = []
         for await event in service.watchJob(id: "550e8400-e29b-41d4-a716-446655440000") {
             events.append(event)
@@ -512,7 +512,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         for await _ in service.watchJob(id: "job1") {
             break
         }
@@ -533,7 +533,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertFalse(service.isOffline)
@@ -560,7 +560,7 @@ final class JobsServiceTests: XCTestCase {
                 Data(JobsFixtures.extractionJobListJSON.utf8)
             )
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
         XCTAssertFalse(service.isOffline)
 
@@ -593,7 +593,7 @@ final class JobsServiceTests: XCTestCase {
 
     func testCancelledRefreshKeepsRowsAndDoesNotSetOffline() async {
         answerWithJobList()
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
         XCTAssertEqual(service.inProgress.count, 1)
         XCTAssertEqual(service.finished.count, 2)
@@ -609,7 +609,7 @@ final class JobsServiceTests: XCTestCase {
 
     func testCancelledFirstRefreshDoesNotSetOffline() async {
         MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertFalse(service.isOffline)
@@ -618,7 +618,7 @@ final class JobsServiceTests: XCTestCase {
     }
 
     func testCancellingARefreshOnTheWireDoesNotSetOffline() async {
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         let onTheWire = expectation(description: "list request left the app")
         MockURLProtocol.onRequestHeld = { onTheWire.fulfill() }
 
@@ -632,7 +632,7 @@ final class JobsServiceTests: XCTestCase {
 
     func testOfflineStaysWhenLaterRefreshIsCancelled() async {
         answerWithJobList()
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         MockURLProtocol.requestHandler = { _ in throw URLError(.notConnectedToInternet) }
@@ -652,7 +652,7 @@ final class JobsServiceTests: XCTestCase {
             arrivals.increment()
             (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
 
         let refreshA = Task { await service.refresh() }
         await fulfillment(of: [aOnTheWire], timeout: 5)
@@ -679,7 +679,7 @@ final class JobsServiceTests: XCTestCase {
             arrivals.increment()
             (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
 
         let refreshA = Task { await service.refresh() }
         await fulfillment(of: [aOnTheWire], timeout: 5)
@@ -703,7 +703,7 @@ final class JobsServiceTests: XCTestCase {
             arrivals.increment()
             (arrivals.value == 1 ? aOnTheWire : bOnTheWire).fulfill()
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
 
         let refreshA = Task { await service.refresh() }
         await fulfillment(of: [aOnTheWire], timeout: 5)
@@ -736,7 +736,7 @@ final class JobsServiceTests: XCTestCase {
                 Data(JobsFixtures.extractionJobListJSON.utf8)
             )
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         while await sessionBoundary.subscriberCountForTests() == 0 { await Task.yield() }
 
         let refresh = Task { await service.refresh() }
@@ -767,7 +767,7 @@ final class JobsServiceTests: XCTestCase {
     func testConnectionLostOnceThenSuccessIsNotOffline() async {
         let calls = Counter()
         failThenAnswer(.networkConnectionLost, failures: 1, calls: calls)
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertFalse(service.isOffline, "a dead keep-alive connection (-1005) heals on the next request")
@@ -780,7 +780,7 @@ final class JobsServiceTests: XCTestCase {
     func testTimedOutOnceThenSuccessIsNotOffline() async {
         let calls = Counter()
         failThenAnswer(.timedOut, failures: 1, calls: calls)
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertFalse(service.isOffline)
@@ -790,7 +790,7 @@ final class JobsServiceTests: XCTestCase {
 
     func testConnectionLostTwiceIsOfflineAndKeepsRows() async {
         answerWithJobList()
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
         XCTAssertEqual(service.finished.count, 2)
 
@@ -813,7 +813,7 @@ final class JobsServiceTests: XCTestCase {
             calls.increment()
             throw URLError(.notConnectedToInternet)
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
 
         XCTAssertTrue(service.isOffline)
@@ -846,7 +846,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         service.startPolling()
         service.startPolling()
 
@@ -871,7 +871,7 @@ final class JobsServiceTests: XCTestCase {
                 Data(JobsFixtures.extractionJobListJSON.utf8)
             )
         }
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         service.startPolling() // Create appears
         service.startPolling() // Library › Created appears before Create disappears
         service.stopPolling() // Create disappears
@@ -891,7 +891,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
         let clock = TestClock()
-        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now })
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, now: { clock.now })
 
         service.startPolling()
         try? await Task.sleep(nanoseconds: 100_000_000)
@@ -925,7 +925,7 @@ final class JobsServiceTests: XCTestCase {
         }
         let clock = TestClock()
         let sleeper = RecordingSleeper(immediateCalls: 1)
-        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
         await service.refresh()
 
         // The wall clock jumps back an hour while polling is stopped.
@@ -948,7 +948,7 @@ final class JobsServiceTests: XCTestCase {
         }
         let clock = TestClock()
         let sleeper = RecordingSleeper(immediateCalls: 1)
-        let service = JobsService(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, now: { clock.now }, sleep: { await sleeper.sleep($0) })
         await service.refresh()
         XCTAssertEqual(requestCount.value, 1)
 
@@ -978,7 +978,7 @@ final class JobsServiceTests: XCTestCase {
             )
         }
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary)
         await service.refresh()
         XCTAssertEqual(service.inProgress.count, 1)
 
@@ -1016,7 +1016,7 @@ final class JobsServiceTests: XCTestCase {
         await seedCreated(store, [makeCreatedGuide("p1", name: "Tree", job: "job-p1")])
         answerOffline()
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
         await service.refresh()
 
         XCTAssertEqual(service.finished.map(\.jobId), ["job-p1"], "a cold offline launch still lists the poses kept earlier")
@@ -1032,7 +1032,7 @@ final class JobsServiceTests: XCTestCase {
         defer { temp.cleanUp() }
         let store = createdBucket(temp)
         answerWithJobList()
-        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
         await service.refresh()
         let before = service.finished
         XCTAssertFalse(before.isEmpty)
@@ -1051,7 +1051,7 @@ final class JobsServiceTests: XCTestCase {
         defer { temp.cleanUp() }
         answerOffline()
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: createdBucket(temp))
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: createdBucket(temp))
         await service.refresh()
 
         XCTAssertTrue(service.finished.isEmpty)
@@ -1069,7 +1069,7 @@ final class JobsServiceTests: XCTestCase {
         let store = createdBucket(temp)
         await seedCreated(store, [makeCreatedGuide("p1")])
         answerWithJobList()
-        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
         await service.refresh()
         XCTAssertFalse(service.finished.isEmpty)
 
@@ -1091,7 +1091,7 @@ final class JobsServiceTests: XCTestCase {
         let store = createdBucket(temp)
         answerWithJobList()
 
-        let service = JobsService(api: apiService, boundary: sessionBoundary, cache: store)
+        let service = JobsService.isolated(api: apiService, boundary: sessionBoundary, cache: store)
         await service.refresh()
 
         let kept = await store.cachedCreatedGuides()

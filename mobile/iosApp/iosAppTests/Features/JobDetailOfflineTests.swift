@@ -1,3 +1,4 @@
+import Kingfisher
 import XCTest
 @testable import iosApp
 
@@ -146,5 +147,24 @@ final class JobDetailOfflineTests: XCTestCase {
         await presenter.loadTask?.value
 
         guard case .failed? = presenter.route?.state else { return XCTFail("another account must not see the previous account's pose") }
+    }
+
+    /// The photo viewer, the camera outline and the private detail share one definition of "offline".
+    func testOnlyAMissingConnectionCountsAsOfflineForImages() {
+        let offline = KingfisherError.responseError(reason: .URLSessionError(error: URLError(.notConnectedToInternet)))
+        let cacheOnly = KingfisherError.cacheError(reason: .imageNotExisting(key: "k"))
+        let refused = KingfisherError.responseError(reason: .invalidHTTPStatusCode(response: HTTPURLResponse(
+            url: URL(string: "https://api.test/x")!, statusCode: 404, httpVersion: nil, headerFields: nil
+        )!))
+        let broken = KingfisherError.processorError(reason: .processingFailed(
+            processor: DefaultImageProcessor.default, item: .data(Data([1]))
+        ))
+
+        XCTAssertTrue(OfflineFailure.isConnectivity(offline))
+        XCTAssertTrue(OfflineFailure.isConnectivity(cacheOnly))
+        XCTAssertTrue(OfflineFailure.isConnectivity(URLError(.timedOut)))
+        XCTAssertFalse(OfflineFailure.isConnectivity(URLError(.cancelled)))
+        XCTAssertFalse(OfflineFailure.isConnectivity(refused), "a 404 keeps the viewer's own copy")
+        XCTAssertFalse(OfflineFailure.isConnectivity(broken), "a broken file is not a connection problem")
     }
 }

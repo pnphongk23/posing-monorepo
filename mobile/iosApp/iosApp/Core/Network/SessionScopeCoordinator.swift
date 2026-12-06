@@ -121,6 +121,7 @@ final class SessionScopeCoordinator {
     private func handleSessionChange() async {
         generation += 1
         await cache.clearSavedState()
+        CreatedPoseArtStore.removeAllAccounts(base: CreatedPoseArtStore.defaultBase)
         await purchases.clearAccount()
     }
 }

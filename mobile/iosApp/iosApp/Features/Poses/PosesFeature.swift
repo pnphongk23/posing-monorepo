@@ -1485,12 +1485,23 @@ enum PoseDetailLayoutMetrics {
 /// than from `KFImage`'s placeholder closure, because `KFImage` keeps the placeholder it was built
 /// with — a load that fails after the first layout would otherwise leave the shimmer sweeping forever.
 private struct PoseHeroFailureFill: View {
+    /// The grid already decoded this photo at card size; showing it beats a grey figure while the hero
+    /// size is not on the device.
+    var photo: URL?
+
     var body: some View {
         ZStack {
             AP.Color.controlFill
             Image(systemName: "figure.stand")
                 .font(.system(size: 72))
                 .foregroundStyle(AP.Color.secondaryText)
+            if let photo {
+                KFImage(photo)
+                    .setProcessor(AppImage.downsample(points: PoseGridMetrics.cardArtworkPoints, contentMode: .fit))
+                    .onlyFromCache()
+                    .resizable()
+                    .scaledToFit()
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityLabel(PoseDetailCopy.heroUnavailable)
@@ -1555,6 +1566,9 @@ struct PoseDetailScreen: View {
             if !isPrivate {
                 if !(await model.confirmPublished(pose)) { isUnavailable = true }
             }
+            // Opening a pose online is what makes it usable offline: every size the camera and the
+            // viewer draw is fetched now.
+            await PoseOfflinePrefetch.prefetch(pose)
         }
     }
 
@@ -1563,6 +1577,7 @@ struct PoseDetailScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     poseHeroCard
+                    if heroDidFail { offlineNote }
                     VStack(alignment: .leading, spacing: AP.Space.space16) {
                         // `poseDetail.title` keeps its label (the pose name) and value (the pose id) so
                         // the E2E lane can prove which pose the screen came back to.
@@ -1790,11 +1805,22 @@ struct PoseDetailScreen: View {
             // Card-level, so it is painted whenever the screen re-renders (including a failure that
             // lands after the first layout) and covers the placeholder it replaces.
             .overlay {
-                if heroDidFail { PoseHeroFailureFill() }
+                if heroDidFail { PoseHeroFailureFill(photo: pose.imageURL) }
             }
             .clipped()
             // Reduce Motion: the one resize still happens, it just snaps instead of easing.
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: heroAspectRatio)
+    }
+
+    /// The hero size is not on the device: say so plainly instead of leaving a grey figure unexplained.
+    private var offlineNote: some View {
+        Text(OfflineCopy.availableWhenOnline)
+            .font(AP.Font.supporting)
+            .foregroundStyle(AP.Color.secondaryText)
+            .padding(.horizontal, AP.Space.space16)
+            .padding(.top, AP.Space.space12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("poseDetail.offlineNote")
     }
 
     private var heroAspectRatio: CGFloat {

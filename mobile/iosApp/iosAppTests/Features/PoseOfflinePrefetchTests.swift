@@ -39,7 +39,7 @@ final class PoseOfflinePrefetchTests: XCTestCase {
         let targets = PoseOfflinePrefetch.targets(for: pose)
 
         XCTAssertEqual(targets.count, 3)
-        XCTAssertTrue(targets.contains(PoseOfflineImageTarget(url: pose.imageURL!, points: PoseDetailLayoutMetrics.heroArtworkPoints, contentMode: .fill)),
+        XCTAssertTrue(targets.contains(PoseOfflineImageTarget(url: pose.imageURL!, points: PoseDetailLayoutMetrics.heroArtworkPoints, contentMode: .fit)),
                       "the detail hero")
         XCTAssertTrue(targets.contains(PoseOfflineImageTarget(url: pose.imageURL!, points: FullScreenImageTarget.drawSize, contentMode: .fit)),
                       "the viewer's original photo")

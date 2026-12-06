@@ -320,7 +320,7 @@ struct CameraCanvas: View {
                 KFImage(url)
                     .setProcessor(AppImage.downsample(points: FullScreenImageTarget.drawSize, contentMode: .fit))
                     .placeholder { loadingStandIn(for: url) }
-                    .onFailureView { noOutlineStandIn(for: guide) }
+                    .onFailureView { outlineMissingStandIn(for: guide) }
                     .loadDiskFileSynchronously(false)
                     // The extracted pose is line art on a transparent background, so it is drawn as
                     // a template and the Line colour setting becomes its stroke colour.
@@ -356,6 +356,21 @@ struct CameraCanvas: View {
                         lineColor: model.guideLineColor.color,
                         strokeScale: GuideFallbackStyle.strokeScale, size: GuideFallbackStyle.figureSize)
             .opacity(GuideFallbackStyle.opacity)
+    }
+
+    /// The outline could not be loaded: the stick figure stays, with a note that the real one is not on the
+    /// device yet (an outline the user opened before is cached and never lands here).
+    private func outlineMissingStandIn(for guide: NativePose) -> some View {
+        VStack(spacing: AP.Space.space8) {
+            noOutlineStandIn(for: guide)
+            Text(OfflineCopy.availableWhenOnline)
+                .font(AP.Font.supporting)
+                .foregroundStyle(AP.Color.primaryText)
+                .padding(.horizontal, AP.Space.space12)
+                .padding(.vertical, AP.Space.space8)
+                .background(Capsule().fill(AP.Color.warningSurface))
+                .accessibilityIdentifier("camera.guide.offline")
+        }
     }
 
     /// The camera's permission state on the shared 72 pt panel — one clean accent-tint circle, title, copy
