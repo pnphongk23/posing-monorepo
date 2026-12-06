@@ -305,7 +305,12 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
         mergeObserver = NotificationCenter.default.publisher(for: .guestSavedMerged)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                guard let self, self.filter == .saved || self.filter == .all else { return }
+                guard let self else { return }
+                // The merge moved the guest's saves onto the account, so a set read before it is short.
+                if self.accountSavedIDs != nil || self.savedIDsRead != nil {
+                    Task { await self.loadAccountSavedIDs(force: true) }
+                }
+                guard self.filter == .saved || self.filter == .all else { return }
                 // Also while a read is out: it may have been answered before the merge landed, and `load()`
                 // supersedes an older read by itself.
                 Task { await self.load() }
@@ -601,6 +606,10 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
             paging = Paging()
         }
         savedOverrides.removeAll()
+        savedIDsRead?.cancel()
+        savedIDsRead = nil
+        savedIDsReadToken &+= 1
+        accountSavedIDs = nil
         bookmarkRequests.removeAll()
         bookmarkRequestsInFlight = []
         unavailablePoseIDs.removeAll()
@@ -672,11 +681,32 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// Server-confirmed saved state per pose id. The single source of truth for the saved UI: it also
     /// covers poses that are not in the loaded list (e.g. a detail screen opened from Jobs).
     @Published private(set) var savedOverrides: [String: Bool] = [:]
-    /// The account's saved pose ids, `nil` until a read answered for this session.
+    /// The account's saved pose ids, `nil` until a read answered for this session. Only ever used to answer
+    /// "saved" for a member: an id it does not hold is unknown, not confirmed unsaved.
     @Published private(set) var accountSavedIDs: Set<String>?
+    private var savedIDsRead: Task<Void, Never>?
+    private var savedIDsReadToken: UInt64 = 0
 
-    /// Reads the account's saved ids once per session; `force` re-reads (refresh, finished guest merge).
-    func loadAccountSavedIDs(force: Bool = false) async {}
+    /// Reads the account's saved ids once per session; `force` re-reads (finished guest merge). A failed
+    /// read leaves the ids as they were (`nil` when never read), so the next call tries again.
+    func loadAccountSavedIDs(force: Bool = false) async {
+        guard let savedIDsService else { return }
+        let ticket = await beginSessionRequest()
+        if !force {
+            if accountSavedIDs != nil { return }
+            if let reading = savedIDsRead { return await reading.value }
+        }
+        savedIDsReadToken &+= 1
+        let token = savedIDsReadToken
+        let read = Task { @MainActor [weak self] in
+            let ids = try? await savedIDsService.savedPoseIDs()
+            guard let self, token == self.savedIDsReadToken, await self.isCurrentSession(ticket) else { return }
+            if let ids { self.accountSavedIDs = ids }
+            self.savedIDsRead = nil
+        }
+        savedIDsRead = read
+        await read.value
+    }
 
     func isBookmarkInFlight(_ poseID: String) -> Bool {
         bookmarkRequests.contains(poseID)
@@ -686,6 +716,7 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// the caller's own snapshot. Never a local copy made by a screen, which goes stale on navigation.
     func savedState(for pose: NativePose) -> Bool {
         if let confirmed = savedOverrides[pose.id] { return confirmed }
+        if accountSavedIDs?.contains(pose.id) == true { return true }
         if case .loaded(let poses) = state, let match = poses.first(where: { $0.id == pose.id }) {
             return match.isSaved
         }
@@ -746,6 +777,10 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// screen opened later (or reopened mid-request) cannot show a stale answer.
     func updateSavedLocally(poseID: String, saved: Bool) {
         savedOverrides[poseID] = saved
+        // Only a known set is edited: a one-id set would claim every other pose is unsaved.
+        if accountSavedIDs != nil {
+            if saved { accountSavedIDs?.insert(poseID) } else { accountSavedIDs?.remove(poseID) }
+        }
         if !saved, filter == .saved {
             // An unsave removes the row from the Saved collection itself, so every row behind it
             // moves one position up: the cursor has to move with it or the window after this one
@@ -1013,6 +1048,7 @@ struct PosesScreen: View {
         .task {
             session.start()
             if case .idle = model.state { await model.load() }
+            Task { await model.loadAccountSavedIDs() }
             await jobsService.refresh()
             #if DEBUG
             applyPagingFixtureIfRequested()
@@ -1597,6 +1633,7 @@ struct PoseDetailScreen: View {
             guard intent == .savePose else { return }
             Task { await toggleBookmark() }
         }
+        .task { await model.loadAccountSavedIDs() }
         .task {
             // §3.6: a detail route is only valid while the pose is still confirmed as published.
             // Private poses skip confirmPublished (D13)

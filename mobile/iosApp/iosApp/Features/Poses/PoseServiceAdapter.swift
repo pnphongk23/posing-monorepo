@@ -557,6 +557,11 @@ final class PoseCatalogCacheStore: @unchecked Sendable {
 
     // MARK: memory
 
+    /// The offline Saved catalog's rows, straight from the database; `nil` when none are stored.
+    func cachedSavedPoses(baseURL: String) async -> [NativePose]? {
+        await databasePoses(for: PoseCacheKey(route: .saved, query: nil), baseURL: baseURL)
+    }
+
     private func memoryEntry(for key: PoseCacheKey) -> Entry? {
         lock.withLocked { memory[key] }
     }
@@ -815,7 +820,27 @@ extension PoseAPIServiceAdapter: PoseSavedIDsServing {
     static let savedIDsPageLimit = 100
     static let savedIDsMaxPages = 10
 
-    func savedPoseIDs() async throws -> Set<String> { [] }
+    /// Pages `/api/me/saved` until `total` is covered, at most `savedIDsMaxPages` pages. A page with no
+    /// rows ends the read too, so a wrong `total` cannot loop. Past the cap the ids read so far are kept.
+    /// A failed read answers from the offline Saved catalog when it holds rows; with none the error
+    /// propagates, because an unknown answer must never read as "nothing saved".
+    func savedPoseIDs() async throws -> Set<String> {
+        guard await hasSession() else { return [] }
+        var ids = Set<String>()
+        do {
+            for page in 1...Self.savedIDsMaxPages {
+                let data = try await remote.fetchSaved(page: page, limit: Self.savedIDsPageLimit)
+                ids.formUnion(data.poses.map(\.id))
+                if data.poses.isEmpty || page * Self.savedIDsPageLimit >= data.total { break }
+            }
+            return ids
+        } catch {
+            if let cached = await cache?.cachedSavedPoses(baseURL: baseURL) {
+                return Set(cached.map(\.id))
+            }
+            throw error
+        }
+    }
 }
 
 struct PoseAPIServiceAdapter: PoseServing {
