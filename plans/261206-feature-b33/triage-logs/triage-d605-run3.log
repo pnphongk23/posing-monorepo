@@ -1,0 +1,83 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /tmp/dd-shared -parallel-testing-enabled NO "-only-testing:iosAppTests/CameraPickerSheetGeometryTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+
+2026-12-06 17:11:50.315677+0700 posing[38698:46619965] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 17:11:50.324276+0700 posing[38698:46620041] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 17:11:50.324402+0700 posing[38698:46620041] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 17:11:50.326281+0700 posing[38698:46620040] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 17:11:50.338450+0700 posing[38698:46619965] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 17:11:50.342583+0700 posing[38698:46620037] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 17:11:50.343136+0700 posing[38698:46620013] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 17:11:50.347760+0700 posing[38698:46619965] [configure] WARN: ⚠️ Using a Test Store API key.
+The Test Store is for development only. Never use a Test Store API key in production. Test Store purchases are simulated, do not use StoreKit, and generate no revenue. Apps submitted with a Test Store API key will be rejected during App Review.
+2026-12-06 17:11:50.349916+0700 posing[38698:46620042] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 17:11:50.350514+0700 posing[38698:46620042] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 17:11:50.350585+0700 posing[38698:46620042] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 17:11:50.393915+0700 posing[38698:46620042] [Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 17:11:50.394222+0700 posing[38698:46620042] [Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 17:11:50.397285+0700 posing[38698:46620033] [Default] Error enumerating all transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 17:11:50.427882+0700 posing[38698:46619965] AIPOSE_PERF launch_first_paint ms=36 endpoint_source=cache-or-default
+2026-12-06 17:11:50.770208+0700 posing[38698:46620044] [connection] nw_endpoint_flow_failed_with_error [C3 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 17:11:50.770237+0700 posing[38698:46620040] [connection] nw_connection_get_connected_socket_block_invoke [C3] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 17:11:50.770304+0700 posing[38698:46620040] [Default] TCP Conn 0x6000033032a0 Failed : error 0:50 [50]
+Test Suite 'Selected tests' started at 2026-12-06 17:11:50.796.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 17:11:50.796.
+Test Suite 'CameraPickerSheetGeometryTests' started at 2026-12-06 17:11:50.796.
+Test Case '-[iosAppTests.CameraPickerSheetGeometryTests testTheResultsFillThePanelBelowTheChips]' started.
+2026-12-06 17:11:50.804366+0700 posing[38698:46619965] [] <<<< FigCaptureSourceSimulator >>>> signalled err=-12784 at <>:259
+2026-12-06 17:11:50.804523+0700 posing[38698:46619965] [] <<<< FigCaptureSourceSimulator >>>> signalled err=-12784 at <>:259
+2026-12-06 17:11:50.804602+0700 posing[38698:46619965] [] <<<< FormatDescription >>>> signalled err=-12710 at <>:988
+2026-12-06 17:11:50.804724+0700 posing[38698:46619965] [] (Fig) signalled err=-12710 at <>:601
+2026-12-06 17:11:50.804832+0700 posing[38698:46619965] [] <<<< FormatDescription >>>> signalled err=-12710 at <>:988
+2026-12-06 17:11:50.804935+0700 posing[38698:46619965] [] (Fig) signalled err=-12710 at <>:601
+2026-12-06 17:11:50.805062+0700 posing[38698:46619965] [] <<<< FormatDescription >>>> signalled err=-12710 at <>:988
+2026-12-06 17:11:50.805180+0700 posing[38698:46619965] [] (Fig) signalled err=-12710 at <>:601
+2026-12-06 17:11:50.805317+0700 posing[38698:46619965] [] <<<< FigCaptureSourceSimulator >>>> signalled err=-12784 at <>:259
+2026-12-06 17:11:50.805412+0700 posing[38698:46619965] [] <<<< FigCaptureSourceSimulator >>>> signalled err=-12784 at <>:259
+2026-12-06 17:11:50.834787+0700 posing[38698:46620013] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+2026-12-06 17:11:50.835017+0700 posing[38698:46620013] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+2026-12-06 17:11:51.200311+0700 posing[38698:46619965] AIPOSE_PERF endpoint_finalized source=default ms=809
+2026-12-06 17:11:51.674218+0700 posing[38698:46619965] [] <<<< FigCaptureSessionSimulator >>>> signalled err=-12782 at <>:297
+Test Case '-[iosAppTests.CameraPickerSheetGeometryTests testTheResultsFillThePanelBelowTheChips]' passed (1.041 seconds).
+Test Suite 'CameraPickerSheetGeometryTests' passed at 2026-12-06 17:11:51.838.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.041 (1.042) seconds
+Test Suite 'iosAppTests.xctest' passed at 2026-12-06 17:11:51.839.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.041 (1.042) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 17:11:51.839.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.041 (1.043) seconds
+2026-12-06 17:11:51.849144+0700 posing[38698:46620034] AIPOSE_PERF camera_session op=stopRunning on_main=false ms=0
+2026-12-06 17:11:51.853583+0700 posing[38698:46620012] AIPOSE_PERF camera_session op=configure_start on_main=false ms=0
+2026-12-06 17:11:53.024125+0700 posing[38698:46620034] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796551913.857343 46619965 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 17:11:54.176 xcodebuild[38644:46619568] [MT] IDETestOperationsObserverDebug: 7.223 elapsed -- Testing started completed.
+2026-12-06 17:11:54.176 xcodebuild[38644:46619568] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 17:11:54.176 xcodebuild[38644:46619568] [MT] IDETestOperationsObserverDebug: 7.223 sec, +7.223 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_17-11-46-+0700.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
