@@ -139,6 +139,7 @@
 		AE5CF6C52AC65E8A7E486F55 /* CreatedGuideCaching.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B5E6E57576B7F2816C76B5 /* CreatedGuideCaching.swift */; };
 		AE8CAA0718F4F58D74D457B6 /* CreatePoseGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06732B55B34E321580E8575E /* CreatePoseGate.swift */; };
 		AF3FFA4E4C75C074D4D5DC09 /* CameraCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0C48173DC401944D4A9DA /* CameraCoordinatorTests.swift */; };
+		B0769889CD1B6A34CEBC60B4 /* PoseDetailSavedStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A32CB4DE44940DDEB8604DA /* PoseDetailSavedStateTests.swift */; };
 		B0EAB4D7A93F912D12DAFDFE /* LibrarySegmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B109D7B617865200C3226B4 /* LibrarySegmentTests.swift */; };
 		B1305BEFD07D4BBF4A47200C /* APPoseDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9A58532ACC81AA1C9079CA /* APPoseDetail.swift */; };
 		B18D5F82BD558E93E1715A47 /* EndpointPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9CF8A10FC8E52646BE4ADD /* EndpointPolicyTests.swift */; };
@@ -305,6 +306,7 @@
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		86C8472C23144F2FED1429A9 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
 		873C72B135CB6735414E090C /* CameraReferenceViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraReferenceViewer.swift; sourceTree = "<group>"; };
+		8A32CB4DE44940DDEB8604DA /* PoseDetailSavedStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseDetailSavedStateTests.swift; sourceTree = "<group>"; };
 		8B6C1F485E0CF8BB70C9DDD2 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8C184AAE9A47E05417AA3786 /* SessionScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionScopeTests.swift; sourceTree = "<group>"; };
 		8C9A58532ACC81AA1C9079CA /* APPoseDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APPoseDetail.swift; sourceTree = "<group>"; };
@@ -742,6 +744,7 @@
 				5FED0F5C76EFF6609CFF59DC /* PoseCatalogCreatedBucketTests.swift */,
 				921446DB2B0F9244A370FADA /* PoseCreatedArtStoreTests.swift */,
 				E683518697C7CD04E17A0D94 /* PoseDetailFeatureTests.swift */,
+				8A32CB4DE44940DDEB8604DA /* PoseDetailSavedStateTests.swift */,
 				25FCE220397D12DDBA405E64 /* PoseOfflinePrefetchTests.swift */,
 				1D33F377EAE99AD4407CC35B /* PosePickerViewModelTests.swift */,
 				AFAF36860E03C97F64302597 /* PosesAdapterTests.swift */,
@@ -1120,6 +1123,7 @@
 				D3F006A6C272F56FA81054D0 /* PoseCatalogCreatedBucketTests.swift in Sources */,
 				88AD4BC2AA9531798AAB7163 /* PoseCreatedArtStoreTests.swift in Sources */,
 				1E0244096A7F89E47C305A09 /* PoseDetailFeatureTests.swift in Sources */,
+				B0769889CD1B6A34CEBC60B4 /* PoseDetailSavedStateTests.swift in Sources */,
 				76CF9254167E87563211CA43 /* PoseOfflinePrefetchTests.swift in Sources */,
 				73919AF6C09FD6F4B94E56C1 /* PosePickerViewModelTests.swift in Sources */,
 				229C29EF937E9865449751D2 /* PoseSessionBookmarkTests.swift in Sources */,

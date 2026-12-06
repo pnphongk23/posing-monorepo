@@ -811,6 +811,10 @@ private final class PosePageLimitProbe: @unchecked Sendable {
     }
 }
 
+extension PoseAPIServiceAdapter: PoseSavedIDsServing {
+    func savedPoseIDs() async throws -> Set<String> { [] }
+}
+
 struct PoseAPIServiceAdapter: PoseServing {
     let remote: any PoseRemoteFetching
     let baseURL: String

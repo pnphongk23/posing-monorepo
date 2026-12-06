@@ -1,0 +1,212 @@
+import XCTest
+import Combine
+@testable import iosApp
+
+private let credentialsA = SessionCredentials(accessToken: "access-a", refreshToken: "refresh-a")
+private let credentialsB = SessionCredentials(accessToken: "access-b", refreshToken: "refresh-b")
+
+private final class SavedIDsTokenStorage: TokenStoring, @unchecked Sendable {
+    private var credentials: SessionCredentials?
+    init(credentials: SessionCredentials?) { self.credentials = credentials }
+    func saveCredentials(_ credentials: SessionCredentials) { self.credentials = credentials }
+    func loadCredentials() -> SessionCredentials? { credentials }
+    func clearCredentials() { credentials = nil }
+}
+
+/// The community feed as the server sends it: no row carries a saved flag.
+private func explorePose(_ id: String = "explore-1") -> NativePose {
+    NativePose(id: id, name: "Explore \(id)", category: "Standing", imageURL: nil, instructions: [], isSaved: false)
+}
+
+private struct CommunityFeed: PoseServing {
+    let rows: [NativePose]
+    func poses(query: String?) async throws -> [NativePose] { rows }
+    func pose(id: String) async throws -> NativePose { rows[0] }
+}
+
+private final class SavedIDsStub: PoseSavedIDsServing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var ids: Set<String>
+    private var failure: Error?
+    private var calls = 0
+
+    init(ids: Set<String> = [], failure: Error? = nil) {
+        self.ids = ids
+        self.failure = failure
+    }
+
+    var callCount: Int { lock.withLock { calls } }
+    func set(ids: Set<String>) { lock.withLock { self.ids = ids; failure = nil } }
+    func set(failure: Error) { lock.withLock { self.failure = failure } }
+
+    func savedPoseIDs() async throws -> Set<String> {
+        try lock.withLock {
+            calls += 1
+            if let failure { throw failure }
+            return ids
+        }
+    }
+}
+
+private final class AcceptingBookmarks: PoseBookmarkServing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var saved: [String] = []
+    private var unsaved: [String] = []
+    var savedCalls: [String] { lock.withLock { saved } }
+    var unsavedCalls: [String] { lock.withLock { unsaved } }
+    func savePose(poseId: String) async throws { lock.withLock { saved.append(poseId) } }
+    func unsavePose(poseId: String) async throws { lock.withLock { unsaved.append(poseId) } }
+}
+
+/// A detail opened from Explore must show the account's real saved state. The community routes never
+/// carry a saved flag, so the model overlays the account's saved ids on its saved state — and only
+/// there: Explore rows keep no badge.
+@MainActor
+final class PoseDetailSavedStateTests: XCTestCase {
+    private func makeModel(
+        rows: [NativePose] = [explorePose()],
+        ids: SavedIDsStub,
+        bookmarks: AcceptingBookmarks? = nil,
+        boundary: SessionBoundary? = nil
+    ) -> PosesViewModel {
+        let model = PosesViewModel(
+            service: CommunityFeed(rows: rows),
+            bookmarkService: bookmarks,
+            boundary: boundary,
+            savedIDsService: ids
+        )
+        model.filter = .community
+        return model
+    }
+
+    private func waitUntil(_ what: String, timeout: TimeInterval = 5, _ condition: @MainActor () -> Bool) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() > deadline { return XCTFail("timed out waiting for \(what)") }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+
+    // a. A signed-in account that already saved the pose sees "Remove from saved" from Explore.
+    func testExploreDetailOfAnAlreadySavedPoseReadsSaved() async {
+        let ids = SavedIDsStub(ids: ["explore-1"])
+        let model = makeModel(ids: ids)
+        await model.load()
+        await model.loadAccountSavedIDs()
+
+        XCTAssertTrue(model.savedState(for: explorePose()), "the account saved it, so the detail offers Remove")
+        XCTAssertFalse(model.savedState(for: explorePose("other")), "a pose the account did not save stays Save")
+        guard case .loaded(let rows) = model.state else { return XCTFail("expected the feed, got \(model.state)") }
+        XCTAssertTrue(rows.allSatisfy { !$0.isSaved }, "the Explore list keeps no saved badge")
+    }
+
+    // b. A guest save that the sign-in merge moved onto the account shows as saved once the merge lands.
+    func testMergedGuestSaveReadsSavedAfterTheMergeLands() async {
+        let ids = SavedIDsStub(ids: [])
+        let model = makeModel(ids: ids)
+        await model.load()
+        await model.loadAccountSavedIDs()
+        XCTAssertFalse(model.savedState(for: explorePose()))
+
+        ids.set(ids: ["explore-1"])
+        NotificationCenter.default.post(name: .guestSavedMerged, object: nil)
+
+        await waitUntil("the merged save to read as saved") { model.savedState(for: explorePose()) }
+    }
+
+    // c. An unsave (from the detail or from Saved) is what the next Explore open shows; a re-save too.
+    func testUnsaveThenReopenFromExploreReadsSaveAndSavingAgainReadsRemove() async {
+        let ids = SavedIDsStub(ids: ["explore-1"])
+        let bookmarks = AcceptingBookmarks()
+        let model = makeModel(ids: ids, bookmarks: bookmarks)
+        await model.load()
+        await model.loadAccountSavedIDs()
+        XCTAssertTrue(model.savedState(for: explorePose()))
+
+        let removed = await model.toggleSaved(for: explorePose())
+        XCTAssertEqual(removed, .saved(false))
+        XCTAssertEqual(bookmarks.unsavedCalls, ["explore-1"], "the toggle on a saved pose is an unsave")
+        XCTAssertFalse(model.savedState(for: explorePose()), "reopened from Explore it offers Save again")
+
+        let saved = await model.toggleSaved(for: explorePose())
+        XCTAssertEqual(saved, .saved(true))
+        XCTAssertTrue(model.savedState(for: explorePose()))
+        XCTAssertEqual(ids.callCount, 1, "toggling updates the local copy instead of re-reading the account")
+    }
+
+    // c'. The same when the unsave happened on another screen (Saved) and only reached the model as a confirmed state.
+    func testUnsaveConfirmedElsewhereWinsOverTheLoadedIds() async {
+        let ids = SavedIDsStub(ids: ["explore-1"])
+        let model = makeModel(ids: ids)
+        await model.load()
+        await model.loadAccountSavedIDs()
+
+        model.updateSavedLocally(poseID: "explore-1", saved: false)
+
+        XCTAssertFalse(model.savedState(for: explorePose()))
+    }
+
+    // d. Sign-out and an account switch never leave the previous account's saved ids behind.
+    func testSignOutAndAccountSwitchDropThePreviousAccountsSavedIDs() async {
+        let boundary = SessionBoundary(tokenStorage: SavedIDsTokenStorage(credentials: credentialsA))
+        let ids = SavedIDsStub(ids: ["explore-1"])
+        let model = makeModel(ids: ids, boundary: boundary)
+        await model.load()
+        await model.loadAccountSavedIDs()
+        XCTAssertTrue(model.savedState(for: explorePose()))
+
+        ids.set(ids: [])
+        await boundary.signOut()
+        await waitUntil("the sign-out reset") { model.accountSavedIDs == nil || model.accountSavedIDs?.isEmpty == true }
+        XCTAssertFalse(model.savedState(for: explorePose()), "after sign-out A's saved pose is not shown as saved")
+
+        await boundary.saveCredentials(credentialsB)
+        await model.loadAccountSavedIDs()
+        XCTAssertFalse(model.savedState(for: explorePose()), "B has not saved it, whatever A had")
+    }
+
+    // e. The account route failing (offline, 5xx) never blocks the detail and falls back to the row's own state.
+    func testFailingSavedIDsReadDoesNotBlockTheDetail() async {
+        let ids = SavedIDsStub(failure: URLError(.notConnectedToInternet))
+        let model = makeModel(ids: ids)
+        await model.load()
+        await model.loadAccountSavedIDs()
+
+        XCTAssertNil(model.accountSavedIDs, "a failed read is unknown, not empty")
+        XCTAssertFalse(model.savedState(for: explorePose()))
+        XCTAssertTrue(model.savedState(for: NativePose(
+            id: "x", name: "x", category: "", imageURL: nil, instructions: [], isSaved: true
+        )), "a row that says saved still reads saved")
+        guard case .loaded = model.state else { return XCTFail("the list must still load, got \(model.state)") }
+    }
+
+    // e'. After a failure the next refresh reads again and recovers.
+    func testForcedRefreshRecoversAfterAFailedRead() async {
+        let ids = SavedIDsStub(failure: URLError(.timedOut))
+        let model = makeModel(ids: ids)
+        await model.loadAccountSavedIDs()
+        XCTAssertNil(model.accountSavedIDs)
+
+        ids.set(ids: ["explore-1"])
+        await model.loadAccountSavedIDs(force: true)
+
+        XCTAssertTrue(model.savedState(for: explorePose()))
+    }
+
+    // f. Opening details never re-reads the account: one read per session, an explicit force re-reads.
+    func testTheAccountIsReadOncePerSessionNotPerDetail() async {
+        let ids = SavedIDsStub(ids: ["explore-1"])
+        let model = makeModel(ids: ids)
+        await model.load()
+
+        await model.loadAccountSavedIDs()
+        for _ in 0..<5 {
+            _ = model.savedState(for: explorePose())
+            await model.loadAccountSavedIDs()
+        }
+        XCTAssertEqual(ids.callCount, 1, "five detail opens, one account read")
+
+        await model.loadAccountSavedIDs(force: true)
+        XCTAssertEqual(ids.callCount, 2, "an explicit refresh reads again")
+    }
+}

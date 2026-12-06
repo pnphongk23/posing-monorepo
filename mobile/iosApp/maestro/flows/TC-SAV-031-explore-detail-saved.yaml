@@ -1,0 +1,54 @@
+# TC-SAV-031 a detail opened from Explore shows the account's saved state, also after a relaunch
+#
+# The saved state must come from the account, not from anything the screen remembers: the pose is saved,
+# the app is stopped and started again keeping its session (nothing in memory), and only then is the
+# detail opened from Explore. The Explore list carries no saved badge by design, so the proof is the button.
+appId: ${APP_ID}
+tags: [TC-SAV-031, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# The account saves the first Explore pose (idempotent: an already saved pose is not toggled off).
+- runFlow: ../subflows/guest-save-first-pose.yaml
+# Relaunch keeping the session, so no override or list row remembers the save.
+- launchApp:
+    stopApp: true
+    arguments:
+      AIPoseExtractPoseEnabled: "false"
+      AIPoseAccountsEnabled: "YES"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Remove from saved"
+    timeout: 20000
+- assertNotVisible: "Save pose"
+- takeScreenshot: explore-detail-saved
+# Removing it is what the next open from Explore shows.
+- tapOn:
+    id: "poseDetail.saveButton"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible: "Save pose"
+    timeout: 20000
+- assertNotVisible: "Remove from saved"

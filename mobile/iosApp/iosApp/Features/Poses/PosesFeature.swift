@@ -125,6 +125,12 @@ protocol PoseBookmarkServing: Sendable {
     func unsavePose(poseId: String) async throws
 }
 
+/// Which poses the signed-in account has saved. The community routes carry no saved flag, so a detail
+/// opened from Explore asks this instead of trusting the row.
+protocol PoseSavedIDsServing: Sendable {
+    func savedPoseIDs() async throws -> Set<String>
+}
+
 extension PoseBookmarkServing {
     func savePose(pose: NativePose) async throws { try await savePose(poseId: pose.id) }
 }
@@ -275,16 +281,19 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     private var searchTask: Task<Void, Never>?
     private var debounceNanoseconds: UInt64 = 350_000_000
     private var mergeObserver: AnyCancellable?
+    private let savedIDsService: (any PoseSavedIDsServing)?
 
     init(
         service: any PoseServing,
         bookmarkService: (any PoseBookmarkServing)? = nil,
         filterState: PoseFilterState? = nil,
         boundary: SessionBoundary? = nil,
-        debounceNanoseconds: UInt64 = 350_000_000
+        debounceNanoseconds: UInt64 = 350_000_000,
+        savedIDsService: (any PoseSavedIDsServing)? = nil
     ) {
         self.service = service
         self.bookmarkService = bookmarkService
+        self.savedIDsService = savedIDsService
         self.filterState = filterState
         self.boundary = boundary
         self.scope = boundary.map { SessionScope.of($0) }
@@ -313,7 +322,8 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
             bookmarkService: bundle.bookmarkService,
             filterState: bundle.filterState,
             boundary: boundary,
-            debounceNanoseconds: debounceNanoseconds
+            debounceNanoseconds: debounceNanoseconds,
+            savedIDsService: bundle.service
         )
     }
 
@@ -662,6 +672,11 @@ extension PoseAPIServiceAdapter: PoseRouteSelecting {
     /// Server-confirmed saved state per pose id. The single source of truth for the saved UI: it also
     /// covers poses that are not in the loaded list (e.g. a detail screen opened from Jobs).
     @Published private(set) var savedOverrides: [String: Bool] = [:]
+    /// The account's saved pose ids, `nil` until a read answered for this session.
+    @Published private(set) var accountSavedIDs: Set<String>?
+
+    /// Reads the account's saved ids once per session; `force` re-reads (refresh, finished guest merge).
+    func loadAccountSavedIDs(force: Bool = false) async {}
 
     func isBookmarkInFlight(_ poseID: String) -> Bool {
         bookmarkRequests.contains(poseID)
