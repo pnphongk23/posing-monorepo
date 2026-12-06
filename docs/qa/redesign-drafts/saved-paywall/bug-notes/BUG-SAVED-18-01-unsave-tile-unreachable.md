@@ -60,5 +60,5 @@ TC-SAV-002 passes.
 ## Evidence
 
 - `BUG-SAVED-18-01-unsave-noop-id-tap.png` — final screen after the tap (row still saved, list intact).
-- `BUG-SAVED-18-01-coordinate-tap-hierarchy.json` — Maestro's hierarchy for the raw coordinate attempt:
+- Maestro's hierarchy for the raw coordinate attempt (the JSON dump was removed from the repo because it carried QA credentials):
   the row and its "Remove from saved" element are present, `poses.first-card` still there after 20 s.

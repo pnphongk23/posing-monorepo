@@ -4642,12 +4642,22 @@ final class CameraPickerSheetGeometryTests: XCTestCase {
         host.overrideUserInterfaceStyle = .light
         host.view.frame = CGRect(origin: .zero, size: size)
         host.view.layoutIfNeeded()
-        // The sheet loads its catalogue in a `.task`; give the immediate stub service its turn.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
-        host.view.setNeedsLayout()
+        // The sheet loads its catalogue in a `.task` and animates in: poll the painted bitmap until the sheet,
+        // its chips and result rows are all drawn (bounded), instead of sleeping a fixed time that a busy host
+        // can overrun. On timeout the last bitmap is returned and the assertions below report what is missing.
         host.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        var bitmap = try snapshot(of: host)
+        let deadline = Date().addingTimeInterval(5)
+        while !sheetIsFullyPainted(bitmap), Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            bitmap = try snapshot(of: host)
+        }
+        return bitmap
+    }
 
+    private func snapshot(of host: UIViewController) throws -> APBitmap {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = true
@@ -4655,6 +4665,19 @@ final class CameraPickerSheetGeometryTests: XCTestCase {
             host.view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
         }
         return try XCTUnwrap(APBitmap(image: image))
+    }
+
+    /// The same landmarks the test asserts on, as a yes/no: sheet top, search field, chips, and at least two
+    /// painted bands of results below the chips.
+    private func sheetIsFullyPainted(_ bitmap: APBitmap) -> Bool {
+        guard let sheetTop = (0..<bitmap.height).first(where: { ink(in: bitmap, row: $0) < bitmap.width / 2 }) else {
+            return false
+        }
+        let bands = inkBands(in: bitmap, rows: sheetTop..<bitmap.height, minimumInk: 20)
+        guard let search = bands.first(where: { $0.widest >= bitmap.width * 3 / 4 }),
+              let chips = bands.first(where: { $0.range.lowerBound > search.range.upperBound })
+        else { return false }
+        return bands.filter { $0.range.lowerBound > chips.range.upperBound }.count >= 2
     }
 
     /// Pixels in one row that are not the sheet's white surface.

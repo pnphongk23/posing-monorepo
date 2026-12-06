@@ -7,20 +7,10 @@ tags: [TC-GAL-022, p1, e2e]
 # (`-e E2E_EMAIL=... -e E2E_PASSWORD=...`; the flow is e2e-tagged and needs them).
 - runFlow: ../subflows/ext-launch.yaml
 - runFlow: ../subflows/ext-sign-in.yaml
-# Create tab (the Gallery title row no longer carries Add pose; Create is the entry now).
-- tapOn:
-    id: "dock.create"
-- extendedWaitUntil:
-    visible:
-      id: "create.choosePhoto"
-    timeout: 20000
-- tapOn:
-    id: "create.choosePhoto"
+- runFlow: ../subflows/ext-open-add-pose.yaml
 # The form is the destination — not a sign-in prompt.
-- extendedWaitUntil:
-    visible:
-      id: "addPose.photoPicker"
-    timeout: 20000
+- assertVisible:
+    id: "addPose.photoPicker"
 - assertVisible:
     id: "addPose.title"
 - assertNotVisible:

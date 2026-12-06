@@ -1,0 +1,36 @@
+traceability OK (77 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-CAM-014-topbar-eye-and-title
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-camera.yaml...
+  Assert that id: dock.camera is visible... COMPLETED
+  Tap on id: dock.camera... COMPLETED
+  Run flow when id: camera.shutter is not visible...
+  Run flow when id: camera.shutter is not visible... SKIPPED
+  Assert that id: camera.shutter is visible... COMPLETED
+Run ../subflows/open-camera.yaml... COMPLETED
+Assert that id: camera.close is visible... COMPLETED
+Assert that id: camera.tools is visible... COMPLETED
+Assert that id: camera.guideToggle, disabled is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml...
+  Assert that id: camera.choosePose is visible... COMPLETED
+  Tap on id: camera.choosePose... COMPLETED
+  Assert that id: posePicker.search is visible... COMPLETED
+Run ../subflows/camera-open-picker.yaml... COMPLETED
+Assert that id: posePicker.grid is visible... COMPLETED
+Tap on ".*Use .* pose.*"... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: posePicker.search is not visible... COMPLETED
+Assert that id: camera.guideToggle, enabled is visible... COMPLETED
+Tap on id: camera.guideToggle... COMPLETED
+Assert that id: camera.guideAdjust is visible... COMPLETED
+Assert that id: camera.guideAdjust.showGuide is visible... COMPLETED
+Tap on id: camera.guideAdjust.done... COMPLETED
+Assert that id: camera.guideAdjust is not visible... COMPLETED
+Assert that id: camera.poseGuide is visible... COMPLETED
+Assert that id: camera.choosePose is visible... COMPLETED
+Take screenshot topbar-pose-applied... COMPLETED
