@@ -30,11 +30,17 @@ private final class TestTokenStorage: TokenStoring, @unchecked Sendable {
 
 private final class MockURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    /// Set to leave a request on the wire until the caller cancels it; fired once the request started.
+    nonisolated(unsafe) static var onRequestHeld: (@Sendable () -> Void)?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if let held = Self.onRequestHeld {
+            held()
+            return
+        }
         guard let handler = Self.requestHandler else {
             XCTFail("No MockURLProtocol requestHandler provided")
             return
@@ -77,6 +83,7 @@ final class JobsServiceTests: XCTestCase {
     override func tearDown() {
         AppConfig.shared.applyExtractPoseEnabled(true)
         MockURLProtocol.requestHandler = nil
+        MockURLProtocol.onRequestHeld = nil
         super.tearDown()
     }
 
@@ -549,6 +556,69 @@ final class JobsServiceTests: XCTestCase {
         await service.refresh()
         XCTAssertFalse(service.isOffline)
         XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    // MARK: - 6b. A cancelled refresh is not an offline signal
+    private func answerWithJobList() {
+        MockURLProtocol.requestHandler = { request in
+            (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(JobsFixtures.extractionJobListJSON.utf8)
+            )
+        }
+    }
+
+    func testCancelledRefreshKeepsRowsAndDoesNotSetOffline() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline, "a request SwiftUI or the poll loop cancelled says nothing about the network")
+        XCTAssertEqual(service.inProgress.count, 1)
+        XCTAssertEqual(service.finished.count, 2)
+        XCTAssertEqual(service.loadState, .loaded)
+    }
+
+    func testCancelledFirstRefreshDoesNotSetOffline() async {
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        XCTAssertFalse(service.isOffline)
+        XCTAssertTrue(service.inProgress.isEmpty)
+        XCTAssertTrue(service.finished.isEmpty)
+    }
+
+    func testCancellingARefreshOnTheWireDoesNotSetOffline() async {
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        let onTheWire = expectation(description: "list request left the app")
+        MockURLProtocol.onRequestHeld = { onTheWire.fulfill() }
+
+        let refresh = Task { await service.refresh() }
+        await fulfillment(of: [onTheWire], timeout: 5)
+        refresh.cancel()
+        await refresh.value
+
+        XCTAssertFalse(service.isOffline, "a `.task` that SwiftUI cancels mid-request must not raise the offline banner")
+    }
+
+    func testOfflineStaysWhenLaterRefreshIsCancelled() async {
+        answerWithJobList()
+        let service = JobsService(api: apiService, boundary: sessionBoundary)
+        await service.refresh()
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.notConnectedToInternet) }
+        await service.refresh()
+        XCTAssertTrue(service.isOffline)
+
+        MockURLProtocol.requestHandler = { _ in throw URLError(.cancelled) }
+        await service.refresh()
+        XCTAssertTrue(service.isOffline, "a cancelled refresh proves nothing, so it must not clear a real offline state either")
     }
 
     func testPoseExtractionJobStatusEnvelopeSymmetry() throws {

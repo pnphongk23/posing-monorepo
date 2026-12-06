@@ -1,0 +1,12 @@
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:592: error: -[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline] : XCTAssertFalse failed
+Test Case '-[iosAppTests.JobsServiceTests testCancelledFirstRefreshDoesNotSetOffline]' failed (0.883 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:581: error: -[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline] : XCTAssertFalse failed - a request SwiftUI or the poll loop cancelled says nothing about the network
+Test Case '-[iosAppTests.JobsServiceTests testCancelledRefreshKeepsRowsAndDoesNotSetOffline]' failed (0.025 seconds).
+/Users/phamnhuphong/Git/ai-pose-feat33/mobile/iosApp/iosAppTests/Features/JobsServiceTests.swift:607: error: -[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline] : XCTAssertFalse failed - a `.task` that SwiftUI cancels mid-request must not raise the offline banner
+Test Case '-[iosAppTests.JobsServiceTests testCancellingARefreshOnTheWireDoesNotSetOffline]' failed (0.005 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineNetworkErrorPreservesCachedJobsAndSetsOffline]' passed (0.003 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testOfflineStaysWhenLaterRefreshIsCancelled]' passed (0.004 seconds).
+Test Case '-[iosAppTests.JobsServiceTests testSuccessfulRefreshAfterOfflineFailureClearsIsOffline]' passed (0.003 seconds).
+	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.927) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.927) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 0.923 (0.928) seconds
