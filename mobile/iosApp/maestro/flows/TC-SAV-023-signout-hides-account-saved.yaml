@@ -1,0 +1,27 @@
+# TC-SAV-023 after signing out, Saved is the guest's empty list, never the account's
+appId: ${APP_ID}
+tags: [TC-SAV-023, p0, e2e]
+---
+- assertTrue:
+    condition: ${E2E_EMAIL != null && E2E_EMAIL.length > 0 && E2E_PASSWORD != null && E2E_PASSWORD.length > 0}
+    label: "E2E_EMAIL / E2E_PASSWORD missing - run with -e E2E_EMAIL=... -e E2E_PASSWORD=..."
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/pay-sign-in.yaml
+# The account holds a saved pose (idempotent seed), and its Saved list shows it.
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 30000
+- tapOn:
+    id: "dock.explore"
+- runFlow: ../subflows/sign-out.yaml
+- runFlow: ../subflows/open-library-saved.yaml
+- extendedWaitUntil:
+    visible:
+      id: "saved.browseCommunity"
+    timeout: 20000
+- assertNotVisible:
+    id: "poses.first-card"
+- takeScreenshot: signed-out-saved-empty

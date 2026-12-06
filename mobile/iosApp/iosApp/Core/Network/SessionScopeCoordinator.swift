@@ -21,6 +21,7 @@ final class SessionScopeCoordinator {
     private let cache: PoseCatalogCacheStore
     private let purchases: RevenueCatAdapter
     private let readAccount: () async throws -> AccountSummary
+    private let mergeGuestSaves: @Sendable () async -> Void
     private var task: Task<Void, Never>?
     private var generation = 0
     /// Session fan-outs that have finished: the models are reset and the catalog is cleared.
@@ -35,12 +36,14 @@ final class SessionScopeCoordinator {
         purchases: RevenueCatAdapter = .shared,
         readAccount: @escaping () async throws -> AccountSummary = {
             try await ServiceLocator.makePoseAPIService().getCurrentAccount()
-        }
+        },
+        mergeGuestSaves: @escaping @Sendable () async -> Void = { await GuestSavedShared.merger.run() }
     ) {
         self.boundary = boundary
         self.cache = cache
         self.purchases = purchases
         self.readAccount = readAccount
+        self.mergeGuestSaves = mergeGuestSaves
     }
 
     deinit {
@@ -55,12 +58,16 @@ final class SessionScopeCoordinator {
                 guard let self else { return }
                 self.noteSubscribed()
                 await self.linkCurrentAccount()
+                // A launch with a session retries a merge an earlier launch could not finish.
+                await self.mergeGuestSavesIfSignedIn()
             },
             onEvent: { [weak self] _ in
                 guard let self else { return }
                 await self.handleSessionChange()
                 await self.linkCurrentAccount()
                 self.noteFanOutSettled()
+                // After the catalog was cleared for this session, so the merge lands on the new one.
+                await self.mergeGuestSavesIfSignedIn()
             }
         )
     }
@@ -101,6 +108,16 @@ final class SessionScopeCoordinator {
         let ready = fanOutWaiters.filter { $0.target <= fanOutsSettled }
         fanOutWaiters.removeAll { $0.target <= fanOutsSettled }
         ready.forEach { $0.continuation.resume() }
+    }
+
+    /// Moves the device's guest saves onto the account that is signed in now. A signed-out boundary event
+    /// has no session, so it merges nothing and the guest copy stays for the next sign-in.
+    private func mergeGuestSavesIfSignedIn() async {
+        guard await boundary.hasStoredSession() else { return }
+        // Not awaited: a slow network must not hold up the next session event (a sign-out clears the
+        // catalog from this same loop). The merge checks the session generation itself.
+        let merge = mergeGuestSaves
+        Task { await merge() }
     }
 
     /// Binds the provider customer to whatever Account the current session resolves to.

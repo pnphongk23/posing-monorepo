@@ -1,0 +1,52 @@
+disk ok: 6527 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+slot 2: disabled (set IOS_VERIFY_SIM_2 to enable the second lane)
+no xcodebuild running machine-wide
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = <disabled>
+ios-verify: build slot 1 acquired (no wait; sim 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, DerivedData /tmp/dd-shared)
+selection: -only-testing:iosAppTests/PosesAdapterTests
+build-for-testing: scheme Dev → /tmp/dd-shared (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=31 · failures=3 · simulator=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 · slot=1 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-1-test.log ---
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PosesAdapterTests.swift:619: error: -[iosAppTests.PosesAdapterTests testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses] : XCTAssertEqual failed: ("["d"]") is not equal to ("["a", "b", "c", "d"]")
+Test Case '-[iosAppTests.PosesAdapterTests testSavingAfterSignInDoesNotHideTheRestOfTheAccountsSavedPoses]' failed (0.048 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchDebounceSchedulesLoad]' started.
+2026-12-06 20:26:30.219541+0700 posing[74749:47860312] AIPOSE_PERF endpoint_finalized source=default ms=1965
+Test Case '-[iosAppTests.PosesAdapterTests testSearchDebounceSchedulesLoad]' passed (0.094 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchMotionIsLowIntensityAndReducedMotionAware]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchMotionIsLowIntensityAndReducedMotionAware]' passed (0.013 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyEmptyStateCopyIsContextAware]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyEmptyStateCopyIsContextAware]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyHeadingReflectsConfirmedQuery]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testSearchResultsCopyHeadingReflectsConfirmedQuery]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testUnconfirmedSavedRowsStillAnswerWhenTheServerIsUnreachable]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testUnconfirmedSavedRowsStillAnswerWhenTheServerIsUnreachable]' passed (0.011 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testUnmatchedQueryProducesEmptyStateWithoutFabricatedResults]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testUnmatchedQueryProducesEmptyStateWithoutFabricatedResults]' passed (0.001 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSavedFilterLoadsSavedOnly]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSavedFilterLoadsSavedOnly]' passed (0.002 seconds).
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSyncsFilterStateBeforeLoad]' started.
+Test Case '-[iosAppTests.PosesAdapterTests testViewModelSyncsFilterStateBeforeLoad]' passed (0.001 seconds).
+Test Suite 'PosesAdapterTests' failed at 2026-12-06 20:26:30.337.
+	 Executed 31 tests, with 3 failures (0 unexpected) in 1.558 (1.572) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 20:26:30.337.
+	 Executed 31 tests, with 3 failures (0 unexpected) in 1.558 (1.572) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 20:26:30.338.
+	 Executed 31 tests, with 3 failures (0 unexpected) in 1.558 (1.573) seconds
+2026-12-06 20:26:30.700398+0700 posing[74749:47860384] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+2026-12-06 20:26:31.283754+0700 posing[74749:47860381] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796563592.346608 47860312 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 20:27:03.471 xcodebuild[74678:47859742] [MT] IDETestOperationsObserverDebug: 40.357 elapsed -- Testing started completed.
+2026-12-06 20:27:03.471 xcodebuild[74678:47859742] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 20:27:03.471 xcodebuild[74678:47859742] [MT] IDETestOperationsObserverDebug: 40.357 sec, +40.357 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared/Logs/Test/Test-Dev-2026.12.06_20-26-21-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (7CC9393C-88FC-4AE6-88D3-AC68A2E266B7): 129445888 bytes freed

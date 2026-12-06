@@ -1,0 +1,21 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-DET-007-camera-back-returns-to-detail
+Run ../subflows/launch.yaml...
+  Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false})... COMPLETED
+  Assert that id: poses.open-search is visible... COMPLETED
+Run ../subflows/launch.yaml... COMPLETED
+Run ../subflows/open-first-pose.yaml...
+  Assert that id: poses.first-card is visible... COMPLETED
+  Tap on id: poses.first-card... COMPLETED
+  Scrolling DOWN until id: poseDetail.use is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering disabled... COMPLETED
+Run ../subflows/open-first-pose.yaml... COMPLETED
+Copy text from element with id: poseDetail.title... COMPLETED
+Tap on id: poseDetail.use... COMPLETED
+Assert that id: camera.shutter is visible... COMPLETED
+Assert that "${maestro.copiedText}", id: camera.poseGuide is visible... COMPLETED
+Tap on id: camera.close... COMPLETED
+Assert that "${maestro.copiedText}", id: poseDetail.title is visible... COMPLETED
+Assert that id: poseDetail.use is visible... COMPLETED
+Assert that id: poses.open-search is not visible... COMPLETED

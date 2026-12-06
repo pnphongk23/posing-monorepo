@@ -969,7 +969,7 @@ final class FeatureStateToneMappingTests: XCTestCase {
 
     func testSavedSurfaceStageAndTonePerCondition() {
         XCTAssertEqual(SavedSurfaceStage.resolve(isSessionResolved: false, isSignedIn: false), .resolvingSession)
-        XCTAssertEqual(SavedSurfaceStage.resolve(isSessionResolved: true, isSignedIn: false), .signInRequired)
+        XCTAssertEqual(SavedSurfaceStage.resolve(isSessionResolved: true, isSignedIn: false), .list, "a guest has a local list, not a gate")
         XCTAssertEqual(SavedSurfaceStage.resolve(isSessionResolved: true, isSignedIn: true), .list)
 
         XCTAssertEqual(SavedSurfaceStage.resolvingSession.tone, .loading)

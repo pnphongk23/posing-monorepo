@@ -1,0 +1,414 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace /Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosApp.xcworkspace -scheme Dev -destination id=CF871F97-1789-4490-B3E3-0B5EFA39F23F -derivedDataPath /tmp/dd-shared-2 -parallel-testing-enabled NO "-only-testing:iosAppTests/GuestSavedStoreTests" "-only-testing:iosAppTests/GuestSavedMergeTests" "-only-testing:iosAppTests/PoseSessionBookmarkTests" "-only-testing:iosAppTests/APShellTests" "-only-testing:iosAppTests/LibrarySegmentTests" "-only-testing:iosAppTests/FeatureStateTests" "-only-testing:iosAppTests/APSavedListTests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  GRDB: https://github.com/groue/GRDB.swift @ 7.6.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  Kingfisher: https://github.com/onevcat/Kingfisher @ 8.12.0
+  AppCheck: https://github.com/google/app-check.git @ 11.3.1
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.10.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.3.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.3
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.10.0
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  RevenueCat: https://github.com/RevenueCat/purchases-ios @ 5.87.1
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+
+2026-12-06 16:09:23.079822+0700 posing[42830:46250428] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-06 16:09:23.094824+0700 posing[42830:46250840] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023007] Analytics v.12.10.0 started
+2026-12-06 16:09:23.112628+0700 posing[42830:46250428] [Firebase/Crashlytics] Version 12.10.0
+2026-12-06 16:09:23.112647+0700 posing[42830:46250840] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023008] To enable debug logging set the following application argument: -FIRAnalyticsDebugEnabled (see http://goo.gl/RfcP7r)
+2026-12-06 16:09:23.113692+0700 posing[42830:46250840] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS044003] GoogleAppMeasurementIdentitySupport dependency is not currently linked. IDFA will not be accessible.
+2026-12-06 16:09:23.142493+0700 posing[42830:46250428] [configure] WARN: ⚠️ Using a Test Store API key.
+The Test Store is for development only. Never use a Test Store API key in production. Test Store purchases are simulated, do not use StoreKit, and generate no revenue. Apps submitted with a Test Store API key will be rejected during App Review.
+2026-12-06 16:09:23.153969+0700 posing[42830:46250841] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS800023] No pending snapshot to activate. SDK name: app_measurement
+2026-12-06 16:09:23.164059+0700 posing[42830:46250731] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023268] Failed to get the compatible conversion service.
+2026-12-06 16:09:23.173097+0700 posing[42830:46250855] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023308] Failed to initiate on-device conversion measurement for retrieving aggregate first-party data. Ads account not linked to Google Analytics.
+2026-12-06 16:09:23.179649+0700 posing[42830:46250855] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023012] Analytics collection enabled
+2026-12-06 16:09:23.200787+0700 posing[42830:46250855] [[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023220] Analytics screen reporting is enabled. Call Analytics.logEvent(AnalyticsEventScreenView, parameters: [...]) to log a screen view event. To disable automatic screen reporting, set the flag FirebaseAutomaticScreenReportingEnabled to NO (boolean) in the Info.plist
+2026-12-06 16:09:23.281068+0700 posing[42830:46250841] [Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 16:09:23.283401+0700 posing[42830:46250841] [Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 16:09:23.285949+0700 posing[42830:46250847] [Default] Error enumerating all transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-06 16:09:23.330424+0700 posing[42830:46250428] AIPOSE_PERF launch_first_paint ms=47 endpoint_source=cache-or-default
+2026-12-06 16:09:24.058250+0700 posing[42830:46250920] [connection] nw_endpoint_flow_failed_with_error [C3 2404:6800:4005:826::200a.443 failed parent-flow (unsatisfied (No network route))] already failing, returning
+2026-12-06 16:09:24.058297+0700 posing[42830:46250861] [connection] nw_connection_get_connected_socket_block_invoke [C3] Client called nw_connection_get_connected_socket on unconnected nw_connection
+2026-12-06 16:09:24.063465+0700 posing[42830:46250861] [Default] TCP Conn 0x600003310280 Failed : error 0:50 [50]
+Test Suite 'Selected tests' started at 2026-12-06 16:09:24.085.
+Test Suite 'iosAppTests.xctest' started at 2026-12-06 16:09:24.085.
+Test Suite 'APSavedListTests' started at 2026-12-06 16:09:24.085.
+Test Case '-[iosAppTests.APSavedListTests testACoverCancelsTheFilterRestoreAndKeepsTheSavedCollection]' started.
+2026-12-06 16:09:24.537602+0700 posing[42830:46250428] AIPOSE_PERF endpoint_finalized source=default ms=1255
+2026-12-06 16:09:24.692106+0700 posing[42830:46250920] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+2026-12-06 16:09:24.693376+0700 posing[42830:46250920] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+Test Case '-[iosAppTests.APSavedListTests testACoverCancelsTheFilterRestoreAndKeepsTheSavedCollection]' passed (0.619 seconds).
+Test Case '-[iosAppTests.APSavedListTests testAFailedUnsaveLeavesTheRowOnTheServerAndOnTheNextEntry]' started.
+Test Case '-[iosAppTests.APSavedListTests testAFailedUnsaveLeavesTheRowOnTheServerAndOnTheNextEntry]' passed (0.006 seconds).
+Test Case '-[iosAppTests.APSavedListTests testAnUnsaveSurvivesLeavingAndReEnteringSaved]' started.
+Test Case '-[iosAppTests.APSavedListTests testAnUnsaveSurvivesLeavingAndReEnteringSaved]' passed (0.002 seconds).
+Test Case '-[iosAppTests.APSavedListTests testARealTeardownRestoresTheCatalogueFilter]' started.
+2026-12-06 16:09:25.124916+0700 posing[42830:46250428] [Decompressor] Error -17102 decompressing image -- possibly corrupt
+Test Case '-[iosAppTests.APSavedListTests testARealTeardownRestoresTheCatalogueFilter]' passed (0.462 seconds).
+Test Case '-[iosAppTests.APSavedListTests testConfirmedUnsaveOffersUndoThatReSavesThroughTheService]' started.
+Test Case '-[iosAppTests.APSavedListTests testConfirmedUnsaveOffersUndoThatReSavesThroughTheService]' passed (0.008 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUndoStaysTruthfulAndKeepsTheRetryOffer]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUndoStaysTruthfulAndKeepsTheRetryOffer]' passed (0.021 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveOffersNoUndoAndKeepsThePlainFailureBar]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveOffersNoUndoAndKeepsThePlainFailureBar]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveRevertsTheTileAndKeepsTheFailureCopy]' started.
+Test Case '-[iosAppTests.APSavedListTests testFailedUnsaveRevertsTheTileAndKeepsTheFailureCopy]' passed (0.398 seconds).
+Test Case '-[iosAppTests.APSavedListTests testGuestIsNeverShownTheSignInGate]' started.
+2026-12-06 16:09:25.750457+0700 posing[42830:46250920] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: 94f0a56c-e6d9-4814-91b0-f7a74206320e:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: authorized setTime: 2026-12-06 09:09:23 +0000]
+2026-12-06 16:09:25.755866+0700 posing[42830:46250920] [identity] INFO: ℹ️ Log out called for user
+2026-12-06 16:09:25.764420+0700 posing[42830:46250920] [identity] INFO: ℹ️ Log out successful
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/APSavedListTests.swift:159: error: -[iosAppTests.APSavedListTests testGuestIsNeverShownTheSignInGate] : XCTAssertEqual failed: ("signInRequired") is not equal to ("list")
+Test Case '-[iosAppTests.APSavedListTests testGuestIsNeverShownTheSignInGate]' failed (1.217 seconds).
+Test Case '-[iosAppTests.APSavedListTests testIdsAreWiredFromTheRowAndTheBarToTheElements]' started.
+Test Case '-[iosAppTests.APSavedListTests testIdsAreWiredFromTheRowAndTheBarToTheElements]' passed (0.009 seconds).
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedPutsTheLibraryFilterAndItsRouteBack]' started.
+2026-12-06 16:09:26.865832+0700 posing[42830:46250855] [[FirebaseCrashlytics]] 12.10.0 - [FirebaseCrashlytics][I-CLS000000] Warning: std::get_terminate is '_ZL20_XCTTerminateHandlerv' in '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore'
+Test Case '-[iosAppTests.APSavedListTests testLeavingSavedPutsTheLibraryFilterAndItsRouteBack]' passed (0.054 seconds).
+Test Case '-[iosAppTests.APSavedListTests testListRowDrawsTheContentAndItsTileSideBySide]' started.
+Test Case '-[iosAppTests.APSavedListTests testListRowDrawsTheContentAndItsTileSideBySide]' passed (0.295 seconds).
+Test Case '-[iosAppTests.APSavedListTests testNearEndFiresOncePerPage]' started.
+2026-12-06 16:09:27.336015+0700 posing[42830:46250919] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C6] Connection has no local endpoint
+Test Case '-[iosAppTests.APSavedListTests testNearEndFiresOncePerPage]' passed (0.349 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineAvailabilityComesFromTheCachedRows]' started.
+Test Case '-[iosAppTests.APSavedListTests testOfflineAvailabilityComesFromTheCachedRows]' passed (0.003 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineRowDimsAndDropsItsUnsaveControl]' started.
+2026-12-06 16:09:27.874280+0700 posing[42830:46250856] [attribution] INFO: ℹ️ Marking attributes as synced for App User ID: $RCAnonymousID:036adcbee8e04048a2294bc01ef8f0b8:
+ attributes: ["$attConsentStatus": [SubscriberAttribute] key: $attConsentStatus value: authorized setTime: 2026-12-06 09:09:27 +0000]
+Test Case '-[iosAppTests.APSavedListTests testOfflineRowDimsAndDropsItsUnsaveControl]' passed (0.371 seconds).
+Test Case '-[iosAppTests.APSavedListTests testOfflineSurfaceBannersAboveTheRowsAndDimsWhatTheCacheLacks]' started.
+Test Case '-[iosAppTests.APSavedListTests testOfflineSurfaceBannersAboveTheRowsAndDimsWhatTheCacheLacks]' passed (0.419 seconds).
+Test Case '-[iosAppTests.APSavedListTests testPagingFailureShowsCompactRetry]' started.
+Test Case '-[iosAppTests.APSavedListTests testPagingFailureShowsCompactRetry]' passed (0.325 seconds).
+Test Case '-[iosAppTests.APSavedListTests testRemovalSnackbarCarriesTheFlowsIds]' started.
+Test Case '-[iosAppTests.APSavedListTests testRemovalSnackbarCarriesTheFlowsIds]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testRowLinkDoesNotContainTheUnsaveTile]' started.
+Test Case '-[iosAppTests.APSavedListTests testRowLinkDoesNotContainTheUnsaveTile]' passed (0.008 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSavedEmptyUsesSingleCircleGlyph]' started.
+Test Case '-[iosAppTests.APSavedListTests testSavedEmptyUsesSingleCircleGlyph]' passed (0.309 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSavedEntryReadsTheSavedCollectionWithoutTheBundleSlot]' started.
+Test Case '-[iosAppTests.APSavedListTests testSavedEntryReadsTheSavedCollectionWithoutTheBundleSlot]' passed (0.003 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSecondTapWhileTheRequestIsOutIsIgnoredAndTheFirstOwnsTheBar]' started.
+Test Case '-[iosAppTests.APSavedListTests testSecondTapWhileTheRequestIsOutIsIgnoredAndTheFirstOwnsTheBar]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testSessionChangeUnderTheTapIsDiscardedAndTheCollectionIsDropped]' started.
+Test Case '-[iosAppTests.APSavedListTests testSessionChangeUnderTheTapIsDiscardedAndTheCollectionIsDropped]' passed (0.007 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapFailureIsTheErrorBarAndKeepsTheRow]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapFailureIsTheErrorBarAndKeepsTheRow]' passed (0.007 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapOnARowThatWasNotSavedSaysSoInsteadOfGoingSilent]' passed (0.003 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapUnsavesOnceRemovesTheRowAndOffersUndoUnderItsIds]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' started.
+Test Case '-[iosAppTests.APSavedListTests testTapWithoutABookmarkServiceIsNotReachableFromTheTile]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' started.
+Test Case '-[iosAppTests.APSavedListTests testTheTilesOwnActionUnsavesThroughTheSavedRoute]' passed (0.004 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveIdentifierKeepsThePoseId]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileGrowsAtAccessibilitySizes]' passed (0.336 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileStateRule]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsaveTileWiresThePendingStateToItsPixelsAndAccessibility]' passed (0.005 seconds).
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' started.
+Test Case '-[iosAppTests.APSavedListTests testUnsavingShowsThePendingTileThenRemovesTheRow]' passed (0.528 seconds).
+Test Suite 'APSavedListTests' failed at 2026-12-06 16:09:29.875.
+	 Executed 33 tests, with 1 failure (0 unexpected) in 5.774 (5.790) seconds
+Test Suite 'APShellTests' started at 2026-12-06 16:09:29.875.
+Test Case '-[iosAppTests.APShellTests testAddPoseIsShownOnlyWhileExtractionIsEnabled]' started.
+Test Case '-[iosAppTests.APShellTests testAddPoseIsShownOnlyWhileExtractionIsEnabled]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testAddPoseRequestOnlyOpensWhenNothingElseIsPresented]' started.
+Test Case '-[iosAppTests.APShellTests testAddPoseRequestOnlyOpensWhenNothingElseIsPresented]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testChosenAppearanceResolvesTheSchemeItNames]' started.
+Test Case '-[iosAppTests.APShellTests testChosenAppearanceResolvesTheSchemeItNames]' passed (0.394 seconds).
+Test Case '-[iosAppTests.APShellTests testDetailExposesSingleSaveIdentifier]' started.
+Test Case '-[iosAppTests.APShellTests testDetailExposesSingleSaveIdentifier]' passed (0.009 seconds).
+Test Case '-[iosAppTests.APShellTests testEmptyStateCarriesTheActionIdentifierItIsGiven]' started.
+Test Case '-[iosAppTests.APShellTests testEmptyStateCarriesTheActionIdentifierItIsGiven]' passed (0.259 seconds).
+Test Case '-[iosAppTests.APShellTests testFooterAutoLoadsInsteadOfAskingForATap]' started.
+Test Case '-[iosAppTests.APShellTests testFooterAutoLoadsInsteadOfAskingForATap]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testFooterTriggerChangesWhenADiscardedAttemptSettles]' started.
+Test Case '-[iosAppTests.APShellTests testFooterTriggerChangesWhenADiscardedAttemptSettles]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testMoreMenuHoldsOnlySettingsBecauseJobsAndSavedAreInLibrary]' started.
+Test Case '-[iosAppTests.APShellTests testMoreMenuHoldsOnlySettingsBecauseJobsAndSavedAreInLibrary]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testPageDiscardedByACursorMoveIsRequestedAgainAtTheCorrectedOffset]' started.
+Test Case '-[iosAppTests.APShellTests testPageDiscardedByACursorMoveIsRequestedAgainAtTheCorrectedOffset]' passed (0.115 seconds).
+Test Case '-[iosAppTests.APShellTests testPageHeaderIsOneRowWithACentredTitle]' started.
+Test Case '-[iosAppTests.APShellTests testPageHeaderIsOneRowWithACentredTitle]' passed (0.230 seconds).
+Test Case '-[iosAppTests.APShellTests testPinnedBarFillsAreEqualHeightAtDefaultAndAX3]' started.
+Test Case '-[iosAppTests.APShellTests testPinnedBarFillsAreEqualHeightAtDefaultAndAX3]' passed (0.696 seconds).
+Test Case '-[iosAppTests.APShellTests testPinnedBarUsesOneHeightForBothControls]' started.
+Test Case '-[iosAppTests.APShellTests testPinnedBarUsesOneHeightForBothControls]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testPrivateDetailOffersNoSaveControl]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/DesignSystem/APShellTests.swift:257: error: -[iosAppTests.APShellTests testPrivateDetailOffersNoSaveControl] : XCTAssertTrue failed - a guest saves on the device, so the remote account flag does not hide Save
+Test Case '-[iosAppTests.APShellTests testPrivateDetailOffersNoSaveControl]' failed (0.004 seconds).
+Test Case '-[iosAppTests.APShellTests testPrivateDetailPaintsOnlyThePrimaryAction]' started.
+Test Case '-[iosAppTests.APShellTests testPrivateDetailPaintsOnlyThePrimaryAction]' passed (0.315 seconds).
+Test Case '-[iosAppTests.APShellTests testSavedFailuresKeepTheirActionableCopy]' started.
+Test Case '-[iosAppTests.APShellTests testSavedFailuresKeepTheirActionableCopy]' passed (0.001 seconds).
+Test Case '-[iosAppTests.APShellTests testSignedOutSaveKeepsThePoseOnTheDeviceInsteadOfAskingToSignIn]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/DesignSystem/APShellTests.swift:228: error: -[iosAppTests.APShellTests testSignedOutSaveKeepsThePoseOnTheDeviceInsteadOfAskingToSignIn] : XCTAssertEqual failed: ("signIn") is not equal to ("toggle")
+Test Case '-[iosAppTests.APShellTests testSignedOutSaveKeepsThePoseOnTheDeviceInsteadOfAskingToSignIn]' failed (0.007 seconds).
+Test Case '-[iosAppTests.APShellTests testSlowPageIsNotCancelledByItsOwnTrigger]' started.
+Test Case '-[iosAppTests.APShellTests testSlowPageIsNotCancelledByItsOwnTrigger]' passed (0.115 seconds).
+Test Suite 'APShellTests' failed at 2026-12-06 16:09:32.030.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 2.148 (2.154) seconds
+Test Suite 'FeatureStateTests' started at 2026-12-06 16:09:32.030.
+Test Case '-[iosAppTests.FeatureStateTests testAccountAndSignInStateCopyMatchPrototypes]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAccountAndSignInStateCopyMatchPrototypes]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testAccountSignInCardSelectsCopyFromTheInstallHistory]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAccountSignInCardSelectsCopyFromTheInstallHistory]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testAppTabSelection]' started.
+Test Case '-[iosAppTests.FeatureStateTests testAppTabSelection]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testASessionChangeSettlesTheListInsteadOfLeavingItIdle]' started.
+Test Case '-[iosAppTests.FeatureStateTests testASessionChangeSettlesTheListInsteadOfLeavingItIdle]' passed (0.024 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testASignedOutSearchReadsTheCatalogueAndRendersItsEmptyState]' started.
+Test Case '-[iosAppTests.FeatureStateTests testASignedOutSearchReadsTheCatalogueAndRendersItsEmptyState]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testBrowsePosesPrefersTheAppRootAndKeepsADismissFallback]' started.
+Test Case '-[iosAppTests.FeatureStateTests testBrowsePosesPrefersTheAppRootAndKeepsADismissFallback]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testBrowsingLeavesTheRealSavedStackAtItsRoot]' started.
+Test Case '-[iosAppTests.FeatureStateTests testBrowsingLeavesTheRealSavedStackAtItsRoot]' passed (0.603 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testEmptyPoseResultMapsToEmptyState]' started.
+2026-12-06 16:09:32.668470+0700 posing[42830:46250428] [Invalid Configuration] The `navigationDestination` modifier only works inside a `NavigationStack` or `NavigationSplitView`. There's a misplaced `navigationDestination(isPresented:destination:)` modifier presenting `ModifiedContent<ModifiedContent<SavedPosesScreen, _AppearanceActionModifier>, _AppearanceActionModifier>`. It will be ignored.
+Test Case '-[iosAppTests.FeatureStateTests testEmptyPoseResultMapsToEmptyState]' passed (0.010 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testFailedPoseLoadMapsToFailedState]' started.
+Test Case '-[iosAppTests.FeatureStateTests testFailedPoseLoadMapsToFailedState]' passed (0.014 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryDeleteReloadsItems]' started.
+2026-12-06 16:09:32.699901+0700 posing[42830:46250428] AIPOSE_PERF gallery_load_ms=5 items=1
+Test Case '-[iosAppTests.FeatureStateTests testGalleryDeleteReloadsItems]' passed (0.016 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryNavigationSelectionIndex]' started.
+2026-12-06 16:09:32.706152+0700 posing[42830:46250428] AIPOSE_PERF gallery_load_ms=0 items=2
+Test Case '-[iosAppTests.FeatureStateTests testGalleryNavigationSelectionIndex]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryStateCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testGalleryStateCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testGalleryTimeFilterToday]' started.
+2026-12-06 16:09:32.709531+0700 posing[42830:46250428] AIPOSE_PERF gallery_load_ms=0 items=2
+Test Case '-[iosAppTests.FeatureStateTests testGalleryTimeFilterToday]' passed (0.005 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testOpeningTheRealSearchScreenReadsTheListOnce]' started.
+Test Case '-[iosAppTests.FeatureStateTests testOpeningTheRealSearchScreenReadsTheListOnce]' passed (0.635 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkDownsampleBoundsUseUnpaddedColumnWidth]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkDownsampleBoundsUseUnpaddedColumnWidth]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkIsCachedAtDrawnSizeNotFileSize]' started.
+PERF pose cell drawn at 176x220pt (source image 4032x3024)
+PERF   before: UIImage(contentsOfFile:) + full-res decode+draw on the main thread, one cell(ms) = 17.1
+PERF   after:  kingfisher downsample, cached load on the main thread, one cell(ms) = 0.14
+PERF   after:  kingfisher downsample, cold load (off the main thread)(ms) = 17.1 first run, 14.9 steady state
+PERF   decoded bitmap px = 663 (requested box 221pt at scale 3.0 = 663px), isCached = true
+Test Case '-[iosAppTests.FeatureStateTests testPoseArtworkIsCachedAtDrawnSizeNotFileSize]' passed (0.131 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseAspectRatioCacheKeepsRealImageRatio]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseAspectRatioCacheKeepsRealImageRatio]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseDetailAvailabilityFollowsDefinitiveCatalogSignal]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseDetailAvailabilityFollowsDefinitiveCatalogSignal]' passed (0.004 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroAspectRatioFollowsCachedPhotoRatio]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroAspectRatioFollowsCachedPhotoRatio]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroCardMetricsUseFullBleedWidthAndFillArtwork]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseHeroCardMetricsUseFullBleedWidthAndFillArtwork]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseMasonryAssignsNextCardToShortestColumn]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseMasonryAssignsNextCardToShortestColumn]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPoseResultsStateCopyMatchesSearchAndSavedPrototypes]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPoseResultsStateCopyMatchesSearchAndSavedPrototypes]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testPosesListStateCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testPosesListStateCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testRecentSearchChipFillsQueryAndSearchesImmediately]' started.
+Test Case '-[iosAppTests.FeatureStateTests testRecentSearchChipFillsQueryAndSearchesImmediately]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSavedSignInGateCopyNeverAsksToSignInAgain]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSavedSignInGateCopyNeverAsksToSignInAgain]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchDebounceSchedulesLoad]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchDebounceSchedulesLoad]' passed (0.087 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchResultsCopyMatchesPrototype]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchResultsCopyMatchesPrototype]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testSearchScreenUsesPrototypeDiscoveryContract]' started.
+Test Case '-[iosAppTests.FeatureStateTests testSearchScreenUsesPrototypeDiscoveryContract]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheAllRouteAsksTheServerWhenTheLocalCatalogCannotMatchASearch]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheAllRouteAsksTheServerWhenTheLocalCatalogCannotMatchASearch]' passed (0.043 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheBrowseActionReachesAPushedDestination]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheBrowseActionReachesAPushedDestination]' passed (0.870 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheCollectionAndTheQueryEachTriggerExactlyOneRead]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheCollectionAndTheQueryEachTriggerExactlyOneRead]' passed (0.513 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadKeepsTheAccountRoutesWithASession]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadKeepsTheAccountRoutesWithASession]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadMatchesWhatSearchShows]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTheRoutedWindowReadMatchesWhatSearchShows]' passed (0.002 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTryPoseOpensCameraWithoutPremium]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTryPoseOpensCameraWithoutPremium]' passed (0.001 seconds).
+Test Case '-[iosAppTests.FeatureStateTests testTypingThroughUpdateQueryDebounces]' started.
+Test Case '-[iosAppTests.FeatureStateTests testTypingThroughUpdateQueryDebounces]' passed (0.122 seconds).
+Test Suite 'FeatureStateTests' passed at 2026-12-06 16:09:35.139.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 3.095 (3.109) seconds
+Test Suite 'GuestSavedMergeTests' started at 2026-12-06 16:09:35.139.
+Test Case '-[iosAppTests.GuestSavedMergeTests testConcurrentRunsShareOneMerge]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:162: error: -[iosAppTests.GuestSavedMergeTests testConcurrentRunsShareOneMerge] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b"]") - each pose is sent once, not once per caller
+Test Case '-[iosAppTests.GuestSavedMergeTests testConcurrentRunsShareOneMerge]' failed (3.037 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testEmptyGuestCopyWaitsForNothing]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testEmptyGuestCopyWaitsForNothing]' passed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testFirstNetworkErrorLetsTheReadGoAtOnce]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:213: error: -[iosAppTests.GuestSavedMergeTests testFirstNetworkErrorLetsTheReadGoAtOnce] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.GuestSavedMergeTests testFirstNetworkErrorLetsTheReadGoAtOnce]' failed (0.004 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:137: error: -[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:138: error: -[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose] : XCTAssertEqual failed: ("GuestMergeSummary(merged: 0, dropped: 0, remaining: 0)") is not equal to ("GuestMergeSummary(merged: 0, dropped: 0, remaining: 2)")
+Test Case '-[iosAppTests.GuestSavedMergeTests testForeignNotFoundIsTransientAndKeepsThePose]' failed (0.012 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:74: error: -[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:76: error: -[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer] : XCTAssertEqual failed: ("["b"]") is not equal to ("["a", "b"]") - the account's own poses are untouched
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeOnlyPutsAndNeverDeletesOnTheServer]' failed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedNothingStaysSilent]' started.
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedNothingStaysSilent]' passed (0.304 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:226: error: -[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo] : Asynchronous wait failed: Exceeded timeout of 3 seconds, with unfulfilled expectations: "onMerged".
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:227: error: -[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2)")
+Test Case '-[iosAppTests.GuestSavedMergeTests testMergeThatMovedPosesSaysSo]' failed (3.048 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:87: error: -[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes] : XCTAssertEqual failed: ("[]") is not equal to ("["b", "c"]") - a is confirmed and gone; b failed and c was never sent
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:88: error: -[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:89: error: -[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes] : XCTAssertEqual failed: ("GuestMergeSummary(merged: 0, dropped: 0, remaining: 0)") is not equal to ("GuestMergeSummary(merged: 1, dropped: 0, remaining: 2)")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:95: error: -[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b", "c"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:96: error: -[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes] : XCTAssertEqual failed: ("0") is not equal to ("2")
+Test Case '-[iosAppTests.GuestSavedMergeTests testNetworkErrorMidwayKeepsTheRestAndTheNextRunFinishes]' failed (0.011 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:64: error: -[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated] : XCTAssertEqual failed: ("["b", "c"]") is not equal to ("["a", "b", "c"]") - b exists once: a union, not a sum
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:65: error: -[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated] : XCTAssertEqual failed: ("2") is not equal to ("3")
+Test Case '-[iosAppTests.GuestSavedMergeTests testPoseAlreadyOnTheAccountIsNotDuplicated]' failed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:126: error: -[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest] : XCTAssertEqual failed: ("[]") is not equal to ("["b"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:127: error: -[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest] : XCTAssertEqual failed: ("GuestMergeSummary(merged: 0, dropped: 0, remaining: 0)") is not equal to ("GuestMergeSummary(merged: 1, dropped: 1, remaining: 0)")
+Test Case '-[iosAppTests.GuestSavedMergeTests testSavedRouteNotFoundDropsThatPoseAndMergesTheRest]' failed (0.004 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:105: error: -[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:106: error: -[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[iosAppTests.GuestSavedMergeTests testServerErrorKeepsThePoseForARetry]' failed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:147: error: -[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - the session changed, so b is not sent with whoever is signed in now
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:149: error: -[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut] : XCTAssertEqual failed: ("[]") is not equal to ("["b"]")
+Test Case '-[iosAppTests.GuestSavedMergeTests testSessionChangeStopsBeforeTheNextPut]' failed (0.006 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:191: error: -[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - the merge had started
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:193: error: -[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - and had not finished when the read went ahead
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:196: error: -[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait] : Asynchronous wait failed: Exceeded timeout of 3 seconds, with unfulfilled expectations: "merge finished later".
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:199: error: -[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.GuestSavedMergeTests testSlowMergeDoesNotHoldTheReadPastTheWait]' failed (3.094 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:55: error: -[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b", "c"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:56: error: -[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount] : XCTAssertEqual failed: ("GuestMergeSummary(merged: 0, dropped: 0, remaining: 0)") is not equal to ("GuestMergeSummary(merged: 3, dropped: 0, remaining: 0)")
+Test Case '-[iosAppTests.GuestSavedMergeTests testSuccessfulMergeEmptiesTheDeviceAndFillsTheAccount]' failed (0.005 seconds).
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:115: error: -[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft] : XCTAssertEqual failed: ("[]") is not equal to ("["a", "b"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedMergeTests.swift:116: error: -[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - a lost session must not keep sending
+Test Case '-[iosAppTests.GuestSavedMergeTests testUnauthorizedStopsAndKeepsEverythingLeft]' failed (0.003 seconds).
+Test Suite 'GuestSavedMergeTests' failed at 2026-12-06 16:09:44.683.
+	 Executed 15 tests, with 29 failures (0 unexpected) in 9.538 (9.544) seconds
+Test Suite 'GuestSavedStoreTests' started at 2026-12-06 16:09:44.684.
+Test Case '-[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:36: error: -[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:38: error: -[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(true)")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:39: error: -[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("https://example.com/a.jpg")")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:40: error: -[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("https://example.com/a-skeleton.png")")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:41: error: -[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["Step one"])")
+Test Case '-[iosAppTests.GuestSavedStoreTests testAddedPoseIsListedAsSavedWithItsMedia]' failed (0.022 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testCorruptFileReadsAsEmptyAndStaysUsable]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:88: error: -[iosAppTests.GuestSavedStoreTests testCorruptFileReadsAsEmptyAndStaysUsable] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - a corrupt file is replaced by the next save, never a crash
+Test Case '-[iosAppTests.GuestSavedStoreTests testCorruptFileReadsAsEmptyAndStaysUsable]' failed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:57: error: -[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose] : XCTAssertEqual failed: ("[]") is not equal to ("["b", "a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:60: error: -[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.GuestSavedStoreTests testNewestSaveComesFirstAndRemoveTakesOnlyThatPose]' failed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:97: error: -[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows] : XCTAssertEqual failed: ("[]") is not equal to ("["3", "1"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:98: error: -[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows] : XCTAssertEqual failed: ("0") is not equal to ("2")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:100: error: -[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows] : XCTAssertEqual failed: ("[]") is not equal to ("["2"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:101: error: -[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows] : XCTAssertEqual failed: ("0") is not equal to ("3")
+Test Case '-[iosAppTests.GuestSavedStoreTests testPageFiltersByNameAndWindowsTheRows]' failed (0.003 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testRemovalSurvivesARelaunch]' started.
+Test Case '-[iosAppTests.GuestSavedStoreTests testRemovalSurvivesARelaunch]' passed (0.001 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavedPosesSurviveARelaunch]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:69: error: -[iosAppTests.GuestSavedStoreTests testSavedPosesSurviveARelaunch] : XCTAssertEqual failed: ("[]") is not equal to ("["b", "a"]")
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavedPosesSurviveARelaunch]' failed (0.002 seconds).
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavingTheSamePoseTwiceKeepsOneRow]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/GuestSavedStoreTests.swift:49: error: -[iosAppTests.GuestSavedStoreTests testSavingTheSamePoseTwiceKeepsOneRow] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.GuestSavedStoreTests testSavingTheSamePoseTwiceKeepsOneRow]' failed (0.002 seconds).
+Test Suite 'GuestSavedStoreTests' failed at 2026-12-06 16:09:44.721.
+	 Executed 7 tests, with 14 failures (0 unexpected) in 0.035 (0.037) seconds
+Test Suite 'LibrarySegmentTests' started at 2026-12-06 16:09:44.721.
+Test Case '-[iosAppTests.LibrarySegmentTests testAccountOffKeepsSavedForGuests]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/LibrarySegmentTests.swift:16: error: -[iosAppTests.LibrarySegmentTests testAccountOffKeepsSavedForGuests] : XCTAssertEqual failed: ("[iosApp.LibrarySegment.created, iosApp.LibrarySegment.shots]") is not equal to ("[iosApp.LibrarySegment.saved, iosApp.LibrarySegment.created, iosApp.LibrarySegment.shots]")
+Test Case '-[iosAppTests.LibrarySegmentTests testAccountOffKeepsSavedForGuests]' failed (0.014 seconds).
+Test Case '-[iosAppTests.LibrarySegmentTests testAllSegmentsWhenEverythingIsOn]' started.
+Test Case '-[iosAppTests.LibrarySegmentTests testAllSegmentsWhenEverythingIsOn]' passed (0.001 seconds).
+Test Case '-[iosAppTests.LibrarySegmentTests testExtractionOffHidesCreated]' started.
+Test Case '-[iosAppTests.LibrarySegmentTests testExtractionOffHidesCreated]' passed (0.001 seconds).
+Test Case '-[iosAppTests.LibrarySegmentTests testHiddenSegmentFallsBackToFirstVisible]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/LibrarySegmentTests.swift:25: error: -[iosAppTests.LibrarySegmentTests testHiddenSegmentFallsBackToFirstVisible] : XCTAssertEqual failed: ("shots") is not equal to ("saved")
+Test Case '-[iosAppTests.LibrarySegmentTests testHiddenSegmentFallsBackToFirstVisible]' failed (0.001 seconds).
+Test Case '-[iosAppTests.LibrarySegmentTests testShotsIsAlwaysThere]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/LibrarySegmentTests.swift:20: error: -[iosAppTests.LibrarySegmentTests testShotsIsAlwaysThere] : XCTAssertEqual failed: ("[iosApp.LibrarySegment.shots]") is not equal to ("[iosApp.LibrarySegment.saved, iosApp.LibrarySegment.shots]")
+Test Case '-[iosAppTests.LibrarySegmentTests testShotsIsAlwaysThere]' failed (0.001 seconds).
+Test Case '-[iosAppTests.LibrarySegmentTests testVisibleSegmentIsKept]' started.
+Test Case '-[iosAppTests.LibrarySegmentTests testVisibleSegmentIsKept]' passed (0.001 seconds).
+Test Suite 'LibrarySegmentTests' failed at 2026-12-06 16:09:44.742.
+	 Executed 6 tests, with 3 failures (0 unexpected) in 0.019 (0.021) seconds
+Test Suite 'PoseSessionBookmarkTests' started at 2026-12-06 16:09:44.742.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCameraPickerSavedChipReadsTheSameGuestCopy]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:137: error: -[iosAppTests.PoseSessionBookmarkTests testCameraPickerSavedChipReadsTheSameGuestCopy] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCameraPickerSavedChipReadsTheSameGuestCopy]' failed (0.008 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityRowsShowGuestSavedPosesAsSaved]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:152: error: -[iosAppTests.PoseSessionBookmarkTests testCommunityRowsShowGuestSavedPosesAsSaved] : XCTAssertEqual failed: ("[false, false]") is not equal to ("[false, true]") - p2 was saved by this guest, so its detail offers Remove
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testCommunityRowsShowGuestSavedPosesAsSaved]' failed (0.004 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestCameraPickerSavedChipShowsTheGuestRows]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:158: error: -[iosAppTests.PoseSessionBookmarkTests testGuestCameraPickerSavedChipShowsTheGuestRows] : XCTAssertEqual failed: ("signInRequired") is not equal to ("rows([iosApp.NativePose(id: "a", name: "Pose a", category: "Standing", imageURL: Optional(https://example.com/a.jpg), instructions: ["Step one"], isSaved: true, guideURL: Optional(https://example.com/a-skeleton.png))])") - a guest who saved a pose finds it in the camera picker, not a sign-in wall
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestCameraPickerSavedChipShowsTheGuestRows]' failed (0.013 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:120: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer] : XCTAssertEqual failed: ("[]") is not equal to ("["b", "a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:124: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer] : XCTAssertEqual failed: ("1") is not equal to ("0") - and the community feed is not drawn as Saved either
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSavedReadsTheDeviceCopyNotTheServer]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:44: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:45: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer] : XCTAssertEqual failed: ("["save:a"]") is not equal to ("[]") - a guest has no account to call
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer]' failed (0.003 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:98: error: -[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:58: error: -[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly] : XCTAssertEqual failed: ("["unsave:a"]") is not equal to ("[]")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:173: error: -[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession] : XCTAssertEqual failed: ("Optional(iosApp.PoseLibraryFilter.community)") is not equal to ("Optional(iosApp.PoseLibraryFilter.saved)")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' failed (0.008 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:217: error: -[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater] : Asynchronous wait failed: Exceeded timeout of 3 seconds, with unfulfilled expectations: "list shows the merged pose too".
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' failed (3.062 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:199: error: -[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - the merge was started by the read
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' failed (0.015 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedOutAfterAnAccountSaveShowsNoAccountPose]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedOutAfterAnAccountSaveShowsNoAccountPose]' passed (0.009 seconds).
+Test Suite 'PoseSessionBookmarkTests' failed at 2026-12-06 16:09:47.887.
+	 Executed 12 tests, with 12 failures (0 unexpected) in 3.139 (3.145) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 16:09:47.887.
+	 Executed 125 tests, with 61 failures (0 unexpected) in 23.748 (23.802) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 16:09:47.890.
+	 Executed 125 tests, with 61 failures (0 unexpected) in 23.748 (23.806) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796548189.967036 46250428 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 16:10:27.016 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 84.102 elapsed -- Testing started completed.
+2026-12-06 16:10:27.017 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 16:10:27.017 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 84.102 sec, +84.102 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared-2/Logs/Test/Test-Dev-2026.12.06_16-09-00-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

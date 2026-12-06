@@ -1,0 +1,16 @@
+# Library tab › Saved segment, whatever the account flag says. Waits on the segment itself, so a tap that
+# lands while the tab is still switching is not mistaken for a missing segment.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "dock.library"
+    timeout: 15000
+- tapOn:
+    id: "dock.library"
+- extendedWaitUntil:
+    visible:
+      id: "library.segment.saved"
+    timeout: 15000
+- tapOn:
+    id: "library.segment.saved"

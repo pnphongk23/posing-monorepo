@@ -1,0 +1,19 @@
+traceability OK (87 flows)
+run.sh: E2E_EMAIL is set - e2e-tagged flows included
+Running on ai-pose-test - iOS 26.1 - 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7
+ > Flow TC-EXT-003-extract-flag-off
+Launch app "${APP_ID}" with clear state and clear keychain (launch arguments: {AIPoseExtractPoseEnabled=false, AIPoseAccountsEnabled=YES})... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: poses.add-pose is not visible... COMPLETED
+Assert that id: poses.more is visible... COMPLETED
+Tap on id: poses.more... COMPLETED
+Assert that id: poses.menu.settings is visible... COMPLETED
+Run flow when id: poses.jobs is visible...
+Run flow when id: poses.jobs is visible... SKIPPED
+Assert that id: jobs.tab.processing is not visible... COMPLETED
+Assert that id: poses.open-search is visible... COMPLETED
+Assert that id: dock.create is not visible... COMPLETED
+Tap on id: dock.library... COMPLETED
+Assert that id: library.segment.shots is visible... COMPLETED
+Assert that id: library.segment.saved is visible... COMPLETED
+Assert that id: library.segment.created is not visible... COMPLETED

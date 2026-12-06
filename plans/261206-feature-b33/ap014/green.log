@@ -1,0 +1,39 @@
+AP-014 GREEN (slot 2, sim CF871F97 iPhone 16, DerivedData /tmp/dd-shared-2)
+
+UNIT (IOS_VERIFY_AFFECTED_BASE=main): 1296 tests, 0 failures  -> green-test.log, green-run.out
+After the mutation round, rebuilt clean: GuestSavedStoreTests + GuestSavedMergeTests + PoseSessionBookmarkTests = 34 tests, 0 failures.
+
+MUTATION (tests that already passed in RED). Breaks applied to the impl at once, one run, then reverted (git checkout; git diff empty):
+ 1. GuestSavedMergeTests.testEmptyGuestCopyWaitsForNothing
+    break: settleBeforeRead waits the full readWait instead of returning when the store is empty / merge ends
+    -> FAIL "read did not wait out the 30 s" (3 s expectation). The test as written in RED could not fail (it only
+       asserted puts == [] and would just sleep 30 s); fixed to run the read in a Task with a 3 s expectation (commit 8a1c093c).
+       Also caught: testFirstNetworkErrorLetsTheReadGoAtOnce.
+ 2. GuestSavedMergeTests.testMergeThatMovedNothingStaysSilent
+    break: onMerged fires even when nothing merged -> FAIL "Fulfilled inverted expectation onMerged"
+ 3. GuestSavedStoreTests.testRemovalSurvivesARelaunch
+    break: GuestSavedStore.remove does not persist -> FAIL ["a"] != []
+ 4. PoseSessionBookmarkTests.testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone
+    break: signed-in save also copies the pose into the guest store -> FAIL ["a"] != []
+ 5. PoseSessionBookmarkTests.testSignedOutAfterAnAccountSaveShowsNoAccountPose
+    break: same as 4 (account pose leaks into the guest store) -> FAIL 1 != 0
+    (no separate seam for a distinct break: the test only observes the guest store, so 4 and 5 share one mutation)
+ Total in that run: 34 tests, 7 failures, all at assertions.
+
+MAESTRO (iPhone 16 CF871F97, maestro lock /tmp/ai-pose-maestro.lock held, no E2E env loaded):
+ PASS  TC-SAV-001  guest empty Saved (no sign-in wall)         (no sign-in step; "sign-in" only in a comment + assertNotVisible saved.signIn)
+ PASS  TC-SAV-017  guest save -> Saved -> row unsave -> empty  (unsave via saved.unsave.<id>, see note)
+ PASS  TC-SAV-018  accounts switch off: Save works, Library shows Saved with the pose
+ PASS  TC-CAM-033  guest camera picker Saved scope = posePicker.saved.empty, no sign-in panel; All still lists
+ CHO (credential rotation)  TC-SAV-019 (merge on sign-in), TC-SAV-023 (sign-out hides account Saved)
+ CHO (PM pause, run not done)  TC-SAV-030 (guest camera picker Saved -> pick -> overlay): needs no sign-in but was in the paused list
+ CHO (credential rotation, pre-existing flows with sign-in, not touched)  TC-SAV-002/003/004/010
+ First maestro attempt died on a simulator driver error ("only one gesture can be performed at a time"); sim restarted, rerun clean.
+
+NOTE found while writing TC-SAV-017 (not changed here): opening a pose detail from a Saved row and coming back shows the
+catalogue under the Saved segment. APSavedFilterRestore (grace 0.35 s, APSavedList.swift) restores the entry filter when the list
+disappears under the pushed detail. Code untouched by AP-014; same path for signed-in users (NOT verified on main).
+
+Merge (TC-SAV-019 core) coverage in unit tests: GuestSavedMergeTests = success/empty local, overlap no duplicate, PUT only (0 DELETE),
+mid-way network error + rerun, 5xx keep, 401 stop, NOT_FOUND drops / foreign 404 keeps, session change stops, coalesced runs, bounded
+read wait, onMerged; PoseSessionBookmarkTests = read waits <= readWait for a held merge then shows the account list, model reloads on guestSavedMerged.

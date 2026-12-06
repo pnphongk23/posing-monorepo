@@ -36,15 +36,17 @@ enum PoseDetailSaveGate {
         isSaving: Bool
     ) -> PoseDetailSaveIntent {
         guard hasBookmarkService, canSave, !isSaving else { return .ignore }
-        return hasStoredSession ? .toggle : .signIn
+        // Save is free: a guest keeps the pose on the device, so no session is not a reason to ask to sign in.
+        return .toggle
     }
 }
 
-/// Whether the pinned bar offers the Save control at all: an account feature that is on, and a pose
-/// that is not private (NEW-13: a Jobs/Add-pose detail has no bookmark semantics).
+/// Whether the pinned bar offers the Save control at all: any pose that is not private (NEW-13: a
+/// Jobs/Add-pose detail has no bookmark semantics). The remote account flag does not matter: a guest
+/// saves on the device.
 enum PoseDetailSaveVisibility {
     static func showsSaveControl(isAccountEnabled: Bool, isPrivate: Bool) -> Bool {
-        isAccountEnabled && !isPrivate
+        !isPrivate
     }
 }
 

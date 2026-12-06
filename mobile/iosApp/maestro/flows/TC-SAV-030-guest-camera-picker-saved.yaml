@@ -1,0 +1,33 @@
+# TC-SAV-030 the camera picker's Saved chip lists a guest's saved pose and applies it
+#
+# Signed out and credential-free. The pose saved from its detail is a row in the picker's Saved chip (never
+# the sign-in panel), picking it closes the sheet, and the camera draws that pose's guide.
+appId: ${APP_ID}
+tags: [TC-SAV-030, p0]
+---
+- runFlow: ../subflows/launch-accounts-off.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-camera.yaml
+- assertNotVisible:
+    id: "camera.poseGuide"
+- runFlow: ../subflows/camera-open-picker.yaml
+- extendedWaitUntil:
+    visible:
+      id: "posePicker.scope.saved"
+    timeout: 15000
+- tapOn:
+    id: "posePicker.scope.saved"
+- extendedWaitUntil:
+    visible:
+      id: 'posePicker\.row\..*'
+    timeout: 20000
+- assertNotVisible:
+    id: "posePicker.saved.signIn"
+- takeScreenshot: guest-picker-saved
+- tapOn: '.*Use .* pose.*'
+- extendedWaitUntil:
+    notVisible:
+      id: "posePicker.sheet"
+    timeout: 15000
+- assertVisible:
+    id: "camera.poseGuide"

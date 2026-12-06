@@ -1,0 +1,56 @@
+disk ok: 4507 MB free on / (need >= 1536 MB after purge)
+  slot 1: free
+  slot 2: free
+xcodebuild running (informational, the script queues instead of failing):
+  /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/7CC9393C-88FC-4AE6-88D3-AC68A2E266B73118660540213144401/maestro-driver-ios-config.xctestrun -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/maestro_xctestrunner_xcodebuild_output9669895353444693566
+simulators: slot 1 = 7CC9393C-88FC-4AE6-88D3-AC68A2E266B7, slot 2 = CF871F97-1789-4490-B3E3-0B5EFA39F23F
+ios-verify: build slot 2 acquired (no wait; sim CF871F97-1789-4490-B3E3-0B5EFA39F23F, DerivedData /tmp/dd-shared-2)
+ios-verify: warning — xcodebuild already running outside the slot system (this run will not be serialised behind it):
+  /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/7CC9393C-88FC-4AE6-88D3-AC68A2E266B73118660540213144401/maestro-driver-ios-config.xctestrun -destination id=7CC9393C-88FC-4AE6-88D3-AC68A2E266B7 -derivedDataPath /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T/maestro_xctestrunner_xcodebuild_output9669895353444693566
+selection: -only-testing:iosAppTests/GuestSavedStoreTests -only-testing:iosAppTests/GuestSavedMergeTests -only-testing:iosAppTests/PoseSessionBookmarkTests -only-testing:iosAppTests/APShellTests -only-testing:iosAppTests/LibrarySegmentTests -only-testing:iosAppTests/FeatureStateTests -only-testing:iosAppTests/APSavedListTests
+build-for-testing: scheme Dev → /tmp/dd-shared-2 (timeout 1400s)
+test-without-building (reuses the products above)
+ios-verify: TEST FAILED · executed=125 · failures=61 · simulator=CF871F97-1789-4490-B3E3-0B5EFA39F23F · slot=2 · log=/var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-2-test.log
+--- last 40 lines of /var/folders/m7/_157d_sd78x8hrwy1dn_w9040000gn/T//ios-verify-slot-2-test.log ---
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:44: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:45: error: -[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer] : XCTAssertEqual failed: ("["save:a"]") is not equal to ("[]") - a guest has no account to call
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestSaveGoesToTheDeviceAndNeverToTheServer]' failed (0.003 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:98: error: -[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestTapOnSaveConfirmsAndSticksInTheModel]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:58: error: -[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly] : XCTAssertEqual failed: ("["unsave:a"]") is not equal to ("[]")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testGuestUnsaveRemovesFromTheDeviceOnly]' failed (0.002 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:173: error: -[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession] : XCTAssertEqual failed: ("Optional(iosApp.PoseLibraryFilter.community)") is not equal to ("Optional(iosApp.PoseLibraryFilter.saved)")
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelAsksTheServiceForSavedEvenWithoutASession]' failed (0.008 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:217: error: -[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater] : Asynchronous wait failed: Exceeded timeout of 3 seconds, with unfulfilled expectations: "list shows the merged pose too".
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testModelReadsAgainWhenTheMergeFinishesLater]' failed (3.062 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' started.
+/Users/phamnhuphong/Git/ai-pose-ap014/mobile/iosApp/iosAppTests/Features/PoseSessionBookmarkTests.swift:199: error: -[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - the merge was started by the read
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSavedReadWaitsForMergeAtMostTheWaitThenShowsTheAccountList]' failed (0.015 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedInSaveGoesToTheAccountAndLeavesTheGuestCopyAlone]' passed (0.010 seconds).
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedOutAfterAnAccountSaveShowsNoAccountPose]' started.
+Test Case '-[iosAppTests.PoseSessionBookmarkTests testSignedOutAfterAnAccountSaveShowsNoAccountPose]' passed (0.009 seconds).
+Test Suite 'PoseSessionBookmarkTests' failed at 2026-12-06 16:09:47.887.
+	 Executed 12 tests, with 12 failures (0 unexpected) in 3.139 (3.145) seconds
+Test Suite 'iosAppTests.xctest' failed at 2026-12-06 16:09:47.887.
+	 Executed 125 tests, with 61 failures (0 unexpected) in 23.748 (23.802) seconds
+Test Suite 'Selected tests' failed at 2026-12-06 16:09:47.890.
+	 Executed 125 tests, with 61 failures (0 unexpected) in 23.748 (23.806) seconds
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796548189.967036 46250428 init.cc:232] grpc_wait_for_shutdown_with_timeout() timed out.
+2026-12-06 16:10:27.016 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 84.102 elapsed -- Testing started completed.
+2026-12-06 16:10:27.017 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 16:10:27.017 xcodebuild[42710:46249079] [MT] IDETestOperationsObserverDebug: 84.102 sec, +84.102 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd-shared-2/Logs/Test/Test-Dev-2026.12.06_16-09-00-+0700.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
+ios-verify: dead app containers (CF871F97-1789-4490-B3E3-0B5EFA39F23F): 127934464 bytes freed
+exit=65
