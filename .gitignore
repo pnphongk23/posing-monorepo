@@ -86,3 +86,11 @@ node_modules/
 marketing/research/raw/
 __pycache__/
 .pytest_cache/
+
+# tiktok posts: duplicate generations and large original photos stay local
+marketing/tiktok/r*/raw/gen/
+marketing/tiktok/r*/raw/orig/
+
+# tiktok content v2 plan: reference images of other creators stay local
+plans/261208-tiktok-content-v2/research/ref/
+plans/261208-tiktok-content-v2/**/*.png

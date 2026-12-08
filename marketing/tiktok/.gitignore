@@ -1,0 +1,15 @@
+# Images never go to git. Sources (code, json, md) are tracked; photos and renders stay local.
+**/out/
+**/raw/
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.webp
+**/*.mp4
+**/*.gif
+sheet*.jpg
+*-sheet.jpg
+check-*.jpg
+research/ref/
+__pycache__/
+.pytest_cache/
