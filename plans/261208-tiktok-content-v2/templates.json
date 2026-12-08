@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "notes": "Khuôn rút từ nhiều bài (research/viral-list.md). Chữ trên slide theo style.md (1080x1920, chữ trắng viền đen, vùng chữ cố định). Ảnh thật: Pexels/Unsplash (credit trong CREDITS.md hoặc caption) hoặc ảnh tự chụp. Không ảnh người nổi tiếng, không watermark. App chỉ xuất hiện ở 1 slide (app_screenshot) hoặc trong caption.",
+  "templates": [
+    {
+      "id": "pose-list-tips",
+      "name": "Danh sách dáng: mỗi slide 1 dáng + 1 mẹo",
+      "source_posts": [
+        "https://www.tiktok.com/@nalilychav/video/7679470423905455390",
+        "https://www.tiktok.com/@nalilychav/video/7676872818121887007",
+        "https://www.tiktok.com/@styledby_taiwo/video/7676184711462522120",
+        "https://www.tiktok.com/@duc.newyen/video/7665782383077018913"
+      ],
+      "slide_count": 7,
+      "caption_template": "{N} poses for {situation} 📸 save this for your next shoot #poseideas #posesforpictures #howtopose",
+      "hashtags": [
+        "#poseideas",
+        "#posesforpictures",
+        "#howtopose"
+      ],
+      "slides": [
+        {
+          "slide_number": 1,
+          "role": "hook_cover",
+          "text_template": "{N} poses that {benefit}",
+          "visual_style_notes": "Ảnh đẹp nhất của bộ, người ở nửa dưới để chữ nằm vùng trên. Chữ to nhất bộ. Không chữ phụ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{setting} full body portrait standing natural light', portrait orientation, empty space above head"
+        },
+        {
+          "slide_number": 2,
+          "role": "pose_tip",
+          "text_template": "{pose name}: {one concrete tip, under 12 words}",
+          "visual_style_notes": "Một dáng, toàn thân hoặc 3/4, cùng người/cùng bối cảnh với slide 1 nếu có thể. Chữ cùng vị trí và cỡ ở mọi slide.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{pose keyword} pose {setting}' (ví dụ 'hand in pocket pose street')"
+        },
+        {
+          "slide_number": 3,
+          "role": "pose_tip",
+          "text_template": "{pose name}: {one concrete tip, under 12 words}",
+          "visual_style_notes": "Như slide 2, đổi dáng. Cùng chỉnh màu cho đồng bộ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{pose keyword} pose {setting}'"
+        },
+        {
+          "slide_number": 4,
+          "role": "pose_tip",
+          "text_template": "{pose name}: {one concrete tip, under 12 words}",
+          "visual_style_notes": "Như slide 2.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{pose keyword} pose {setting}'"
+        },
+        {
+          "slide_number": 5,
+          "role": "pose_tip",
+          "text_template": "{pose name}: {one concrete tip, under 12 words}",
+          "visual_style_notes": "Như slide 2.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{pose keyword} pose {setting}'"
+        },
+        {
+          "slide_number": 6,
+          "role": "pose_tip",
+          "text_template": "{pose name}: {one concrete tip, under 12 words}",
+          "visual_style_notes": "Dáng mạnh nhất để cuối cho người xem lướt đến hết.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{pose keyword} pose {setting}'"
+        },
+        {
+          "slide_number": 7,
+          "role": "payoff_or_app_screenshot",
+          "text_template": "{closing hook, e.g. 'Chin down a little, eyes up, trust me'}",
+          "visual_style_notes": "Hoặc một dáng nữa kèm mẹo cuối, hoặc 1 ảnh màn hình thật của app (màn hình chụp dáng có khung gợi ý). Chỉ chọn một; app tối đa ở slide này, không chữ quảng cáo, không 'Follow for more'.",
+          "image_source": "app_screenshot",
+          "image_prompt_template": "Ảnh màn hình thật từ simulator/thiết bị: màn camera có hướng dẫn dáng. Nếu không dùng app: Pexels search '{pose keyword} pose {setting}'"
+        }
+      ]
+    },
+    {
+      "id": "before-after-fix",
+      "name": "Trước/sau: dáng hỏng thật → dáng đã sửa",
+      "source_posts": [
+        "https://www.tiktok.com/@lookgoodinphotos/video/7704113228091100430",
+        "https://www.tiktok.com/@lookgoodinphotos/video/7702233330309221662"
+      ],
+      "slide_count": 6,
+      "caption_template": "Same pose, one small fix 📸 save for your next photo #howtopose #poseideas #posingtips",
+      "hashtags": [
+        "#howtopose",
+        "#poseideas",
+        "#posingtips"
+      ],
+      "slides": [
+        {
+          "slide_number": 1,
+          "role": "hook_cover",
+          "text_template": "Why your photos look {stiff/awkward}, and the fix",
+          "visual_style_notes": "Ảnh 'sau' đẹp nhất làm bìa, hoặc ảnh 'trước' hỏng rõ ràng để gây tò mò. Chữ to nhất bộ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{setting} portrait natural light' (ảnh 'sau' của cặp 1)"
+        },
+        {
+          "slide_number": 2,
+          "role": "before",
+          "text_template": "Before: {the common mistake, e.g. arms glued to your sides}",
+          "visual_style_notes": "Ảnh 'trước' phải hỏng THẬT: người đứng thẳng cứng, tay dán sườn, chân song song, đèn phẳng hoặc flash gắt, khung hơi lệch, cắt chân. Không làm xấu bằng bộ lọc hay AI. Chữ cùng vị trí slide 3.",
+          "image_source": "real",
+          "image_prompt_template": "Ảnh tự chụp hoặc Pexels search: 'standing stiff awkward photo snapshot flash'; yêu cầu: tư thế cứng, không hậu kỳ, không mẫu chuyên nghiệp"
+        },
+        {
+          "slide_number": 3,
+          "role": "after",
+          "text_template": "After: {the one change, e.g. one hand moves and everything changes}",
+          "visual_style_notes": "CÙNG người, CÙNG chỗ, CÙNG ánh sáng với slide 2, chỉ đổi đúng một yếu tố. Nếu không cùng người được thì đổi cặp ảnh, không ghép người khác nhau.",
+          "image_source": "real",
+          "image_prompt_template": "Ảnh tự chụp cùng bối cảnh slide 2 sau khi sửa dáng; hoặc cặp ảnh Pexels cùng một người/buổi chụp"
+        },
+        {
+          "slide_number": 4,
+          "role": "before",
+          "text_template": "{second mistake, e.g. Feet flat looks awkward}",
+          "visual_style_notes": "Như slide 2, lỗi khác.",
+          "image_source": "real",
+          "image_prompt_template": "Ảnh tự chụp / Pexels 'stiff pose' với lỗi {mistake 2}"
+        },
+        {
+          "slide_number": 5,
+          "role": "after",
+          "text_template": "{fix 2, e.g. Turn your toes out. Thank me later.}",
+          "visual_style_notes": "Như slide 3.",
+          "image_source": "real",
+          "image_prompt_template": "Ảnh tự chụp cùng bối cảnh slide 4 sau khi sửa"
+        },
+        {
+          "slide_number": 6,
+          "role": "payoff",
+          "text_template": "{closing line, e.g. Nobody told you this about photos}",
+          "visual_style_notes": "Ảnh 'sau' đẹp nhất (khác slide 1). Không slide quảng cáo. Nếu nhắc app thì chỉ ở caption.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: '{setting} portrait confident pose'"
+        }
+      ],
+      "source_note": "Không có slideshow trước/sau viral trong 6 tháng. Cả hai nguồn là video người thật có ❌/✅ (hệ số likes 4,8× và 6,9×), chỉ dùng cấu trúc: lỗi → dáng sửa."
+    },
+    {
+      "id": "duo-pose-ideas",
+      "name": "Dáng đôi: ảnh tham chiếu + ảnh làm lại, tên dáng trong ngoặc",
+      "source_posts": [
+        "https://www.tiktok.com/@duc.newyen/video/7665782383077018913",
+        "https://www.tiktok.com/@christof.lv/video/7710931086712245536",
+        "https://www.tiktok.com/@christof.lv/video/7713586561337658657",
+        "https://www.tiktok.com/@hamadabentoten/video/7704362413264506120"
+      ],
+      "slide_count": 8,
+      "caption_template": "Tag the friend you'd try these with 📸 {N} duo poses #duoposes #posesforpictures #poseideas",
+      "hashtags": [
+        "#duoposes",
+        "#posesforpictures",
+        "#poseideas"
+      ],
+      "slides": [
+        {
+          "slide_number": 1,
+          "role": "hook_cover",
+          "text_template": "Duo poses for when you two have no clue",
+          "visual_style_notes": "Hai người đứng đơn giản nhìn thẳng. Chữ giữa-trên, to nhất bộ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two friends standing street portrait' hoặc ảnh tự chụp hai người"
+        },
+        {
+          "slide_number": 2,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Ảnh hai người đúng dáng. Tên dáng 1–3 từ trong ngoặc kép, sau đó 1 mẹo ngắn. Cùng bối cảnh cả bộ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two people {duo pose keyword}'"
+        },
+        {
+          "slide_number": 3,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Như slide 2.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two people {duo pose keyword}'"
+        },
+        {
+          "slide_number": 4,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Như slide 2.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two people {duo pose keyword}'"
+        },
+        {
+          "slide_number": 5,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Như slide 2. Đổi nhịp: dáng ngồi hoặc dáng đi.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two people sitting {duo pose keyword}'"
+        },
+        {
+          "slide_number": 6,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Như slide 2.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two people {duo pose keyword}'"
+        },
+        {
+          "slide_number": 7,
+          "role": "pose_tip",
+          "text_template": "\"{duo pose name}\": {tip}",
+          "visual_style_notes": "Dáng vui/ngẫu hứng (chỉ tay, cười) để kết thúc nhẹ.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'friends laughing pointing photo'"
+        },
+        {
+          "slide_number": 8,
+          "role": "payoff",
+          "text_template": "{closing hook, e.g. Walk toward the camera, not at it}",
+          "visual_style_notes": "Một dáng nữa kèm câu chốt. Không CTA, không logo.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'two friends walking toward camera street'"
+        }
+      ]
+    },
+    {
+      "id": "camera-shy-tricks",
+      "name": "Ngại ống kính: dáng không lộ mặt",
+      "source_posts": [
+        "https://www.tiktok.com/@duc.newyen/video/7707217868747722016",
+        "https://www.tiktok.com/@styledby_taiwo/video/7676184711462522120"
+      ],
+      "slide_count": 7,
+      "caption_template": "Camera shy? Try one of these 📸 save for later #howtopose #poseideas #posesforpictures",
+      "hashtags": [
+        "#howtopose",
+        "#poseideas",
+        "#posesforpictures"
+      ],
+      "slides": [
+        {
+          "slide_number": 1,
+          "role": "hook_cover",
+          "text_template": "Camera shy? These poses don't show your face.",
+          "visual_style_notes": "Người quay lưng hoặc che mặt bằng tay, ảnh sạch, nền đơn giản.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'woman back view street portrait' hoặc 'hands covering face portrait'"
+        },
+        {
+          "slide_number": 2,
+          "role": "pose_tip",
+          "text_template": "\"{faceless pose, e.g. Hands Over Face}\": {tip}",
+          "visual_style_notes": "Một dáng, một mẹo. Chữ cùng vị trí.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'hands over face portrait'"
+        },
+        {
+          "slide_number": 3,
+          "role": "pose_tip",
+          "text_template": "\"{faceless pose, e.g. Shoe Mirror}\": {tip}",
+          "visual_style_notes": "Góc nhìn từ trên xuống hoặc ảnh chân, kiểu 'ảnh POV'.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'feet pov shoes sitting photo'"
+        },
+        {
+          "slide_number": 4,
+          "role": "pose_tip",
+          "text_template": "\"{faceless pose, e.g. Holding Phone}\": {tip}",
+          "visual_style_notes": "Điện thoại che mặt.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'woman holding phone covering face'"
+        },
+        {
+          "slide_number": 5,
+          "role": "pose_tip",
+          "text_template": "\"{faceless pose, e.g. Look Away}\": {tip}",
+          "visual_style_notes": "Nhìn đi chỗ khác, nghiêng đầu.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'looking away candid portrait'"
+        },
+        {
+          "slide_number": 6,
+          "role": "pose_tip",
+          "text_template": "\"{faceless pose, e.g. From Above}\": {tip}",
+          "visual_style_notes": "Ảnh chụp từ trên hoặc từ sàn, thấy dáng, ít thấy mặt.",
+          "image_source": "real",
+          "image_prompt_template": "Pexels search: 'high angle person standing floor shadow'"
+        },
+        {
+          "slide_number": 7,
+          "role": "payoff_or_app_screenshot",
+          "text_template": "{closing hook, e.g. When you hate your face, do this}",
+          "visual_style_notes": "Hoặc một dáng nữa, hoặc 1 ảnh màn hình thật của app. Chỉ một trong hai, không chữ quảng cáo.",
+          "image_source": "app_screenshot",
+          "image_prompt_template": "Ảnh màn hình thật từ simulator/thiết bị. Nếu không dùng app: Pexels search 'person silhouette sunset portrait'"
+        }
+      ]
+    }
+  ]
+}
