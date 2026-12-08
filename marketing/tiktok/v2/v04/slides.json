@@ -1,0 +1,92 @@
+[
+ {
+  "image": "raw/01.jpg",
+  "text": "Sitting poses that never look stiff",
+  "text_top": 200,
+  "avoid": [
+   [
+    310,
+    430,
+    480,
+    660
+   ]
+  ]
+ },
+ {
+  "image": "raw/02.jpg",
+  "text": "Rest your chin on your hand, look away",
+  "text_top": 200,
+  "avoid": [
+   [
+    330,
+    520,
+    700,
+    1000
+   ]
+  ]
+ },
+ {
+  "image": "raw/03.jpg",
+  "text": "Hold a warm cup and look off to the side",
+  "text_top": 200,
+  "avoid": [
+   [
+    500,
+    610,
+    740,
+    950
+   ],
+   [
+    230,
+    1480,
+    420,
+    1770
+   ]
+  ]
+ },
+ {
+  "image": "raw/04.jpg",
+  "text": "Stretch one leg, bend the other",
+  "text_top": 200,
+  "avoid": [
+   [
+    324,
+    435,
+    470,
+    645
+   ],
+   [
+    380,
+    780,
+    1080,
+    1620
+   ]
+  ]
+ },
+ {
+  "image": "raw/05.jpg",
+  "text": "Lean back and throw one arm up",
+  "text_top": 200,
+  "avoid": [
+   [
+    60,
+    640,
+    760,
+    980
+   ]
+  ]
+ },
+ {
+  "image": "raw/06.jpg",
+  "text": "Sit loose and look away from the lens",
+  "text_top": 480,
+  "avoid": [
+   [
+    520,
+    200,
+    720,
+    470
+   ]
+  ]
+ }
+]

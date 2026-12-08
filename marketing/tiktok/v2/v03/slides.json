@@ -1,0 +1,104 @@
+[
+ {
+  "image": "raw/01.png",
+  "text": "Same person. Same spot. Two small fixes.",
+  "text_top": 1100,
+  "avoid": [
+   [
+    450,
+    240,
+    700,
+    520
+   ],
+   [
+    380,
+    780,
+    700,
+    950
+   ]
+  ]
+ },
+ {
+  "image": "raw/02.png",
+  "text": "Before: shoulders up, feet glued",
+  "text_top": 1180,
+  "avoid": [
+   [
+    340,
+    300,
+    660,
+    740
+   ],
+   [
+    270,
+    640,
+    800,
+    840
+   ],
+   [
+    460,
+    1430,
+    750,
+    1560
+   ]
+  ]
+ },
+ {
+  "image": "raw/03.png",
+  "text": "After: hand in pocket, body turned",
+  "text_top": 1000,
+  "avoid": [
+   [
+    440,
+    230,
+    700,
+    540
+   ],
+   [
+    380,
+    540,
+    800,
+    950
+   ]
+  ]
+ },
+ {
+  "image": "raw/04.png",
+  "text": "Before: slouched, head down, eyes half shut",
+  "text_top": 1200,
+  "avoid": [
+   [
+    300,
+    90,
+    850,
+    1130
+   ]
+  ]
+ },
+ {
+  "image": "raw/05.png",
+  "text": "After: shoulders back, chin down a little",
+  "text_top": 1000,
+  "avoid": [
+   [
+    360,
+    230,
+    860,
+    720
+   ]
+  ]
+ },
+ {
+  "image": "raw/06.png",
+  "text": "Move a little between shots. It looks candid.",
+  "text_top": 1100,
+  "avoid": [
+   [
+    440,
+    230,
+    700,
+    540
+   ]
+  ]
+ }
+]

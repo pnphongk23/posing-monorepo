@@ -1,0 +1,19 @@
+{
+ "post": "v03",
+ "template_id": "before-after-fix",
+ "source_posts": [
+  "https://www.tiktok.com/@lookgoodinphotos/video/7704113228091100430",
+  "https://www.tiktok.com/@lookgoodinphotos/video/7702233330309221662"
+ ],
+ "slide_count": 6,
+ "AI": "yes",
+ "ai_note": "all 6 slides generated with Higgsfield gpt_image_2_5, see GEN.md",
+ "hashtags": [
+  "#howtopose",
+  "#poseideas",
+  "#posingtips"
+ ],
+ "app_slide": false,
+ "app_in_caption": true,
+ "status": "dropped (AI images, owner 2026-12-08)"
+}
