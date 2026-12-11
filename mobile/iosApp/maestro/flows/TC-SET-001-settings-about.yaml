@@ -1,4 +1,4 @@
-# TC-SET-001 Settings opens from the Poses More menu, lists the hub sections, and About round-trips
+# TC-SET-001 Settings opens from the Account tab, lists the hub sections, and About round-trips
 appId: ${APP_ID}
 tags: [TC-SET-001, p0]
 ---
@@ -30,8 +30,11 @@ tags: [TC-SET-001, p0]
 # Back on the hub, not dropped into Poses by the sheet dismissal.
 - assertVisible:
     id: "settings.saved.row"
-- tapOn:
+# The Account tab root has nothing to go back to; Explore is one dock tap away.
+- assertNotVisible:
     id: "settings.back"
+- tapOn:
+    id: "dock.explore"
 - assertVisible:
     id: "poses.more"
 - assertNotVisible:

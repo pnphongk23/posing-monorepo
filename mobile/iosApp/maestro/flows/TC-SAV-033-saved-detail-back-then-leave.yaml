@@ -1,8 +1,8 @@
 # TC-SAV-033 leaving Saved after a detail detour hands Explore its catalogue back
 #
-# Saved is opened from Settings, which uses the Explore tab's own model: the filter the detour leaves behind is
-# what Explore shows once the person walks back (the Library tab and the dock build fresh models, so a flow that
-# leaves through the dock cannot see a stale filter). Signed in, because Saved from Settings asks a guest to sign in.
+# Saved is opened from Explore's "…" menu, which uses the Explore tab's own model: the filter the detour leaves
+# behind is what Explore shows once the person walks back (the Library and Account tabs and the dock build fresh
+# models, so a flow that leaves through the dock cannot see a stale filter). Signed in, with a seeded list.
 appId: ${APP_ID}
 tags: [TC-SAV-033, p1, e2e]
 ---
@@ -13,9 +13,20 @@ tags: [TC-SAV-033, p1, e2e]
 - runFlow: ../subflows/pay-sign-in.yaml
 # Two saved poses, so the list is still a list after the detour.
 - runFlow: ../subflows/saved-seed.yaml
-- runFlow: ../subflows/open-settings.yaml
 - tapOn:
-    id: "settings.saved.row"
+    id: "dock.explore"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 20000
+- tapOn:
+    id: "poses.more"
+- extendedWaitUntil:
+    visible:
+      id: "poses.menu.saved"
+    timeout: 10000
+- tapOn:
+    id: "poses.menu.saved"
 - extendedWaitUntil:
     visible:
       id: 'saved\.unsave\..*'
@@ -37,15 +48,9 @@ tags: [TC-SAV-033, p1, e2e]
     visible:
       id: 'saved\.unsave\..*'
     timeout: 20000
-# Back x2 more: Saved -> Settings -> Explore.
+# Back once more: Saved -> Explore.
 - tapOn:
     id: "saved.back"
-- extendedWaitUntil:
-    visible:
-      id: "settings.back"
-    timeout: 15000
-- tapOn:
-    id: "settings.back"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

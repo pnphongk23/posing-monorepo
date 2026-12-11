@@ -1,0 +1,29 @@
+# TC-NAV-001 Account is a dock tab whose root has a large title and no Back
+#
+# The Settings hub used to be pushed from the Explore "…" menu (with a Back). It is the Account tab's root now:
+# one tap on the dock, title "Account", nothing to go back to, and the dock still shows Account selected.
+appId: ${APP_ID}
+tags: [TC-NAV-001, p0]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- assertVisible:
+    id: "dock.account"
+- tapOn:
+    id: "dock.account"
+- extendedWaitUntil:
+    visible:
+      id: "settings.title"
+    timeout: 20000
+- assertVisible:
+    id: "settings.title"
+    text: "Account"
+- assertNotVisible:
+    id: "settings.back"
+- assertVisible:
+    id: "dock.account"
+    selected: true
+# A guest sees the signed-out hub, not an identity.
+- assertVisible:
+    id: "settings.signIn.card"
+- assertNotVisible:
+    id: "settings.accountCard"

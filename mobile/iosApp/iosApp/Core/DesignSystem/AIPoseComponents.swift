@@ -395,7 +395,7 @@ extension View {
     }
 }
 
-/// The shell dock: a raised `surface` pill holding Create, Library and Explore (icon above label),
+/// The shell dock: a raised `surface` pill holding Create, Library, Explore and Account (icon above label),
 /// with the round Camera button beside it. The camera is an action, never a selection, and it opens
 /// the full-screen camera with the dock hidden.
 ///
@@ -453,11 +453,12 @@ struct NeoDockTabBar: View {
         .accessibilityIdentifier("dock.camera")
     }
 
-    private static func presentation(of tab: AppTab) -> (icon: String, label: String, identifier: String) {
+    static func presentation(of tab: AppTab) -> (icon: String, label: String, identifier: String) {
         switch tab {
         case .create: return ("sparkles", "Create", "dock.create")
         case .library: return ("square.stack", "Library", "dock.library")
         case .explore: return ("safari", "Explore", "dock.explore")
+        case .account: return ("person", "Account", "dock.account")
         case .camera: return ("camera.fill", "Camera", "dock.camera")
         }
     }

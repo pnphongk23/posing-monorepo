@@ -7,10 +7,7 @@ appId: ${APP_ID}
 tags: [TC-SAV-012, p1]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "settings.saved.row"
@@ -34,8 +31,11 @@ tags: [TC-SAV-012, p1]
     visible:
       id: "settings.saved.row"
     timeout: 15000
-# Settings' own header is what proves we popped exactly one level; the Poses more-menu is two levels down.
+# The Account tab's own title is what proves we popped exactly one level, and Explore (where `poses.more`
+# lives) is a different tab.
 - assertVisible:
-    id: "settings.back"
+    id: "settings.title"
+- assertNotVisible:
+    id: "poses.more"
 - assertNotVisible:
     id: "saved.back"

@@ -31,10 +31,7 @@ tags: [TC-SAV-002, p1, e2e]
     timeout: 20000
 - tapOn:
     id: "poseDetail.back"
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 - tapOn:
     id: "settings.saved.row"
 # The pose just saved is the list's first row, and the list is not empty.

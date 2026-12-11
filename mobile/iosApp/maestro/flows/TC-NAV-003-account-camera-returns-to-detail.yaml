@@ -1,0 +1,48 @@
+# TC-NAV-003 closing the camera opened from a pose detail reached through the Account tab returns to that detail
+#
+# Saved is pushed from the Account hub. The camera is a tab of its own, so opening it tears the Account stack
+# down; Close has to re-push the detail on the Account tab, the way Explore, Library and Create do.
+appId: ${APP_ID}
+tags: [TC-NAV-003, p0]
+---
+- runFlow: ../subflows/launch-accounts-on.yaml
+- runFlow: ../subflows/guest-save-first-pose.yaml
+- runFlow: ../subflows/open-settings.yaml
+- tapOn:
+    id: "settings.saved.row"
+- extendedWaitUntil:
+    visible:
+      id: "poses.first-card"
+    timeout: 20000
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.use"
+    timeout: 20000
+- copyTextFrom:
+    id: "poseDetail.title"
+- tapOn:
+    id: "poseDetail.use"
+- extendedWaitUntil:
+    visible:
+      id: "camera.shutter"
+    timeout: 20000
+- tapOn:
+    id: "camera.close"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.title"
+      text: ${maestro.copiedText}
+    timeout: 10000
+- assertVisible:
+    id: "poseDetail.use"
+- assertNotVisible:
+    id: "settings.title"
+# Back from the detail lands on the Account tab, where the hub is.
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: "settings.title"
+    timeout: 15000

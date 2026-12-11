@@ -15,10 +15,7 @@ appId: ${APP_ID}
 tags: [TC-SAV-013, p2, manual-ax, ax3]
 ---
 - runFlow: ../subflows/launch-accounts-on.yaml
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 - tapOn:
     id: "settings.saved.row"
 - extendedWaitUntil:

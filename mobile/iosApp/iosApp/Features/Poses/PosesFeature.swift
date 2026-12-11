@@ -1037,7 +1037,7 @@ struct PosesScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Multi-select category chips over the loaded catalogue (design B: one accent, one neutral).
     @State private var categoryFilter = APCategoryFilter()
-    /// The labelled "More" menu (Settings): the header keeps three 44 pt actions (`01-nav-map` "Poses header" / "More menu").
+    /// The labelled "More" menu (Jobs, Saved): the header keeps three 44 pt actions (`01-nav-map` "Poses header" / "More menu").
     @State private var showsMoreMenu = false
     /// The Search workspace is presented **in place** instead of being pushed on the stack.
     ///
@@ -1050,6 +1050,8 @@ struct PosesScreen: View {
     @State private var showsSearch = false
     @State private var pendingSignIn: SignInIntent?
     @State private var route: PosesRoute?
+    /// The menu's Saved row pushes the same Saved screen Library and Account use.
+    @State private var showsSaved = false
     /// Holds an Add pose request that landed before this rebuilt screen read the session, so a
     /// signed-in user is not shown the sign-in prompt (see `APAddPoseGate`).
     @State private var addPoseGate = APAddPoseGate()
@@ -1195,6 +1197,14 @@ struct PosesScreen: View {
                 }
                 .hidden()
 
+                NavigationLink(
+                    destination: SavedPosesScreen(model: model, onTryPose: onTryPose),
+                    isActive: $showsSaved
+                ) {
+                    EmptyView()
+                }
+                .hidden()
+
                 // The detail the camera was closed on top of. Popping it clears the state, so this
                 // link disappears with it and nothing else in this session re-pushes the pose.
                 if let resumedPose {
@@ -1329,10 +1339,30 @@ struct PosesScreen: View {
 
     private var moreMenuCard: some View {
         APMoreMenu(
-            settingsDestination: AnyView(SettingsScreen(posesModel: model, onTryPose: onTryPose)),
+            rows: APMoreMenuSpec.rows(
+                pendingJobs: jobsService.activeCount,
+                extractEnabled: JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled)
+            ),
             maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 296,
-            onSettingsTapped: { setShowsMoreMenu(false) }
+            onSelect: { kind in
+                setShowsMoreMenu(false)
+                switch kind {
+                case .jobs: openJobs()
+                case .saved: showsSaved = true
+                }
+            }
         )
+    }
+
+    /// The menu's Jobs row. A guest has no jobs, so they are asked to sign in first (the prompt opens
+    /// Jobs once they have).
+    private func openJobs() {
+        guard JobsEntryPolicy.canOpen(extractPoseEnabled: AppConfig.shared.isExtractPoseEnabled) else { return }
+        if session.isResolved && !session.isSignedIn {
+            pendingSignIn = .openJobs
+        } else {
+            route = .jobs(.processing)
+        }
     }
 
     private func setShowsMoreMenu(_ shown: Bool) {

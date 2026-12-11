@@ -22,7 +22,7 @@ tags: [TC-PAY-005, p1, e2e]
     visible:
       id: "create.choosePhoto"
     timeout: 30000
-# Create is the launch tab with extraction on; sign-in lives in Settings, reached from Explore.
+# Create is the launch tab with extraction on; sign-in lives in the Account tab (the dock).
 - tapOn:
     id: "dock.explore"
 - extendedWaitUntil:
@@ -42,7 +42,8 @@ tags: [TC-PAY-005, p1, e2e]
 - assertNotVisible:
     id: "settings.premium.status"
     text: "Active"
-- tapOn: "Back"
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

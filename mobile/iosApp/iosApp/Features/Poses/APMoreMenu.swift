@@ -1,19 +1,20 @@
-// The labelled "More" menu: Settings behind one 44 pt header control. Jobs and Saved live in the
-// Library tab.
+// The labelled "More" menu: Jobs (with its pending count) and Saved behind one 44 pt header control.
+// Settings is the Account tab.
 
 import SwiftUI
 
 struct APMoreMenu: View {
-    /// Settings opens the existing Account/Settings screen (F8: the gear row).
-    var settingsDestination: AnyView?
+    /// The rows to draw, from `APMoreMenuSpec`.
+    var rows: [APMoreMenuRowSpec]
     /// `nil` lets the card take the full available width (the AX sizes, where 296 pt would clip).
     var maxWidth: CGFloat? = 296
-    var onSettingsTapped: () -> Void = {}
+    var onSelect: (APMoreMenuRowSpec.Kind) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let settingsDestination {
-                settingsRow(destination: settingsDestination)
+            ForEach(Array(rows.enumerated()), id: \.element.kind) { index, spec in
+                if index > 0 { separator }
+                menuRow(spec)
             }
         }
         // 296 pt on a 390 pt screen, and it shrinks instead of overflowing on a 320 pt one; at the AX
@@ -32,20 +33,34 @@ struct APMoreMenu: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func settingsRow(destination: AnyView) -> some View {
-        NavigationLink(destination: destination) {
+    private func menuRow(_ spec: APMoreMenuRowSpec) -> some View {
+        Button { onSelect(spec.kind) } label: {
             row(
-                systemImage: "gearshape",
-                title: "Settings",
+                systemImage: spec.systemImage,
+                title: spec.title,
                 subtitle: "",
                 isEnabled: true,
-                trailing: { chevronIcon }
+                trailing: {
+                    HStack(spacing: AP.Space.space8) {
+                        if let badge = spec.badge { badgePill(badge) }
+                        chevronIcon
+                    }
+                }
             )
         }
         .buttonStyle(.plain)
-        .simultaneousGesture(TapGesture().onEnded(onSettingsTapped))
-        .accessibilityLabel("Open Settings")
-        .accessibilityIdentifier("poses.menu.settings")
+        .accessibilityLabel(spec.badge.map { "\(spec.title), \($0) pending" } ?? spec.title)
+        .accessibilityIdentifier(spec.kind == .jobs ? "poses.menu.jobs" : "poses.menu.saved")
+    }
+
+    private func badgePill(_ count: Int) -> some View {
+        Text("\(count)")
+            .font(AP.Font.caption)
+            .foregroundStyle(AP.Color.selectedForeground)
+            .padding(.horizontal, AP.Space.space8)
+            .padding(.vertical, AP.Space.space4)
+            .background(Capsule(style: .continuous).fill(AP.Color.selectedBackground))
+            .accessibilityHidden(true)
     }
 
     private func row<Trailing: View>(

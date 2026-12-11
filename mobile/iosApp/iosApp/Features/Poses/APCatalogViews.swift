@@ -104,15 +104,27 @@ enum APAddPoseSignal {
 
 /// One row of the labelled More menu.
 struct APMoreMenuRowSpec: Equatable {
+    enum Kind: Equatable { case jobs, saved }
+
+    let kind: Kind
     let title: String
     let systemImage: String
+    /// The pending-count pill beside the title; `nil` draws none.
+    var badge: Int?
 }
 
 enum APMoreMenuSpec {
-    /// Jobs and Saved are tabs' business now (Library); the menu keeps the gear row that opens the
-    /// existing Settings screen.
-    static func rows(showsSettings: Bool) -> [APMoreMenuRowSpec] {
-        showsSettings ? [APMoreMenuRowSpec(title: "Settings", systemImage: "gearshape")] : []
+    /// Jobs (with its pending count) then Saved. Jobs follows the extraction flag the way Create does;
+    /// Settings is the Account tab now.
+    static func rows(pendingJobs: Int, extractEnabled: Bool) -> [APMoreMenuRowSpec] {
+        var rows: [APMoreMenuRowSpec] = []
+        if extractEnabled {
+            rows.append(APMoreMenuRowSpec(
+                kind: .jobs, title: "Jobs", systemImage: "circle.dotted", badge: pendingJobs > 0 ? pendingJobs : nil
+            ))
+        }
+        rows.append(APMoreMenuRowSpec(kind: .saved, title: "Saved", systemImage: "bookmark", badge: nil))
+        return rows
     }
 }
 

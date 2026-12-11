@@ -33,9 +33,9 @@ extension EnvironmentValues {
 /// What "Browse poses" has to do to app routing. Pure, so what the button promises is assertable
 /// without a screen.
 ///
-/// Saved is pushed from Settings, which is pushed from the Poses tab, so dismissing one screen lands on
-/// Settings rather than on the catalogue. Selecting the tab pops nothing (it is already selected) and a
-/// view-link stack has no `NavigationPath` to clear, so the tab is selected here and its navigation
+/// Saved is pushed from Settings (the Account tab root, or Explore's "…" menu), so dismissing one screen lands
+/// on Settings or on the menu's host rather than on the catalogue. Selecting the tab pops nothing (it is
+/// already selected) and a view-link stack has no `NavigationPath` to clear, so the tab is selected here and its navigation
 /// container is popped to its root in one step (`APPushedStack`).
 enum APBrowsePosesRule {
     /// The action the empty panel's Browse runs: the app root's action when there is one, otherwise the
@@ -253,6 +253,23 @@ struct AppFeatureRoot: View {
                         onTryPose: { openCamera(with: $0) },
                         onSearchVisibilityChange: { isSearchPresented = $0 },
                         resumePose: cameraReturn.resumePose(for: .explore, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() }
+                    )
+                }
+            }
+        case .account:
+            RootNavigation {
+                tabRoot {
+                    // The Settings hub is the Account tab's root: no Back, the dock stays. Saved and
+                    // Account push from it and pop back to it.
+                    SettingsScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        onTryPose: { openCamera(with: $0) },
+                        resumePose: cameraReturn.resumePose(for: .account, slot: posesResume),
                         onResumeHandled: { posesResume.consume() }
                     )
                 }

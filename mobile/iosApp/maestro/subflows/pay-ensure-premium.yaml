@@ -22,7 +22,8 @@ appId: ${APP_ID}
 - assertVisible:
     id: "settings.premium.status"
     text: "Active"
-- tapOn: "Back"
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

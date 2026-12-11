@@ -66,7 +66,7 @@ tags: [TC-EXT-001, p0, e2e]
 # The form is a sheet now: its own Cancel (top right) closes it; there is no Back button.
 - tapOn:
     id: "addPose.cancelButton"
-# Jobs now lives in Library > Created (the More menu only holds Settings).
+# Jobs now lives in Library > Created (the Explore "…" menu holds Jobs and Saved).
 - extendedWaitUntil:
     visible:
       id: "dock.library"
