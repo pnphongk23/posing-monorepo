@@ -128,4 +128,19 @@ final class AppTabRoutingTests: XCTestCase {
             XCTAssertEqual(back.closed(extractEnabled: flag), account, "extract \(flag)")
         }
     }
+
+    func testTCNAVD2DetailOpenedFromAccountIsReplayedOnTheAccountTab() {
+        for flag in [true, false] {
+            guard let account = accountTab(extractEnabled: flag) else { continue }
+            var slot = PosesResumeSlot()
+            var back = APCameraReturn(launchTab: AppTabRouting.launchTab(extractEnabled: flag))
+            back.tabChanged(to: account)
+            back.openedFromDetail()
+            back.tabChanged(to: .camera)
+            slot.cameraClosed(after: .poseDetail(detail("p1")))
+            XCTAssertEqual(back.closed(extractEnabled: flag), account)
+            XCTAssertEqual(back.resumePose(for: account, slot: slot)?.pose.id, "p1", "extract \(flag)")
+            XCTAssertNil(back.resumePose(for: .explore, slot: slot))
+        }
+    }
 }
