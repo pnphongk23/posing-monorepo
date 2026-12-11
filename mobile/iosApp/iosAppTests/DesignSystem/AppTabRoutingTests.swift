@@ -146,29 +146,24 @@ final class AppTabRoutingTests: XCTestCase {
 
     /// `AppFeatureRoot` builds the Account tab's `PosesViewModel` inline, exactly like Create, Library and
     /// Explore, and re-runs that expression on every root render (entitlement sync, sign-in, appearance).
-    /// Only a `@StateObject` keeps the first model alive across those renders; a plain `let` hands the
-    /// pushed Saved list and detail a new, never-loaded model each time. A hosted SwiftUI view cannot
-    /// expose which instance it holds in this test host, so the composition is pinned at source level
-    /// (same approach as `testDetailExposesSingleSaveIdentifier`).
+    /// Only a `@StateObject` keeps the first model alive across those renders: its initial value is an
+    /// autoclosure that SwiftUI evaluates once, while a plain `let` evaluates the argument on every render and
+    /// hands the pushed Saved list and detail a new, never-loaded model.
     ///
-    /// Mutation target: turn `@StateObject var posesModel` back into `let posesModel`.
-    func testTCNAVE1AccountRootKeepsItsPosesModelAcrossRootRenders() throws {
-        let iosApp = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("iosApp")
-        let settings = try String(contentsOf: iosApp.appendingPathComponent("Features/Support/SettingsScreen.swift"), encoding: .utf8)
-        let root = try String(contentsOf: iosApp.appendingPathComponent("Features/AppFeatureRoot.swift"), encoding: .utf8)
-
-        XCTAssertTrue(
-            settings.contains("@StateObject var posesModel: PosesViewModel"),
-            "the model the root builds inline must be owned by the screen, as Library and Explore own theirs"
-        )
-        XCTAssertFalse(settings.contains("let posesModel"), "a plain let is rebuilt on every root render")
-        XCTAssertTrue(
-            root.contains("SettingsScreen(\n                        posesModel: PosesViewModel("),
-            "the root still builds the Account model inline, which is why ownership has to live in the screen"
-        )
+    /// The second render swaps the root view on the same hosting controller, which SwiftUI treats as a root
+    /// re-render (same identity, new value).
+    ///
+    /// Mutation target: turn `@StateObject var posesModel` back into `let posesModel` and `built` reads 2.
+    @MainActor func testTCNAVE1AccountRootBuildsItsPosesModelOnceAcrossRootRenders() {
+        var built = 0
+        func make() -> PosesViewModel {
+            built += 1
+            return PosesViewModel(service: PreviewPoseService())
+        }
+        let probe = APViewProbe(SettingsScreen(posesModel: make()), size: CGSize(width: 393, height: 852))
+        defer { probe.tearDown() }
+        _ = probe.capture()
+        _ = probe.render(SettingsScreen(posesModel: make()))
+        XCTAssertEqual(built, 1, "a re-rendered Account root must keep the model it loaded")
     }
 }
