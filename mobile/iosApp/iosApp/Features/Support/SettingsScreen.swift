@@ -24,6 +24,9 @@ enum APAccountHub {
 struct SettingsScreen: View {
     let posesModel: PosesViewModel
     var onTryPose: (CameraPoseRequest) -> Void = { _ in }
+    /// The detail the camera was opened from, re-pushed once when this rebuilt root appears.
+    var resumePose: CameraPoseRequest?
+    var onResumeHandled: () -> Void = {}
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var appearance = APAppearanceStore.shared
@@ -69,6 +72,7 @@ struct SettingsScreen: View {
         }
         .background(AP.Color.background)
         .neoHiddenNavigationBar()
+        .modifier(APResumedDetail(model: posesModel, resumePose: resumePose, onResumeHandled: onResumeHandled, onTryPose: onTryPose))
         .sheet(isPresented: $showsAboutSheet) {
             AboutSheet(appName: appName, appVersion: appVersion, buildNumber: buildNumber)
         }

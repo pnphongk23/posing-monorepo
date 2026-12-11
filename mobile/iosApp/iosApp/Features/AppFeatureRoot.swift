@@ -268,7 +268,9 @@ struct AppFeatureRoot: View {
                             bookmarkService: bookmarkService,
                             boundary: ServiceLocator.sessionBoundary
                         ),
-                        onTryPose: { openCamera(with: $0) }
+                        onTryPose: { openCamera(with: $0) },
+                        resumePose: cameraReturn.resumePose(for: .account, slot: posesResume),
+                        onResumeHandled: { posesResume.consume() }
                     )
                 }
             }
