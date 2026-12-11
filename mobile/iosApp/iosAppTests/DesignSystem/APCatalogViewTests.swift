@@ -22,7 +22,7 @@ final class APCatalogViewTests: XCTestCase {
 
     // MARK: - Dock geometry
 
-    @MainActor func testDockTabsFillThreeEqualSlotsBesideTheCameraButton() {
+    @MainActor func testDockTabsFillFourEqualSlotsBesideTheCameraButton() {
         let create = APViewProbe(dockCanvas(active: .create), size: CGSize(width: 393, height: 140))
         defer { create.tearDown() }
         let createPaint = create.capture()
@@ -32,29 +32,29 @@ final class APCatalogViewTests: XCTestCase {
             return XCTFail("dock pill or selected fill not painted")
         }
 
-        // Three equal slots: the selected fill covers its slot and the pill leaves room for the camera
+        // Four equal slots: the selected fill covers its slot and the pill leaves room for the camera
         // button on its right, so it does not span the screen.
-        let slot = (pillRow.width - 2 * NeoDockTabBar.pillInset) / 3
-        XCTAssertEqual(createFill.width, slot, accuracy: 3, "the selected fill must cover one third of the pill")
+        let slot = (pillRow.width - 2 * NeoDockTabBar.pillInset) / 4
+        XCTAssertEqual(createFill.width, slot, accuracy: 3, "the selected fill must cover a quarter of the pill")
         XCTAssertEqual(createFill.midX, CGFloat(pillRow.minX) + NeoDockTabBar.pillInset + slot / 2, accuracy: 2)
         XCTAssertLessThan(CGFloat(pillRow.maxX), 393 - 16 - NeoDockTabBar.shutterDiameter, "the camera button owns the right edge")
 
-        // Mirror: Explore's fill lands the same distance from the right end as Create's from the left.
-        let explore = create.render(dockCanvas(active: .explore))
-        guard let exploreRow = widestRun(of: surface, in: explore),
-              let exploreFill = run(of: selectedFill, inRow: exploreRow.row + 10, of: explore) else {
-            return XCTFail("explore selected fill not painted")
+        // Mirror: the last tab's (Account's) fill lands the same distance from the right end as Create's
+        // from the left, so the four slots are evenly spread.
+        guard let last = AppTab.pillTabs(extractEnabled: true).last else { return XCTFail("the dock has no tabs") }
+        let lastPaint = create.render(dockCanvas(active: last))
+        guard let lastRow = widestRun(of: surface, in: lastPaint),
+              let lastFill = run(of: selectedFill, inRow: lastRow.row + 10, of: lastPaint) else {
+            return XCTFail("last tab selected fill not painted")
         }
-        XCTAssertEqual(exploreRow.midX, pillRow.midX, accuracy: 1, "the pill must not move between states")
+        XCTAssertEqual(lastRow.midX, pillRow.midX, accuracy: 1, "the pill must not move between states")
         XCTAssertEqual(
-            exploreFill.midX, exploreRow.midX + (exploreRow.midX - createFill.midX), accuracy: 2,
-            "Explore's fill must mirror Create's around the Library slot"
+            lastFill.midX, lastRow.midX + (lastRow.midX - createFill.midX), accuracy: 2,
+            "Account's fill must mirror Create's around the pill's centre"
         )
-    }
-
-    func testPillTabsDropCreateWhileExtractionIsOff() {
-        XCTAssertEqual(AppTab.pillTabs(extractEnabled: true), [.create, .library, .explore])
-        XCTAssertEqual(AppTab.pillTabs(extractEnabled: false), [.library, .explore])
+        XCTAssertEqual(
+            String(describing: last), "account", "the dock's last slot is the Account tab"
+        )
     }
 
     @MainActor private func dockCanvas(active: AppTab) -> some View {

@@ -57,4 +57,75 @@ final class AppTabRoutingTests: XCTestCase {
         _ = back.closed(extractEnabled: true)
         XCTAssertNil(back.resumePose(for: .explore, slot: slot))
     }
+
+    // MARK: - Account tab (TC-NAV-A..D)
+
+    private func names(_ tabs: [AppTab]) -> [String] { tabs.map { String(describing: $0) } }
+
+    /// The Account tab is the last pill tab. Read through the pill so a missing tab fails on the
+    /// assertion that names the behaviour.
+    private func accountTab(extractEnabled: Bool, file: StaticString = #filePath, line: UInt = #line) -> AppTab? {
+        guard let last = AppTab.pillTabs(extractEnabled: extractEnabled).last, String(describing: last) == "account" else {
+            XCTFail("the dock's last pill tab must be Account (extract \(extractEnabled))", file: file, line: line)
+            return nil
+        }
+        return last
+    }
+
+    func testTCNAVA1DockPillIsCreateLibraryExploreAccountAndDropsCreateWhileExtractionIsOff() {
+        XCTAssertEqual(names(AppTab.pillTabs(extractEnabled: true)), ["create", "library", "explore", "account"])
+        XCTAssertEqual(names(AppTab.pillTabs(extractEnabled: false)), ["library", "explore", "account"])
+    }
+
+    func testTCNAVA2AccountResolvesToItselfForBothFlagValuesAndLaunchIsUnchanged() {
+        for flag in [true, false] {
+            guard let account = accountTab(extractEnabled: flag) else { continue }
+            XCTAssertEqual(AppTabRouting.resolved(account, extractEnabled: flag), account, "extract \(flag)")
+        }
+        XCTAssertEqual(AppTabRouting.launchTab(extractEnabled: true), .create)
+        XCTAssertEqual(AppTabRouting.launchTab(extractEnabled: false), .explore)
+    }
+
+    func testTCNAVA3AccountDockItemIsPersonAccountDockAccount() {
+        guard let account = accountTab(extractEnabled: true) else { return }
+        let item = NeoDockTabBar.presentation(of: account)
+        XCTAssertEqual(item.icon, "person")
+        XCTAssertEqual(item.label, "Account")
+        XCTAssertEqual(item.identifier, "dock.account")
+    }
+
+    func testTCNAVB1AccountHubAsTabRootHasNoBackAndTheTitleAccount() {
+        XCTAssertEqual(APAccountHub.title, "Account")
+        XCTAssertFalse(APAccountHub.showsBack, "a tab root has nothing to go back to")
+    }
+
+    func testTCNAVC1MoreMenuIsJobsWithItsCountThenSavedAndNeverSettings() {
+        let on = APMoreMenuSpec.rows(pendingJobs: 3, extractEnabled: true)
+        XCTAssertEqual(on.map(\.title), ["Jobs", "Saved"])
+        XCTAssertEqual(on.map(\.systemImage), ["circle.dotted", "bookmark"])
+        XCTAssertEqual(on.first?.badge, 3, "Jobs carries the pending count")
+        XCTAssertNil(on.last?.badge, "Saved has no badge")
+
+        XCTAssertNil(
+            APMoreMenuSpec.rows(pendingJobs: 0, extractEnabled: true).first?.badge,
+            "no pill while nothing is pending"
+        )
+        XCTAssertEqual(
+            APMoreMenuSpec.rows(pendingJobs: 2, extractEnabled: false).map(\.title), ["Saved"],
+            "Jobs follows the extraction flag the way Create does; Saved is always there"
+        )
+        for flag in [true, false] {
+            XCTAssertFalse(APMoreMenuSpec.rows(pendingJobs: 1, extractEnabled: flag).map(\.title).contains("Settings"))
+        }
+    }
+
+    func testTCNAVD1CameraCloseFromAccountReturnsToAccountWithAndWithoutCreate() {
+        for flag in [true, false] {
+            guard let account = accountTab(extractEnabled: flag) else { continue }
+            var back = APCameraReturn(launchTab: AppTabRouting.launchTab(extractEnabled: flag))
+            back.tabChanged(to: account)
+            back.tabChanged(to: .camera)
+            XCTAssertEqual(back.closed(extractEnabled: flag), account, "extract \(flag)")
+        }
+    }
 }

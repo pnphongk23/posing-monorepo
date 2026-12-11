@@ -1,0 +1,33 @@
+# TC-NAV-002 the Explore "…" menu offers Jobs and Saved, and no Settings
+#
+# Settings moved to the Account tab. Saved from the menu is the same Saved screen Library uses; Back returns to
+# the Explore catalogue it was opened from.
+appId: ${APP_ID}
+tags: [TC-NAV-002, p0]
+---
+- runFlow: ../subflows/ext-launch.yaml
+- tapOn:
+    id: "poses.more"
+- extendedWaitUntil:
+    visible:
+      id: "poses.menu.saved"
+    timeout: 10000
+- assertVisible:
+    id: "poses.menu.jobs"
+- assertNotVisible:
+    id: "poses.menu.settings"
+- tapOn:
+    id: "poses.menu.saved"
+- extendedWaitUntil:
+    visible:
+      id: "saved.back"
+    timeout: 20000
+# Signed out, Saved is the guest's local list, not a sign-in wall.
+- assertNotVisible:
+    id: "saved.signIn"
+- tapOn:
+    id: "saved.back"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 15000

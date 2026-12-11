@@ -453,7 +453,7 @@ struct NeoDockTabBar: View {
         .accessibilityIdentifier("dock.camera")
     }
 
-    private static func presentation(of tab: AppTab) -> (icon: String, label: String, identifier: String) {
+    static func presentation(of tab: AppTab) -> (icon: String, label: String, identifier: String) {
         switch tab {
         case .create: return ("sparkles", "Create", "dock.create")
         case .library: return ("square.stack", "Library", "dock.library")

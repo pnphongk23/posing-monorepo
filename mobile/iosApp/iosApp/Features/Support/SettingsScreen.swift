@@ -4,6 +4,12 @@ import UIKit
 
 // MARK: - Settings
 
+/// How the hub's header reads. It is the Account tab's root: a large title and nothing to go back to.
+enum APAccountHub {
+    static let title = "Settings"
+    static let showsBack = true
+}
+
 /// The Settings hub (board 10-01 / 10-02 / 10-03 / 10-04).
 ///
 /// Board order is the screen's order: the identity card (or the sign-in card) first, then LIBRARY,

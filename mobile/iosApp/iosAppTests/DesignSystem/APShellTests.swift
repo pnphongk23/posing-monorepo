@@ -40,15 +40,6 @@ final class APShellTests: XCTestCase {
         XCTAssertFalse(APHomeHeader.showsAddPose(isExtractPoseEnabled: false))
     }
 
-    // MARK: - More menu (F8)
-
-    func testMoreMenuHoldsOnlySettingsBecauseJobsAndSavedAreInLibrary() {
-        let rows = APMoreMenuSpec.rows(showsSettings: true)
-        XCTAssertEqual(rows.map(\.title), ["Settings"])
-        XCTAssertEqual(rows.first?.systemImage, "gearshape", "Settings is the gear row")
-        XCTAssertTrue(APMoreMenuSpec.rows(showsSettings: false).isEmpty)
-    }
-
     // MARK: - Infinite scroll (F6)
 
     func testFooterAutoLoadsInsteadOfAskingForATap() {
