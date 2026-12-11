@@ -1,8 +1,9 @@
 # TC-SAV-042 unsaving the last pose in its detail, then leaving Saved, still hands Explore its catalogue
 #
-# Saved opened from Settings uses the Explore tab's own model, so whatever filter it is left on is what Explore
-# shows next. With exactly one saved pose, removing it in its detail empties the collection and the row list
-# is replaced by the empty panel; the later way out (Back x3) must still return Explore to the catalogue.
+# Saved opened from Explore's "…" menu uses the Explore tab's own model, so whatever filter it is left on is what
+# Explore shows next. With exactly one saved pose, removing it in its detail empties the collection and the row
+# list is replaced by the empty panel; the way out (Back x2) must still return Explore to the catalogue. The
+# emptying of the account's list at the start goes through the Account tab.
 appId: ${APP_ID}
 tags: [TC-SAV-042, p0, e2e]
 ---
@@ -44,9 +45,14 @@ tags: [TC-SAV-042, p0, e2e]
     id: "dock.explore"
 # Exactly one saved pose.
 - runFlow: ../subflows/guest-save-first-pose.yaml
-- runFlow: ../subflows/open-settings.yaml
 - tapOn:
-    id: "settings.saved.row"
+    id: "poses.more"
+- extendedWaitUntil:
+    visible:
+      id: "poses.menu.saved"
+    timeout: 10000
+- tapOn:
+    id: "poses.menu.saved"
 - extendedWaitUntil:
     visible:
       id: 'saved\.unsave\..*'
@@ -66,7 +72,7 @@ tags: [TC-SAV-042, p0, e2e]
 - extendedWaitUntil:
     visible: "Save pose"
     timeout: 20000
-# Back x3: detail -> Saved (empty) -> Settings -> Explore.
+# Back x2: detail -> Saved (empty) -> Explore.
 - tapOn:
     id: "poseDetail.back"
 - extendedWaitUntil:
@@ -75,12 +81,6 @@ tags: [TC-SAV-042, p0, e2e]
     timeout: 20000
 - tapOn:
     id: "saved.back"
-- extendedWaitUntil:
-    visible:
-      id: "settings.saved.row"
-    timeout: 15000
-- tapOn:
-    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

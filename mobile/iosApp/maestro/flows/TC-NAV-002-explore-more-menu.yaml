@@ -1,11 +1,16 @@
 # TC-NAV-002 the Explore "…" menu offers Jobs and Saved, and no Settings
 #
-# Settings moved to the Account tab. Saved from the menu is the same Saved screen Library uses; Back returns to
-# the Explore catalogue it was opened from.
+# Settings moved to the Account tab. Saved from the menu is the same Saved screen Library uses, and it is the one
+# path that shares Explore's own model: the filter a Saved visit leaves behind is what Explore shows once the
+# person walks back, so the catalogue filter marker is asserted at the end (TC-SAV-033 / TC-SAV-042 do the same
+# with a signed-in list and an emptied list). A guest who taps Jobs is asked to sign in, and "Not now" leaves
+# them on Explore.
 appId: ${APP_ID}
 tags: [TC-NAV-002, p0]
 ---
 - runFlow: ../subflows/ext-launch.yaml
+# One locally saved pose, so Saved is a list and has a detail to detour through.
+- runFlow: ../subflows/guest-save-first-pose.yaml
 - tapOn:
     id: "poses.more"
 - extendedWaitUntil:
@@ -16,18 +21,66 @@ tags: [TC-NAV-002, p0]
     id: "poses.menu.jobs"
 - assertNotVisible:
     id: "poses.menu.settings"
+# A guest has no jobs: Jobs asks for a session, and "Not now" cancels without leaving Explore.
+- tapOn:
+    id: "poses.menu.jobs"
+- extendedWaitUntil:
+    visible:
+      id: "signin.emailEntry"
+    timeout: 10000
+- tapOn: "Not now"
+- assertNotVisible:
+    id: "signin.emailEntry"
+- extendedWaitUntil:
+    visible:
+      id: "poses.open-search"
+    timeout: 15000
+- tapOn:
+    id: "poses.more"
+- extendedWaitUntil:
+    visible:
+      id: "poses.menu.saved"
+    timeout: 10000
 - tapOn:
     id: "poses.menu.saved"
 - extendedWaitUntil:
     visible:
-      id: "saved.back"
-    timeout: 20000
+      id: 'saved\.unsave\..*'
+    timeout: 25000
 # Signed out, Saved is the guest's local list, not a sign-in wall.
 - assertNotVisible:
     id: "saved.signIn"
+- tapOn:
+    id: "poses.first-card"
+- extendedWaitUntil:
+    visible:
+      id: "poseDetail.saveButton"
+    timeout: 20000
+# A fixed 2 s on the detail, well past the 0.35 s grace (a plain delay: the named text never appears).
+- extendedWaitUntil:
+    visible: "dwell-on-detail-never-shown"
+    timeout: 2000
+    optional: true
+- tapOn:
+    id: "poseDetail.back"
+- extendedWaitUntil:
+    visible:
+      id: 'saved\.unsave\..*'
+    timeout: 20000
+# Back returns to the Explore catalogue this Saved was opened from, on the collection it had before.
 - tapOn:
     id: "saved.back"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"
     timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: 'poses\.card\..*'
+    timeout: 20000
+- assertVisible:
+    id: "poses.filter.community"
+- assertNotVisible:
+    id: "poses.filter.saved"
+- assertNotVisible:
+    id: 'saved\.unsave\..*'

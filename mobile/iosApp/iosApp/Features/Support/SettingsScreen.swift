@@ -22,7 +22,7 @@ enum APAccountHub {
 /// that does nothing. The Privacy group is gone for the same reason it exists on no board — the
 /// legal documents moved into About, and camera permission is surfaced by the camera's own state.
 struct SettingsScreen: View {
-    let posesModel: PosesViewModel
+    @StateObject var posesModel: PosesViewModel
     var onTryPose: (CameraPoseRequest) -> Void = { _ in }
     /// The detail the camera was opened from, re-pushed once when this rebuilt root appears.
     var resumePose: CameraPoseRequest?
