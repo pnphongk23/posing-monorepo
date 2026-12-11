@@ -4,18 +4,7 @@
 # one thing that can hang a run for many minutes, so a missing surface must fail here within seconds.
 appId: ${APP_ID}
 ---
-- extendedWaitUntil:
-    visible:
-      id: "poses.more"
-    timeout: 20000
-- tapOn:
-    id: "poses.more"
-- extendedWaitUntil:
-    visible:
-      id: "poses.menu.settings"
-    timeout: 15000
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: "settings.account.row"
@@ -56,13 +45,14 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Delete account"
     timeout: 15000
-# Account -> Settings -> Poses home.
+# Account screen -> Account tab -> Explore.
 - tapOn: "Back"
 - extendedWaitUntil:
     visible:
       id: "settings.account.row"
     timeout: 15000
-- tapOn: "Back"
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

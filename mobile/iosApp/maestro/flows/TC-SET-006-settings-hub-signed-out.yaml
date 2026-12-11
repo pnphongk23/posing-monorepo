@@ -18,10 +18,7 @@ tags: [TC-SET-006, p0]
     visible:
       id: "poses.open-search"
     timeout: 30000
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 - assertVisible:
     id: "settings.signIn.card"
 # No identity card while signed out, but the way into Account is still one tap.

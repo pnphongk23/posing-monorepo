@@ -22,22 +22,15 @@ tags: [TC-EXT-003, p0]
     id: "poses.add-pose"
 - assertVisible:
     id: "poses.more"
-# 2. More menu: Settings proves the menu opened; Jobs must not be a usable entry with extraction off.
+# 2. More menu: Saved proves the menu opened; with extraction off the Jobs row is not offered at all.
 - tapOn:
     id: "poses.more"
 - extendedWaitUntil:
     visible:
-      id: "poses.menu.settings"
+      id: "poses.menu.saved"
     timeout: 10000
-# The redesign renders the Jobs row disabled (or drops it from the accessibility tree entirely), so the
-# tap is conditional: either way the Jobs screen must stay unreachable.
-- runFlow:
-    when:
-      visible:
-        id: "poses.jobs"
-    commands:
-      - tapOn:
-          id: "poses.jobs"
+- assertNotVisible:
+    id: "poses.menu.jobs"
 - extendedWaitUntil:
     notVisible:
       id: "jobs.tab.processing"

@@ -42,7 +42,8 @@ tags: [TC-PAY-005, p1, e2e]
 - assertNotVisible:
     id: "settings.premium.status"
     text: "Active"
-- tapOn: "Back"
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

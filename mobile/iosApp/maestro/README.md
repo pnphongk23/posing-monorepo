@@ -32,9 +32,9 @@ Flows need network (server catalogue). Saved/Account cases stay pending until `a
 Prefer accessibility ids (`poses.first-card`, `search.field`, `gallery.empty.openCamera`, ...) and stable accessibility labels ("Open Camera", "Capture photo", "Open Settings").
 
 ## Identifier requests (ledger: QA-261029-ID)
-Landed in f8a49cc and used by the flows: `poseDetail.use`, `poseDetail.back`, `dock.camera`, `camera.shutter`, `gallery.empty.openCameraButton`, `poses.more` → `poses.menu.settings` (subflow `open-settings`), `about.close`.
+Landed in f8a49cc and used by the flows: `poseDetail.use`, `poseDetail.back`, `dock.camera`, `camera.shutter`, `gallery.empty.openCameraButton`, `dock.account` (subflow `open-settings`), `poses.more` → `poses.menu.jobs` / `poses.menu.saved`, `about.close`.
 
-Tabs: `dock.create`, `dock.library` (segments `library.segment.saved|created|shots`), `dock.explore`, `dock.camera`. Create is the launch tab only with extraction on; the default (flag off) launch lands on Explore, whose title is "Explore" and which still owns `poses.*`. Gallery now lives under Library → Shots (no Gallery title row or Add pose there).
+Tabs: `dock.create`, `dock.account`, `dock.library` (segments `library.segment.saved|created|shots`), `dock.explore`, `dock.camera`. Create is the launch tab only with extraction on; the default (flag off) launch lands on Explore, whose title is "Explore" and which still owns `poses.*`. Gallery now lives under Library → Shots (no Gallery title row or Add pose there).
 
 Still requested (flows keep a `TODO(QA-261029-ID)` text selector): `settings.privacy.section`, `settings.replayOnboarding`, `settings.about`; paywall CTA, close and sign-in prompt; the camera guide overlay (or its toggle) so TC-CAM-001 can prove the guide is drawn; a capture seam on the simulator (fixture image) for TC-GAL-002 and TC-PAY-001.
 

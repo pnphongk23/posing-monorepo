@@ -73,7 +73,8 @@ appId: ${APP_ID}
     id: "signin.emailEntry"
 # End on Home, so callers can continue with `open-camera` / `open-settings` from a known screen.
 - tapOn: "Back"
-- tapOn: "Back"
+- tapOn:
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

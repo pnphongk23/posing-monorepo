@@ -6,8 +6,8 @@ import UIKit
 
 /// How the hub's header reads. It is the Account tab's root: a large title and nothing to go back to.
 enum APAccountHub {
-    static let title = "Settings"
-    static let showsBack = true
+    static let title = "Account"
+    static let showsBack = false
 }
 
 /// The Settings hub (board 10-01 / 10-02 / 10-03 / 10-04).
@@ -49,10 +49,11 @@ struct SettingsScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             APPageHeader(
-                title: "Settings",
+                title: APAccountHub.title,
+                titleFont: AP.Font.display,
                 backIdentifier: "settings.back",
                 titleIdentifier: "settings.title",
-                onBack: { dismiss() }
+                onBack: APAccountHub.showsBack ? { dismiss() } : nil
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: AP.Space.space24) {
@@ -63,7 +64,7 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, AP.Space.space16)
                 .padding(.top, AP.Space.space8)
-                .padding(.bottom, AP.Space.space32)
+                .padding(.bottom, NeoDockTabBar.scrollClearance)
             }
         }
         .background(AP.Color.background)

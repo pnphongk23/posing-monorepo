@@ -257,6 +257,21 @@ struct AppFeatureRoot: View {
                     )
                 }
             }
+        case .account:
+            RootNavigation {
+                tabRoot {
+                    // The Settings hub is the Account tab's root: no Back, the dock stays. Saved and
+                    // Account push from it and pop back to it.
+                    SettingsScreen(
+                        posesModel: PosesViewModel(
+                            service: poseService,
+                            bookmarkService: bookmarkService,
+                            boundary: ServiceLocator.sessionBoundary
+                        ),
+                        onTryPose: { openCamera(with: $0) }
+                    )
+                }
+            }
         case .camera:
             RootNavigation {
                 CameraScreen(

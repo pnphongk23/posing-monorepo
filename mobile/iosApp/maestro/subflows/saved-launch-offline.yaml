@@ -24,9 +24,6 @@ appId: ${APP_ID}
       id: "poses.open-search"
     timeout: 40000
 - runFlow: pay-sign-in.yaml
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: open-settings.yaml
 - tapOn:
     id: "settings.saved.row"

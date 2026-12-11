@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// The shell's destinations. `create`, `library` and `explore` are the three tabs in the dock's pill;
+/// The shell's destinations. `create`, `library`, `explore` and `account` are the tabs in the dock's pill;
 /// `camera` is the round button beside it and is never a selected pill.
 enum AppTab: Hashable {
-    case create, library, explore, camera
+    case create, library, explore, account, camera
 
     /// The tabs drawn in the dock's pill, left to right. Create is the Add pose flow's home, so it
     /// disappears with the remote extraction flag instead of leading to a dead screen.
     static func pillTabs(extractEnabled: Bool) -> [AppTab] {
-        extractEnabled ? [.create, .library, .explore] : [.library, .explore]
+        extractEnabled ? [.create, .library, .explore, .account] : [.library, .explore, .account]
     }
 }
 

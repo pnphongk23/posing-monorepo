@@ -17,10 +17,7 @@ tags: [TC-SAV-019, p0, e2e]
 # --- The account holds exactly B and C. Whatever else it has saved is removed first (server-confirmed unsaves);
 # bounded, and an absent control skips the tap.
 - runFlow: ../subflows/pay-sign-in.yaml
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 - tapOn:
     id: "settings.saved.row"
 - repeat:

@@ -37,15 +37,15 @@ tags: [TC-SAV-033, p1, e2e]
     visible:
       id: 'saved\.unsave\..*'
     timeout: 20000
-# Back x2 more: Saved -> Settings -> Explore.
+# Back x2 more: Saved -> Account -> Explore.
 - tapOn:
     id: "saved.back"
 - extendedWaitUntil:
     visible:
-      id: "settings.back"
+      id: "settings.saved.row"
     timeout: 15000
 - tapOn:
-    id: "settings.back"
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

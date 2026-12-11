@@ -16,10 +16,7 @@ tags: [TC-SET-012, p1]
     visible:
       id: "poses.open-search"
     timeout: 30000
-- tapOn:
-    id: "poses.more"
-- tapOn:
-    id: "poses.menu.settings"
+- runFlow: ../subflows/open-settings.yaml
 # Signed out with no entitlement: the row must not imply access.
 - assertVisible:
     id: "settings.premium.status"

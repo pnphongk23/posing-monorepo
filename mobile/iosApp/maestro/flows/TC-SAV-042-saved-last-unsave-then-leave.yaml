@@ -38,10 +38,10 @@ tags: [TC-SAV-042, p0, e2e]
     id: "saved.back"
 - extendedWaitUntil:
     visible:
-      id: "settings.back"
+      id: "settings.saved.row"
     timeout: 15000
 - tapOn:
-    id: "settings.back"
+    id: "dock.explore"
 # Exactly one saved pose.
 - runFlow: ../subflows/guest-save-first-pose.yaml
 - runFlow: ../subflows/open-settings.yaml
@@ -77,10 +77,10 @@ tags: [TC-SAV-042, p0, e2e]
     id: "saved.back"
 - extendedWaitUntil:
     visible:
-      id: "settings.back"
+      id: "settings.saved.row"
     timeout: 15000
 - tapOn:
-    id: "settings.back"
+    id: "dock.explore"
 - extendedWaitUntil:
     visible:
       id: "poses.open-search"

@@ -6,6 +6,8 @@ import SwiftUI
 
 struct APPageHeader: View {
     let title: String
+    /// The Account tab root draws its title large, like the other tab roots.
+    var titleFont: Font = AP.Font.title
     var backLabel: String = "Back"
     var backStyle: APBackButtonStyle = .control
     /// Route-specific back identifier (kept from the screen's previous header).
@@ -22,7 +24,7 @@ struct APPageHeader: View {
                     .apIdentifier(backIdentifier.isEmpty ? nil : backIdentifier)
             }
             Text(title)
-                .font(AP.Font.title)
+                .font(titleFont)
                 .foregroundStyle(AP.Color.primaryText)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
