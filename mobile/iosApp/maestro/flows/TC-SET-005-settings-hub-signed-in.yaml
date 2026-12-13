@@ -1,4 +1,4 @@
-# TC-SET-005 signed-in hub: profile card on top, LIBRARY then APPEARANCE then HELP
+# TC-SET-005 signed-in hub: profile card on top, APPEARANCE then LIBRARY then HELP
 # e2e: signs in with the run-time QA account (E2E_EMAIL / E2E_PASSWORD), so it is skipped without credentials.
 appId: ${APP_ID}
 tags: [TC-SET-005, p0, e2e]
@@ -15,13 +15,13 @@ tags: [TC-SET-005, p0, e2e]
     id: "settings.signIn.card"
 # Sections in board order below the card.
 - assertVisible:
-    id: "settings.saved.row"
+    id: "settings.appearance.system"
     below:
       id: "settings.accountCard"
 - assertVisible:
-    id: "settings.appearance.system"
+    id: "settings.saved.row"
     below:
-      id: "settings.saved.row"
+      id: "settings.appearance.system"
 - scrollUntilVisible:
     element:
       id: "settings.about"

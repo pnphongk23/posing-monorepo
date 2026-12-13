@@ -8,6 +8,12 @@ import UIKit
 enum APAccountHub {
     static let title = "Account"
     static let showsBack = false
+
+    /// The sections of the hub, top to bottom. The screen renders exactly this list.
+    enum Section: CaseIterable {
+        case identity, library, appearance, help
+    }
+    static let sectionOrder: [Section] = [.identity, .library, .appearance, .help]
 }
 
 /// The Settings hub (board 10-01 / 10-02 / 10-03 / 10-04).
@@ -60,10 +66,14 @@ struct SettingsScreen: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: AP.Space.space24) {
-                    identityEntry
-                    librarySection
-                    appearanceSection
-                    helpSection
+                    ForEach(APAccountHub.sectionOrder, id: \.self) { section in
+                        switch section {
+                        case .identity: identityEntry
+                        case .library: librarySection
+                        case .appearance: appearanceSection
+                        case .help: helpSection
+                        }
+                    }
                 }
                 .padding(.horizontal, AP.Space.space16)
                 .padding(.top, AP.Space.space8)
