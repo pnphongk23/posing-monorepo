@@ -13,13 +13,13 @@ enum APAccountHub {
     enum Section: CaseIterable {
         case identity, library, appearance, help
     }
-    static let sectionOrder: [Section] = [.identity, .library, .appearance, .help]
+    static let sectionOrder: [Section] = [.identity, .appearance, .library, .help]
 }
 
 /// The Settings hub (board 10-01 / 10-02 / 10-03 / 10-04).
 ///
-/// Board order is the screen's order: the identity card (or the sign-in card) first, then LIBRARY,
-/// then APPEARANCE, then HELP. Every row is local except the identity card, which reads the same
+/// Board order is the screen's order: the identity card (or the sign-in card) first, then APPEARANCE,
+/// then LIBRARY, then HELP. Every row is local except the identity card, which reads the same
 /// `AccountSessionModel` the Account screen uses — so a failed or slow read degrades the card into a
 /// neutral, still-tappable row instead of taking the hub down (TC-SET-017).
 ///
