@@ -16,6 +16,9 @@ tags: [TC-SET-013, p1]
 - assertVisible:
     id: "about.version"
 - assertVisible:
+    id: "about.version"
+    text: ".*Version 1\\.2 .*"
+- assertVisible:
     id: "about.terms"
 - assertVisible:
     id: "about.privacy"

@@ -75,6 +75,7 @@
 		5496012C37110A18800CDE37 /* CameraReferenceViewerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF5C7C587FC9C3A3F495040 /* CameraReferenceViewerTests.swift */; };
 		54F2F7911DCDA944D8EC5840 /* CameraToolsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50E74016FB84BDC5C31BB3DA /* CameraToolsPopover.swift */; };
 		55DFA81BD5F71447F00CB70F /* AppIcon.svg in Resources */ = {isa = PBXBuildFile; fileRef = 9BC94B44AEDD7B65B44E6EF4 /* AppIcon.svg */; };
+		56562F384CD573B1FE20356D /* AccountHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EEDE53024D8177E3A9C745B /* AccountHubTests.swift */; };
 		56A46FB5D95B5B7AB587F7E2 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = F1B03872049470BF84F3E5E2 /* Kingfisher */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
 		5850C50963070EA3EBC6EF19 /* PremiumGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B340A54B7F43AE451C1DB0C6 /* PremiumGateTests.swift */; };
@@ -326,6 +327,7 @@
 		9C3090EF9CDE788D9E4A96B5 /* APMoreMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APMoreMenu.swift; sourceTree = "<group>"; };
 		9C522CF528E426B84E7C5887 /* TokenStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorageTests.swift; sourceTree = "<group>"; };
 		9DEBB823DA597A76F4FC272E /* PaywallModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallModel.swift; sourceTree = "<group>"; };
+		9EEDE53024D8177E3A9C745B /* AccountHubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountHubTests.swift; sourceTree = "<group>"; };
 		A073BC4F28BE4E31956D268D /* JobRowAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobRowAccessibilityTests.swift; sourceTree = "<group>"; };
 		A316637F1758F62CE321A3DA /* CameraSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSettings.swift; sourceTree = "<group>"; };
 		A55143988C4C8F291BE72E9A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -711,6 +713,7 @@
 		C9772FB882D5CFE7AF99E339 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9EEDE53024D8177E3A9C745B /* AccountHubTests.swift */,
 				4BFD8884125812979E9FED4B /* AccountSessionTests.swift */,
 				80A7FD034183E8622852DBDC /* AddPoseConsentTests.swift */,
 				1245D7A54421E628A2471DB7 /* AddPoseFormTests.swift */,
@@ -1076,6 +1079,7 @@
 				0F7D38959BDB335D3F00BFDC /* APShellTests.swift in Sources */,
 				8DE1B5E7CDA1BEE502988F0C /* APStateViewsTests.swift in Sources */,
 				E8797FFC600470412CF9C081 /* APViewProbe.swift in Sources */,
+				56562F384CD573B1FE20356D /* AccountHubTests.swift in Sources */,
 				291594201B0FF97BA4E9FD28 /* AccountSessionTests.swift in Sources */,
 				1D9026BC5AC454851D5B19BB /* AddPoseConsentTests.swift in Sources */,
 				DA35A574B722A004EABF779E /* AddPoseFormTests.swift in Sources */,

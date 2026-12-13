@@ -8,12 +8,18 @@ import UIKit
 enum APAccountHub {
     static let title = "Account"
     static let showsBack = false
+
+    /// The sections of the hub, top to bottom. The screen renders exactly this list.
+    enum Section: CaseIterable {
+        case identity, library, appearance, help
+    }
+    static let sectionOrder: [Section] = [.identity, .appearance, .library, .help]
 }
 
 /// The Settings hub (board 10-01 / 10-02 / 10-03 / 10-04).
 ///
-/// Board order is the screen's order: the identity card (or the sign-in card) first, then LIBRARY,
-/// then APPEARANCE, then HELP. Every row is local except the identity card, which reads the same
+/// Board order is the screen's order: the identity card (or the sign-in card) first, then APPEARANCE,
+/// then LIBRARY, then HELP. Every row is local except the identity card, which reads the same
 /// `AccountSessionModel` the Account screen uses — so a failed or slow read degrades the card into a
 /// neutral, still-tappable row instead of taking the hub down (TC-SET-017).
 ///
@@ -60,10 +66,14 @@ struct SettingsScreen: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: AP.Space.space24) {
-                    identityEntry
-                    librarySection
-                    appearanceSection
-                    helpSection
+                    ForEach(APAccountHub.sectionOrder, id: \.self) { section in
+                        switch section {
+                        case .identity: identityEntry
+                        case .library: librarySection
+                        case .appearance: appearanceSection
+                        case .help: helpSection
+                        }
+                    }
                 }
                 .padding(.horizontal, AP.Space.space16)
                 .padding(.top, AP.Space.space8)
